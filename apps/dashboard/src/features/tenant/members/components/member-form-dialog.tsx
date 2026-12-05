@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type FormEvent } from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
@@ -9,6 +9,7 @@ import {
   AppDialog,
   DateField,
   Field,
+  keepDigits,
   TextField,
   TextareaField,
   useFieldBinder,
@@ -35,13 +36,6 @@ import type { MemberRow } from "../lib/members.types";
 
 const FORM_ID = "member-form";
 
-/**
- * Borra todo lo que no sea dígito mientras se escribe. Corre antes del
- * `onChange` de react-hook-form, así el form ya recibe el valor limpio.
- */
-function keepDigits(event: FormEvent<HTMLInputElement>) {
-  event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "");
-}
 
 /** Género: lista fija -> `Combobox` sin buscador. */
 const GENDER_OPTIONS: ComboboxOption[] = [
