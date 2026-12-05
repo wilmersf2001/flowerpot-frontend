@@ -7,6 +7,8 @@ import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import { toast } from "@repo/ui/toast";
 import { AppDialog, Field } from "@/features/_shared";
 import { useRoles } from "../lib/roles.hooks";
+import { roleLabel } from "../lib/users.constants";
+import { useCurrentUser } from "@/features/tenant/auth";
 import { useAssignRole } from "../lib/users.hooks";
 import type { UserRow } from "../lib/users.types";
 
@@ -55,10 +57,12 @@ function AssignRoleForm({
   const assignRole = useAssignRole();
   const [selected, setSelected] = useState(user.role);
 
-  const options: ComboboxOption[] = (roles.data?.data ?? []).map((role) => ({
-    value: role.name,
-    label: role.name,
-  }));
+  const { data: me } = useCurrentUser();
+  // Mismas reglas que la API: el rol de dueño no se asigna y solo el dueño da "Administrador".
+  const options: ComboboxOption[] = (roles.data?.data ?? [])
+    .filter((role) => role.name !== "gym_owner")
+    .filter((role) => role.name !== "admin" || me?.role === "gym_owner")
+    .map((role) => ({ value: role.name, label: roleLabel(role.name) }));
 
   async function onConfirm() {
     if (!selected) return;

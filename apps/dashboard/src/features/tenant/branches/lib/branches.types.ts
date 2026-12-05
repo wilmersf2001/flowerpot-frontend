@@ -18,7 +18,10 @@ export interface BranchRow {
   deleted_at: string | null;
 }
 
-export type BranchListParams = BaseListParams;
+export interface BranchListParams extends BaseListParams {
+  /** `1` = solo sedes activas (selectores donde no se puede elegir una desactivada). */
+  is_active?: 1;
+}
 
 /** Filtros extra del list (todo salvo paginación/búsqueda), para los combobox. */
 export type BranchFilters = ListFilters<BranchListParams>;

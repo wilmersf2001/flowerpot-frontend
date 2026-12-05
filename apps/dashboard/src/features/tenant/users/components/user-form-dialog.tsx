@@ -1,10 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
-import { AppDialog, TextField, useFieldBinder, useResourceFormSubmit } from "@/features/_shared";
+import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
+import {
+  AppDialog,
+  Field,
+  MultiCombobox,
+  TextField,
+  useFieldBinder,
+  useResourceFormSubmit,
+} from "@/features/_shared";
+import { useCurrentUser } from "@/features/tenant/auth";
+import { useBranchOptions } from "@/features/tenant/branches";
+import { useRoles } from "../lib/roles.hooks";
+import { roleLabel } from "../lib/users.constants";
 import { useCreateUser, useUpdateUser } from "../lib/users.hooks";
 import {
   USER_FORM_FIELDS,
@@ -37,14 +49,34 @@ export function UserFormDialog({
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
 
+  // Al dueño no se le asignan sedes: tiene acceso a todas.
+  const managesBranches = !user?.is_owner;
+  const { data: me } = useCurrentUser();
+  const roles = useRoles();
+  // Solo sedes activas: en una desactivada no se puede trabajar.
+  const branchOptions = useBranchOptions(open && managesBranches, { is_active: 1 });
+
+  // Mismas reglas que la API: nadie crea otro dueño y solo el dueño crea administradores.
+  const roleOptions: ComboboxOption[] = (roles.data?.data ?? [])
+    .filter((role) => role.name !== "gym_owner")
+    .filter((role) => role.name !== "admin" || me?.role === "gym_owner")
+    .map((role) => ({ value: role.name, label: roleLabel(role.name) }));
+
+  // En edición se muestran las sedes que ya tiene aunque no estén en la 1ª página.
+  const selectedBranchOptions: ComboboxOption[] = (user?.branches ?? []).map((branch) => ({
+    value: String(branch.id),
+    label: branch.name,
+  }));
+
   const form = useForm<UserForm>({
-    resolver: zodResolver(userFormSchema(isEdit)),
+    resolver: zodResolver(userFormSchema(isEdit, managesBranches)),
     defaultValues: userFormDefaults,
   });
   const {
+    control,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { errors, isSubmitting },
   } = form;
   const bind = useFieldBinder(form, "user");
 
@@ -59,7 +91,7 @@ export function UserFormDialog({
       fields: USER_FORM_FIELDS,
       submit: (values) =>
         user
-          ? updateUser.mutateAsync({ id: user.id, input: toUpdateUserInput(values) })
+          ? updateUser.mutateAsync({ id: user.id, input: toUpdateUserInput(values, managesBranches) })
           : createUser.mutateAsync(toCreateUserInput(values)),
       successMessage: (values) =>
         `Usuario "${values.name}" ${isEdit ? "actualizado" : "creado"}.`,
@@ -123,6 +155,59 @@ export function UserFormDialog({
             placeholder="••••••••"
           />
         </div>
+
+        {!isEdit ? (
+          <Field label="Rol" htmlFor="user-role" error={errors.role?.message}>
+            <Controller
+              control={control}
+              name="role"
+              render={({ field }) => (
+                <Combobox
+                  id="user-role"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  options={roleOptions}
+                  placeholder={roles.isPending ? "Cargando roles…" : "Selecciona un rol"}
+                  disabled={roles.isPending}
+                  aria-invalid={errors.role ? true : undefined}
+                />
+              )}
+            />
+          </Field>
+        ) : null}
+
+        {managesBranches ? (
+          <Field
+            label="Sedes"
+            htmlFor="user-branches"
+            error={errors.branch_ids?.message}
+            hint="Sedes donde puede trabajar. Solo aparecen las activas."
+          >
+            <Controller
+              control={control}
+              name="branch_ids"
+              render={({ field }) => (
+                <MultiCombobox
+                  id="user-branches"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  options={[
+                    ...selectedBranchOptions.filter(
+                      (selected) => !branchOptions.options.some((o) => o.value === selected.value),
+                    ),
+                    ...branchOptions.options,
+                  ]}
+                  placeholder="Selecciona las sedes…"
+                  aria-invalid={errors.branch_ids ? true : undefined}
+                />
+              )}
+            />
+          </Field>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            El dueño tiene acceso a todas las sedes.
+          </p>
+        )}
       </form>
     </AppDialog>
   );

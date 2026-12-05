@@ -13,6 +13,7 @@ import {
   type Column,
   type DataTablePagination,
 } from "@/features/_shared";
+import { roleLabel } from "../lib/users.constants";
 import { useUpdateUser } from "../lib/users.hooks";
 import { UserRow } from "../lib/users.types";
 
@@ -49,7 +50,7 @@ const columns: Column<UserRow>[] = [
     header: "Rol",
     cell: (row) => (
       <Badge tone="neutral" variant="soft" size="sm">
-        {row.role}
+        {roleLabel(row.role)}
       </Badge>
     ),
   },
