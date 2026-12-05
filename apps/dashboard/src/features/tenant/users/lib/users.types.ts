@@ -12,6 +12,8 @@ export interface UserRow {
   role: string;
   /** Dueño del gimnasio: sin eliminar ni quitarle el rol desde la UI. */
   is_owner: boolean;
+  /** Desactivado = no puede iniciar sesión (la API también cierra sus sesiones). */
+  is_active: boolean;
 }
 
 export type UserListParams = BaseListParams;
@@ -36,4 +38,5 @@ export interface UpdateUserInput {
   email?: string;
   password?: string;
   password_confirmation?: string;
+  is_active?: boolean;
 }

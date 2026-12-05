@@ -29,6 +29,14 @@ export function userFormSchema(isEdit: boolean) {
           message: "La contraseña debe tener al menos 8 caracteres.",
         });
       }
+      // Igual que la API: al menos una letra y un número
+      if (!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(values.password) || !/\d/.test(values.password)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["password"],
+          message: "La contraseña debe tener letras y números.",
+        });
+      }
       if (values.password !== values.password_confirmation) {
         ctx.addIssue({
           code: "custom",
