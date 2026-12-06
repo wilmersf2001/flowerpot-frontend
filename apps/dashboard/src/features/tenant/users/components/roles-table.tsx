@@ -3,6 +3,8 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@repo/ui/badge";
 import { DataTable, RowActions, type Column } from "@/features/_shared";
+import { useCurrentUser, useHasPermission } from "@/features/tenant/auth";
+import { rolePermissionNames, useCanGrant } from "../lib/roles.hooks";
 import { RoleRow } from "../lib/roles.types";
 
 const columns: Column<RoleRow>[] = [
@@ -47,6 +49,16 @@ export function RolesTable({
   onDeleteAction: (role: RoleRow) => void;
   emptyMessage?: string;
 }) {
+  const { data: me } = useCurrentUser();
+  const hasPermission = useHasPermission();
+  const canGrant = useCanGrant();
+  // Mismas reglas que la API (RoleRequest / DestroyRoleRequest): los
+  // predeterminados no se tocan; quien no es dueño no toca su propio rol ni
+  // uno con permisos que él no tiene.
+  function manageable(row: RoleRow) {
+    return row.is_custom && row.name !== me?.role && canGrant(rolePermissionNames(row));
+  }
+
   return (
     <DataTable
       columns={columns}
@@ -57,20 +69,18 @@ export function RolesTable({
         <RowActions
           label={`Acciones de ${row.name}`}
           actions={[
-            {
+            hasPermission("roles.edit") && {
               label: "Editar",
               icon: Pencil,
-              // Los roles predeterminados (gym_owner, admin, receptionist) no se
-              // pueden modificar.
-              disabled: !row.is_custom,
+              disabled: !manageable(row),
               onSelect: () => onEditAction(row),
             },
-            {
+            hasPermission("roles.delete") && {
               label: "Eliminar",
               icon: Trash2,
               variant: "destructive",
               separatorBefore: true,
-              disabled: !row.is_custom,
+              disabled: !manageable(row),
               onSelect: () => onDeleteAction(row),
             },
           ]}

@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/tabs";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
+import { useHasPermission } from "@/features/tenant/auth";
 import { useUsers } from "./lib/users.hooks";
 import { useRoles } from "./lib/roles.hooks";
 import type { UserRow } from "./lib/users.types";
@@ -19,6 +20,10 @@ import { DeleteRoleDialog } from "./components/delete-role-dialog";
 
 /** Pantalla de control de acceso: cuentas del sistema y roles/permisos, en pestañas. */
 export function UsersPage() {
+  // La pestaña de roles solo para quien puede verlos (roles.view).
+  const hasPermission = useHasPermission();
+  const showRoles = hasPermission("roles.view");
+
   return (
     <div className="flex flex-col gap-6">
       <ResourceHeader
@@ -29,14 +34,16 @@ export function UsersPage() {
       <Tabs defaultValue="users">
         <TabsList>
           <TabsTrigger value="users">Usuarios</TabsTrigger>
-          <TabsTrigger value="roles">Roles y permisos</TabsTrigger>
+          {showRoles && <TabsTrigger value="roles">Roles y permisos</TabsTrigger>}
         </TabsList>
         <TabsContent value="users">
           <UsersTab />
         </TabsContent>
-        <TabsContent value="roles">
-          <RolesTab />
-        </TabsContent>
+        {showRoles && (
+          <TabsContent value="roles">
+            <RolesTab />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );
@@ -49,6 +56,7 @@ function UsersTab() {
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const users = useUsers({ page, search: debouncedSearch });
+  const hasPermission = useHasPermission();
   const meta = users.data;
 
   // Diálogo de alta/edición: "new" para crear, un usuario para editar, null cerrado.
@@ -69,10 +77,12 @@ function UsersTab() {
           onChangeAction={handleSearch}
           placeholder="Buscar por nombre o email…"
         />
-        <Button onClick={() => setEditing("new")}>
-          <Plus className="size-4" />
-          Nuevo usuario
-        </Button>
+        {hasPermission("users.create") && (
+          <Button onClick={() => setEditing("new")}>
+            <Plus className="size-4" />
+            Nuevo usuario
+          </Button>
+        )}
       </div>
 
       {users.isError ? (
@@ -136,18 +146,21 @@ function UsersTab() {
 function RolesTab() {
   const roles = useRoles();
   const meta = roles.data;
+  const hasPermission = useHasPermission();
 
   const [editing, setEditing] = useState<RoleRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<RoleRow | null>(null);
 
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <div className="flex justify-end">
-        <Button onClick={() => setEditing("new")}>
-          <Plus className="size-4" />
-          Nuevo rol
-        </Button>
-      </div>
+      {hasPermission("roles.create") && (
+        <div className="flex justify-end">
+          <Button onClick={() => setEditing("new")}>
+            <Plus className="size-4" />
+            Nuevo rol
+          </Button>
+        </div>
+      )}
 
       {roles.isError ? (
         <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">

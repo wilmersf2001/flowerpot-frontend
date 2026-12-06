@@ -15,7 +15,7 @@ import {
 } from "@/features/_shared";
 import { useCurrentUser } from "@/features/tenant/auth";
 import { useBranchOptions } from "@/features/tenant/branches";
-import { useRoles } from "../lib/roles.hooks";
+import { rolePermissionNames, useCanGrant, useRoles } from "../lib/roles.hooks";
 import { roleLabel } from "../lib/users.constants";
 import { useCreateUser, useUpdateUser } from "../lib/users.hooks";
 import {
@@ -52,7 +52,9 @@ export function UserFormDialog({
   // Al dueño no se le asignan sedes: tiene acceso a todas.
   const managesBranches = !user?.is_owner;
   const { data: me } = useCurrentUser();
-  const roles = useRoles();
+  // El rol solo se elige al crear (en edición va por "Cambiar rol").
+  const roles = useRoles({ enabled: open && !isEdit });
+  const canGrant = useCanGrant();
   // Solo sedes activas: en una desactivada no se puede trabajar.
   const branchOptions = useBranchOptions(open && managesBranches, { is_active: 1 });
 
@@ -60,6 +62,8 @@ export function UserFormDialog({
   const roleOptions: ComboboxOption[] = (roles.data?.data ?? [])
     .filter((role) => role.name !== "gym_owner")
     .filter((role) => role.name !== "admin" || me?.role === "gym_owner")
+    // Solo roles dentro de los permisos propios (el dueño, todos).
+    .filter((role) => canGrant(rolePermissionNames(role)))
     .map((role) => ({ value: role.name, label: roleLabel(role.name) }));
 
   // En edición se muestran las sedes que ya tiene aunque no estén en la 1ª página.

@@ -6,7 +6,7 @@ import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import { toast } from "@repo/ui/toast";
 import { AppDialog, Field } from "@/features/_shared";
-import { useRoles } from "../lib/roles.hooks";
+import { rolePermissionNames, useCanGrant, useRoles } from "../lib/roles.hooks";
 import { roleLabel } from "../lib/users.constants";
 import { useCurrentUser } from "@/features/tenant/auth";
 import { useAssignRole } from "../lib/users.hooks";
@@ -54,6 +54,7 @@ function AssignRoleForm({
   onDoneAction: () => void;
 }) {
   const roles = useRoles();
+  const canGrant = useCanGrant();
   const assignRole = useAssignRole();
   const [selected, setSelected] = useState(user.role);
 
@@ -62,6 +63,8 @@ function AssignRoleForm({
   const options: ComboboxOption[] = (roles.data?.data ?? [])
     .filter((role) => role.name !== "gym_owner")
     .filter((role) => role.name !== "admin" || me?.role === "gym_owner")
+    // Solo roles dentro de los permisos propios (el dueño, todos).
+    .filter((role) => canGrant(rolePermissionNames(role)))
     .map((role) => ({ value: role.name, label: roleLabel(role.name) }));
 
   async function onConfirm() {

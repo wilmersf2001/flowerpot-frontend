@@ -5,7 +5,7 @@ import { ApiError } from "@repo/api-client";
 import { Badge } from "@repo/ui/badge";
 import { Switch } from "@repo/ui/switch";
 import { toast } from "@repo/ui/toast";
-import { useCurrentUser } from "@/features/tenant/auth";
+import { useCurrentUser, useHasPermission } from "@/features/tenant/auth";
 import {
   DataTable,
   EM_DASH,
@@ -13,6 +13,7 @@ import {
   type Column,
   type DataTablePagination,
 } from "@/features/_shared";
+import { rolePermissionNames, useCanGrant, useRoles } from "../lib/roles.hooks";
 import { roleLabel } from "../lib/users.constants";
 import { useUpdateUser } from "../lib/users.hooks";
 import { UserRow } from "../lib/users.types";
@@ -23,14 +24,24 @@ import { UserRow } from "../lib/users.types";
  *  - La cuenta del dueño solo la edita él mismo; nadie la elimina ni desactiva.
  *  - A un administrador solo lo gestiona el dueño (él puede editarse a sí mismo).
  *  - Nadie se elimina, desactiva ni cambia el rol a sí mismo.
+ *  - Cada botón exige su permiso (users.edit, users.delete, roles.assign).
+ *  - El rol solo se cambia a quien no tiene más permisos que uno.
  */
-function allowedActions(row: UserRow, me: { id: string; role: string } | undefined) {
+function allowedActions(
+  row: UserRow,
+  me: { id: string; role: string } | undefined,
+  can: (permission: string) => boolean,
+  canGrantTarget: boolean,
+) {
   const isSelf = me != null && row.id === Number(me.id);
   const meIsOwner = me?.role === "gym_owner";
   const managesTarget = !row.is_owner && (row.role !== "admin" || meIsOwner);
+  const manage = !isSelf && managesTarget;
   return {
-    edit: row.is_owner ? isSelf : managesTarget || isSelf,
-    manage: !isSelf && managesTarget,
+    edit: can("users.edit") && (row.is_owner ? isSelf : managesTarget || isSelf),
+    toggle: manage && can("users.edit"),
+    assignRole: manage && can("roles.assign") && canGrantTarget,
+    remove: manage && can("users.delete"),
   };
 }
 
@@ -86,6 +97,16 @@ export function UsersTable({
   emptyMessage?: string;
 }) {
   const { data: me } = useCurrentUser();
+  const hasPermission = useHasPermission();
+  const canGrant = useCanGrant();
+  // Para saber si el rol actual de cada fila "cabe" en mis permisos.
+  const roles = useRoles({ enabled: hasPermission("roles.assign") });
+  function actionsFor(row: UserRow) {
+    const role = roles.data?.data.find((r) => r.name === row.role);
+    // Sin rol no tiene permisos: cualquiera con roles.assign puede dárselo.
+    const canGrantTarget = !row.role || (role ? canGrant(rolePermissionNames(role)) : false);
+    return allowedActions(row, me, (p) => hasPermission(p), canGrantTarget);
+  }
   const updateUser = useUpdateUser();
   const pendingId = updateUser.isPending ? updateUser.variables.id : undefined;
 
@@ -114,7 +135,7 @@ export function UsersTable({
           <Switch
             size="sm"
             checked={row.is_active}
-            disabled={!allowedActions(row, me).manage || pendingId === row.id}
+            disabled={!actionsFor(row).toggle || pendingId === row.id}
             onCheckedChange={() => handleToggleActive(row)}
             aria-label={`Activar usuario ${row.name}`}
           />
@@ -134,7 +155,7 @@ export function UsersTable({
       emptyMessage={emptyMessage}
       pagination={pagination}
       rowActions={(row) => {
-        const allowed = allowedActions(row, me);
+        const allowed = actionsFor(row);
         return (
           <RowActions
             label={`Acciones de ${row.name}`}
@@ -144,12 +165,12 @@ export function UsersTable({
                 icon: Pencil,
                 onSelect: () => onEditAction(row),
               },
-              allowed.manage && {
+              allowed.assignRole && {
                 label: "Cambiar rol",
                 icon: KeyRound,
                 onSelect: () => onAssignRoleAction(row),
               },
-              allowed.manage && {
+              allowed.remove && {
                 label: "Eliminar",
                 icon: Trash2,
                 variant: "destructive",

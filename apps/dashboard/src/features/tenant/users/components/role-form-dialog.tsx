@@ -12,7 +12,12 @@ import {
   useResourceFormSubmit,
 } from "@/features/_shared";
 import { permissionGroupLabel } from "../lib/roles.constants";
-import { useCreateRole, usePermissionCatalog, useUpdateRole } from "../lib/roles.hooks";
+import {
+  useCanGrant,
+  useCreateRole,
+  usePermissionCatalog,
+  useUpdateRole,
+} from "../lib/roles.hooks";
 import {
   ROLE_FORM_FIELDS,
   roleFormDefaults,
@@ -99,7 +104,12 @@ export function RoleFormDialog({
     }),
   );
 
-  const groups = Object.entries(catalog.data ?? {});
+  // Quien no es el dueño solo reparte permisos que él tiene (regla de la API):
+  // el resto no se ofrece.
+  const canGrant = useCanGrant();
+  const groups = Object.entries(catalog.data ?? {})
+    .map(([group, entries]) => [group, entries.filter((p) => canGrant([p.name]))] as const)
+    .filter(([, entries]) => entries.length > 0);
 
   return (
     <AppDialog
