@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
-import { useHasPermission } from "@/features/tenant/auth";
+import { useEffect, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCurrentUser, useHasPermission } from "@/features/tenant/auth";
 import type { PanelTarget } from "@/lib/domain";
 import { NAV_BY_PANEL, TENANT_SETTINGS_NAV, type NavItem } from "./nav.config";
 import { Sidebar } from "./sidebar";
@@ -35,6 +36,28 @@ export function AppShell({
     [panel.kind, hasPermission],
   );
 
+  // Guarda de página (solo tenant): si el usuario entra a un módulo para el
+  // que no tiene permiso (el login siempre manda a /members, o escribió la
+  // URL), se lo lleva al primer módulo que sí puede ver, en vez de mostrar la
+  // pantalla con "No se pudo cargar...". Si no tiene ninguno, se avisa.
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isLoading: userLoading } = useCurrentUser();
+  const allowed = [...items, ...footerItems];
+  const currentItem = useMemo(() => {
+    if (panel.kind !== "tenant") return undefined;
+    return [...NAV_BY_PANEL.tenant, ...TENANT_SETTINGS_NAV]
+      .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+      .sort((a, b) => b.href.length - a.href.length)[0];
+  }, [panel.kind, pathname]);
+  const forbidden =
+    panel.kind === "tenant" && !userLoading && !!currentItem && !hasPermission(currentItem.permission);
+  const fallbackHref = allowed[0]?.href;
+
+  useEffect(() => {
+    if (forbidden && fallbackHref) router.replace(fallbackHref);
+  }, [forbidden, fallbackHref, router]);
+
   return (
     <div className="flex min-h-svh">
       <Sidebar panel={panel.kind} items={items} footerItems={footerItems} />
@@ -42,9 +65,18 @@ export function AppShell({
         <Topbar panel={panel} />
         {/* Navegación en móvil: el sidebar está oculto bajo `md`. */}
         <div className="border-b px-4 py-2 md:hidden">
-          <SidebarNav items={[...items, ...footerItems]} orientation="horizontal" />
+          <SidebarNav items={allowed} orientation="horizontal" />
         </div>
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-6">
+          {!forbidden ? (
+            children
+          ) : fallbackHref ? null : (
+            <p className="text-muted-foreground text-sm">
+              Tu rol no tiene acceso a ningún módulo del panel. Pide al dueño del
+              gimnasio que te asigne permisos.
+            </p>
+          )}
+        </main>
       </div>
     </div>
   );

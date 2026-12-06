@@ -4,7 +4,7 @@ export const PERMISSIONS_ENDPOINT = "/permissions";
 
 /**
  * Tamaño de página del list de roles. Los roles de un gimnasio son una lista
- * acotada (los 3 predeterminados + los personalizados que cree el dueño), así
+ * acotada (los 5 predeterminados + los personalizados que cree el dueño), así
  * que se trae todo en una sola página en vez de paginar.
  */
 export const ROLES_PER_PAGE = 100;
@@ -37,6 +37,10 @@ const PERMISSION_GROUP_LABELS: Record<string, string> = {
   bookings: "Reservas",
   inventory: "Inventario",
   communications: "Comunicados",
+  equipment: "Equipos",
+  visits: "Visitas",
+  analytics: "Analítica",
+  store: "Tienda",
 };
 
 /**
