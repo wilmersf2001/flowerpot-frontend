@@ -7,7 +7,7 @@ import { Button } from "@repo/ui/button";
 import { AppDialog, TextField, TextareaField, useFieldBinder, useResourceFormSubmit } from "@/features/_shared";
 import { TriangleAlert } from "lucide-react";
 import { useCloseCashRegister, useCurrentCashRegisterSummary } from "../lib/cash-register.hooks";
-import { formatSoles } from "../lib/cash-register.constants";
+import { cashPaymentMethodLabel, formatSoles } from "../lib/cash-register.constants";
 import {
   CLOSE_CASH_REGISTER_FORM_FIELDS,
   closeCashRegisterFormDefaults,
@@ -70,7 +70,7 @@ export function CloseCashRegisterDialog({
       title="Cerrar caja"
       description={
         register
-          ? `Balance en sistema: ${formatSoles(register.current_balance)}. Ingresa el conteo físico de efectivo.`
+          ? "Cuenta solo el efectivo del cajón. Lo digital (Yape, Plin, transferencias…) no se cuenta aquí."
           : undefined
       }
       footer={
@@ -106,6 +106,46 @@ export function CloseCashRegisterDialog({
             </p>
           </div>
         ) : null}
+        {/* Qué se cuenta y qué se concilia: solo el efectivo va al conteo. */}
+        {summary.data ? (
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Efectivo a contar</p>
+              <p className="mt-1 text-base font-semibold tabular-nums">
+                {formatSoles(summary.data.totals.expected_cash_balance)}
+              </p>
+              <p className="text-xs text-muted-foreground">Apertura + entradas − salidas en efectivo.</p>
+            </div>
+            <div className="rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">Digital del turno</p>
+              <p className="mt-1 text-base font-semibold tabular-nums">
+                {formatSoles(
+                  summary.data.by_method
+                    .filter((row) => !row.is_physical)
+                    .reduce((sum, row) => sum + row.net, 0),
+                )}
+              </p>
+              <p className="text-xs text-muted-foreground">No se cuenta: concílialo con tus apps.</p>
+            </div>
+            {summary.data.by_method.some((row) => !row.is_physical) ? (
+              <ul className="col-span-2 flex flex-col gap-1 rounded-lg bg-muted/40 p-3 text-xs">
+                {summary.data.by_method
+                  .filter((row) => !row.is_physical)
+                  .map((row) => (
+                    <li key={row.method} className="flex justify-between tabular-nums">
+                      <span>{cashPaymentMethodLabel(row.method)}</span>
+                      <span>
+                        +{formatSoles(row.income)}
+                        {row.expense ? ` −${formatSoles(row.expense)}` : ""} ={" "}
+                        <span className="font-medium">{formatSoles(row.net)}</span>
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+
         <TextField
           {...bind("closing_amount")}
           label="Conteo físico de efectivo"

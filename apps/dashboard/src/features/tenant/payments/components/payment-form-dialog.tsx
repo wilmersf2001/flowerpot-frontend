@@ -31,6 +31,20 @@ import type { PaymentRow } from "../lib/payments.types";
 
 const FORM_ID = "payment-form";
 
+/**
+ * Membresía ya elegida al abrir el diálogo (p. ej. "Renovar y cobrar" desde
+ * Membresías). Sin ella, el usuario la busca en el combobox.
+ */
+export interface PaymentPreselectedMembership {
+  id: number;
+  /** Nombre del socio. */
+  label: string;
+  /** Plan, como texto secundario. */
+  hint?: string;
+  /** Precio del plan (`"80.00"`); precarga y bloquea el monto. */
+  amount: string;
+}
+
 const PAYMENT_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map(
   (method) => ({
     value: method,
@@ -46,9 +60,11 @@ const PAYMENT_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map(
  */
 export function PaymentFormDialog({
   open,
+  membership = null,
   onOpenChangeAction,
 }: {
   open: boolean;
+  membership?: PaymentPreselectedMembership | null;
   onOpenChangeAction: (open: boolean) => void;
 }) {
   const createPayment = useCreatePayment();
@@ -75,8 +91,28 @@ export function PaymentFormDialog({
   const amountLocked = Boolean(membershipId) && Boolean(amount);
 
   useEffect(() => {
-    if (open) reset(paymentFormDefaults);
-  }, [open, reset]);
+    if (!open) return;
+    reset(
+      membership
+        ? {
+            ...paymentFormDefaults,
+            membership_id: String(membership.id),
+            amount: membership.amount,
+            amount_paid: membership.amount,
+          }
+        : paymentFormDefaults,
+    );
+  }, [open, membership, reset]);
+
+  // La preseleccionada puede no venir en la 1ª página del combobox.
+  const selectedMembershipOption: ComboboxOption | null = membership
+    ? {
+        value: String(membership.id),
+        label: membership.label,
+        hint: membership.hint,
+        data: { amount: membership.amount },
+      }
+    : null;
 
   const onSubmit = handleSubmit(
     useResourceFormSubmit<PaymentForm, PaymentRow>({
@@ -143,6 +179,7 @@ export function PaymentFormDialog({
                   });
                 }}
                 source={membershipOptions}
+                selectedOption={selectedMembershipOption}
                 placeholder="Selecciona una membresía"
                 searchPlaceholder="Buscar por socio…"
                 emptyText="Sin membresías."

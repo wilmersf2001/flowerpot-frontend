@@ -3,32 +3,49 @@ import type { PanelTarget } from "@/lib/domain";
 import { BranchSwitcher } from "@/components/branch";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { MobileNav } from "./mobile-nav";
+import type { NavItem } from "./nav.config";
 import { PlanBadge } from "./plan-badge";
 
 /**
- * Barra superior: visible siempre (en móvil es la única forma de ver el panel y
- * cerrar sesión, porque el sidebar se oculta bajo `md`).
+ * Barra superior: visible siempre. Bajo `md` el sidebar se oculta, así que aquí
+ * vive el botón del menú; los badges y "Cerrar sesión" pasan dentro de él.
  */
-export function Topbar({ panel }: { panel: PanelTarget }) {
+export function Topbar({
+  panel,
+  items,
+  footerItems,
+}: {
+  panel: PanelTarget;
+  items: NavItem[];
+  footerItems: NavItem[];
+}) {
+  const badges =
+    panel.kind === "tenant" ? (
+      <>
+        <Badge tone="success">Gimnasio · {panel.slug}</Badge>
+        <PlanBadge />
+      </>
+    ) : (
+      <Badge tone="neutral">SaaS</Badge>
+    );
+
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4 md:px-6">
-      <div className="flex items-center gap-2">
-        <span className="display-heading text-base text-primary md:hidden">
-          Flowerpot
-        </span>
+    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 md:gap-3 md:px-6">
+      <div className="flex min-w-0 items-center gap-2">
+        <MobileNav items={items} footerItems={footerItems}>
+          {badges}
+        </MobileNav>
+        <div className="hidden items-center gap-2 md:flex">{badges}</div>
         {panel.kind === "tenant" ? (
-          <>
-            <Badge tone="success">Gimnasio · {panel.slug}</Badge>
-            <PlanBadge />
+          <div className="min-w-0">
             <BranchSwitcher />
-          </>
-        ) : (
-          <Badge tone="neutral">SaaS</Badge>
-        )}
+          </div>
+        ) : null}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <ThemeToggle />
-        <div className="w-32">
+        <div className="hidden w-32 md:block">
           <LogoutButton />
         </div>
       </div>

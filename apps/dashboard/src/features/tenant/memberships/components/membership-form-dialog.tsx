@@ -27,11 +27,8 @@ import {
   useMembershipPlanOptions,
 } from "../lib/memberships.hooks";
 import {
-  MEMBERSHIP_CANCELLATION_REASONS,
-  MEMBERSHIP_CANCELLATION_REASON_LABELS,
   MEMBERSHIP_CREATE_STATUSES,
   MEMBERSHIP_STATUS_LABELS,
-  MEMBERSHIP_STATUS_TRANSITIONS,
 } from "../lib/memberships.constants";
 import {
   MEMBERSHIP_FORM_FIELDS,
@@ -53,22 +50,12 @@ const CREATE_STATUS_OPTIONS: ComboboxOption[] = MEMBERSHIP_CREATE_STATUSES.map(
   (status) => ({ value: status, label: MEMBERSHIP_STATUS_LABELS[status] }),
 );
 
-const CANCELLATION_REASON_OPTIONS: ComboboxOption[] = [
-  { value: "", label: "Selecciona un motivo" },
-  ...MEMBERSHIP_CANCELLATION_REASONS.map((reason) => ({
-    value: reason,
-    label: MEMBERSHIP_CANCELLATION_REASON_LABELS[reason],
-  })),
-];
-
-/** En edición solo se ofrece el estado actual y los cambios permitidos. */
+/**
+ * En edición el estado es solo informativo: cancelar va por la acción
+ * "Cancelar" de la fila (pide motivo y ofrece devolver el dinero).
+ */
 function editStatusOptions(current: MembershipStatus): ComboboxOption[] {
-  return [current, ...(MEMBERSHIP_STATUS_TRANSITIONS[current] ?? [])].map(
-    (status) => ({
-      value: status,
-      label: MEMBERSHIP_STATUS_LABELS[status],
-    }),
-  );
+  return [{ value: current, label: MEMBERSHIP_STATUS_LABELS[current] }];
 }
 
 /**
@@ -138,15 +125,10 @@ export function MembershipFormDialog({
     setValue,
     formState: { errors, isSubmitted, isSubmitting },
   } = form;
-  const [planBranchAccess, planMaxBranches, watchedStatus] = useWatch({
+  const [planBranchAccess, planMaxBranches] = useWatch({
     control,
-    name: ["plan_branch_access", "plan_max_branches", "status"],
+    name: ["plan_branch_access", "plan_max_branches"],
   });
-  // Al pasar una membresía vigente a "Cancelada" se pide el motivo.
-  const askCancellationReason =
-    isEdit &&
-    watchedStatus === "cancelled" &&
-    membership?.status !== "cancelled";
   const startBounds = membershipStartBounds();
   const statusOptions = membership
     ? editStatusOptions(membership.status as MembershipStatus)
@@ -345,9 +327,9 @@ export function MembershipFormDialog({
             error={errors.status?.message}
             hint={
               isEdit
-                ? statusOptions.length === 1
-                  ? "Una membresía expirada o cancelada no se reactiva: crea una nueva."
-                  : undefined
+                ? membership?.status === "active" || membership?.status === "pending"
+                  ? "Para cancelarla usa la acción \"Cancelar\" de la lista (ahí puedes devolver el dinero)."
+                  : "Una membresía expirada o cancelada no se reactiva: crea una nueva."
                 : "Se activa sola cuando el pago queda completo (los planes gratis nacen activos)."
             }
           >
@@ -367,27 +349,6 @@ export function MembershipFormDialog({
             />
           </Field>
 
-          {askCancellationReason ? (
-            <Field
-              label="¿Por qué cancela la membresía?"
-              htmlFor="membership-cancellation-reason"
-              error={errors.cancellation_reason?.message}
-            >
-              <Controller
-                control={control}
-                name="cancellation_reason"
-                render={({ field }) => (
-                  <Combobox
-                    id="membership-cancellation-reason"
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    options={CANCELLATION_REASON_OPTIONS}
-                    aria-invalid={errors.cancellation_reason ? true : undefined}
-                  />
-                )}
-              />
-            </Field>
-          ) : null}
 
           <TextareaField
             {...bind("notes")}

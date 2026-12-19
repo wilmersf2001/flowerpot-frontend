@@ -13,6 +13,7 @@ import {
   CreateInstallmentInput,
   CreatePaymentInput,
   PaymentListParams,
+  RefundPaymentInput,
   UpdatePaymentInput,
 } from "./payments.types";
 import { useSelectedBranch } from "@/components/branch";
@@ -25,6 +26,8 @@ export { useMembershipOptions } from "@/features/tenant/memberships";
  */
 function invalidateAfterMoneyChange(queryClient: QueryClient) {
   return Promise.all([
+    // Cobros y devoluciones mueven la caja (por clave, sin importar el módulo)
+    queryClient.invalidateQueries({ queryKey: ["cash-register"] }),
     queryClient.invalidateQueries({ queryKey: paymentKeys.all }),
     queryClient.invalidateQueries({ queryKey: membershipKeys.all }),
     queryClient.invalidateQueries({ queryKey: memberKeys.all }),
@@ -97,7 +100,8 @@ export function useAddInstallment() {
 export function useRefundPayment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => paymentsApi.refund(id),
+    mutationFn: ({ id, input }: { id: number; input: RefundPaymentInput }) =>
+      paymentsApi.refund(id, input),
     onSuccess: () =>
       invalidateAfterMoneyChange(queryClient),
   });

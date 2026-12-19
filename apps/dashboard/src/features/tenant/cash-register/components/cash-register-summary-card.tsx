@@ -19,17 +19,18 @@ export function CashRegisterSummaryCard({
   const items = [
     { label: "Apertura", value: register.opening_balance },
     {
-      label: "Ingresos",
+      label: "Ingresos (todos los canales)",
       value: summary?.totals.total_income ?? 0,
       tone: "text-emerald-600 dark:text-emerald-400",
     },
     {
-      label: "Egresos",
+      label: "Egresos (todos los canales)",
       value: summary?.totals.total_expenses ?? 0,
       tone: "text-red-600 dark:text-red-400",
     },
     {
-      label: "Balance actual",
+      // Solo efectivo: es lo que debe haber físicamente al cerrar.
+      label: "Efectivo esperado en cajón",
       value: register.current_balance,
       emphasis: true,
     },

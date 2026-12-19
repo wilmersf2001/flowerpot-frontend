@@ -10,16 +10,56 @@ import { useAsyncOptions } from "@/features/_shared/use-async-options";
 import { membershipsApi } from "./memberships.api";
 import { membershipKeys } from "./memberships.keys";
 import {
+  CancelMembershipInput,
+  CreateFollowUpInput,
   CreateMembershipInput,
+  ExpiringListParams,
   MembershipFilters,
   MembershipListParams,
   MembershipRow,
+  RenewMembershipInput,
   UpdateMembershipBranchesInput,
   UpdateMembershipInput,
 } from "./memberships.types";
 
 export { useMembershipPlanOptions } from "@/features/tenant/membership-plans";
 export { useMemberOptions } from "@/features/tenant/members";
+
+/** Membresías por vencer / recién vencidas, para el seguimiento. */
+export function useExpiringMemberships(params: ExpiringListParams = {}) {
+  return useQuery({
+    queryKey: membershipKeys.expiring(params),
+    queryFn: () => membershipsApi.expiring(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Conteos por tramo (hoy, 1–3 días, 4–7, vencidas, sin contactar…). */
+export function useExpiringSummary(params: Pick<ExpiringListParams, "days" | "expired_days">) {
+  return useQuery({
+    queryKey: membershipKeys.expiringSummary(params),
+    queryFn: () => membershipsApi.expiringSummary(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Contactos registrados de una membresía (más reciente primero). */
+export function useMembershipFollowUps(membershipId: number | null) {
+  return useQuery({
+    queryKey: membershipKeys.followUps(membershipId ?? 0),
+    queryFn: () => membershipsApi.followUps(membershipId as number),
+    enabled: membershipId != null,
+  });
+}
+
+export function useCreateFollowUp() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: CreateFollowUpInput }) =>
+      membershipsApi.createFollowUp(id, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: membershipKeys.all }),
+  });
+}
 
 /** Lista paginada de membresías, con búsqueda opcional (`search`). */
 export function useMemberships(params: MembershipListParams = {}) {
@@ -72,6 +112,45 @@ export function useCreateMembership() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateMembershipInput) => membershipsApi.create(input),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: membershipKeys.all }),
+  });
+}
+
+/** Historial de membresías de un socio (solo se pide con un `memberId`). */
+export function useMemberMembershipHistory(memberId: number | null) {
+  return useQuery({
+    queryKey: membershipKeys.memberHistory(memberId ?? 0),
+    queryFn: () => membershipsApi.memberHistory(memberId!),
+    enabled: memberId !== null,
+  });
+}
+
+/**
+ * Cancelar (con devolución opcional). Una devolución mueve caja y pagos, así
+ * que se refrescan también esos listados (por clave, para no importar sus
+ * módulos y crear un ciclo).
+ */
+export function useCancelMembership() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: CancelMembershipInput }) =>
+      membershipsApi.cancel(id, input),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: membershipKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["payments"] }),
+        queryClient.invalidateQueries({ queryKey: ["members"] }),
+        queryClient.invalidateQueries({ queryKey: ["cash-register"] }),
+      ]),
+  });
+}
+
+export function useRenewMembership() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input?: RenewMembershipInput }) =>
+      membershipsApi.renew(id, input),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: membershipKeys.all }),
   });

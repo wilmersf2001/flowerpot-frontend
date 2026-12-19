@@ -42,6 +42,16 @@ export function useCurrentCashMovements(params: CashMovementListParams = {}, ena
   });
 }
 
+/** Registra en la caja abierta lo que quedó pendiente (p. ej. Culqi sin caja). */
+export function useSyncPendingCash() {
+  const queryClient = useQueryClient();
+  const { selectedBranchId } = useSelectedBranch();
+  return useMutation({
+    mutationFn: () => cashRegisterApi.syncPending(selectedBranchId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: cashRegisterKeys.all }),
+  });
+}
+
 /** Abre una caja para la sede activa del switcher global. */
 /**
  * Al abrir o cerrar una caja cambia "la caja actual" de la sede, pero el

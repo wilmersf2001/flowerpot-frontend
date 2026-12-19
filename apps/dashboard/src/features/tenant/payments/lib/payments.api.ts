@@ -7,6 +7,7 @@ import {
   CreatePaymentInput,
   PaymentListParams,
   PaymentRow,
+  RefundPaymentInput,
   UpdatePaymentInput,
 } from "./payments.types";
 
@@ -50,9 +51,13 @@ async function storeInstallment(
   return unwrapEnvelope<PaymentRow>(data);
 }
 
-async function refund(id: number): Promise<PaymentRow> {
+async function refund(
+  id: number,
+  input: RefundPaymentInput,
+): Promise<PaymentRow> {
   const { data } = await apiClient.post<unknown>(
     `${PAYMENTS_ENDPOINT}/${encodeURIComponent(id)}/refund`,
+    input,
   );
   return unwrapEnvelope<PaymentRow>(data);
 }

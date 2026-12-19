@@ -39,6 +39,19 @@ export interface PaymentRow {
   membership?: { plan_name: string };
 }
 
+/**
+ * Cuerpo de `POST /payments/{id}/refund` (`RefundPaymentRequest`). La
+ * devolución se registra en caja como egreso por `refund_method`, que puede
+ * ser distinto al canal del cobro. Culqi no lo necesita (vuelve a la tarjeta).
+ */
+export interface RefundPaymentInput {
+  refund_method?: PaymentMethod | null;
+  reference_code?: string | null;
+  notes?: string | null;
+  /** Motivo de la baja: el reembolso cancela la membresía. */
+  cancellation_reason?: string | null;
+}
+
 export interface PaymentListParams extends BaseListParams {
   branch_id?: string | null;
 }

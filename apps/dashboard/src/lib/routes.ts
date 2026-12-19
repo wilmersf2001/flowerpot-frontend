@@ -46,6 +46,7 @@ export const ROUTES = {
     settings: "/settings",
     settingsCompany: "/settings/company",
     settingsDocuments: "/settings/documents",
+    settingsNotifications: "/settings/notifications",
   },
 } as const;
 

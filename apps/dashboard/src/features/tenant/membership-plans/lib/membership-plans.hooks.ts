@@ -35,6 +35,8 @@ const toMembershipPlanOption = (plan: MembershipPlanRow): ComboboxOption => ({
   data: {
     branch_access: plan.branch_access ?? "",
     max_branches: plan.max_branches ? String(plan.max_branches) : "",
+    // La renovación muestra hasta qué fecha quedaría la nueva vigencia.
+    duration_days: plan.duration_days ? String(plan.duration_days) : "",
   },
 });
 

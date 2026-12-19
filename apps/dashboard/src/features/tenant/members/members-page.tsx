@@ -10,6 +10,7 @@ import { MembersTable } from "./components/members-table";
 import { MemberFormDialog } from "./components/member-form-dialog";
 import { DeleteMemberDialog } from "./components/delete-member-dialog";
 import { MemberQrDialog } from "./components/member-qr-dialog";
+import { MemberMembershipHistoryDialog } from "@/features/tenant/memberships/components/member-membership-history-dialog";
 
 /** Pantalla de socios: lista + búsqueda + paginación + alta + edición + borrado. */
 export function MembersPage() {
@@ -25,6 +26,7 @@ export function MembersPage() {
   const [editing, setEditing] = useState<MemberRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<MemberRow | null>(null);
   const [showingQr, setShowingQr] = useState<MemberRow | null>(null);
+  const [showingHistory, setShowingHistory] = useState<MemberRow | null>(null);
 
   function handleSearch(value: string) {
     setSearch(value);
@@ -68,6 +70,7 @@ export function MembersPage() {
           onEditAction={setEditing}
           onDeleteAction={setDeleting}
           onShowQrAction={setShowingQr}
+          onShowHistoryAction={setShowingHistory}
           emptyMessage={
             debouncedSearch
               ? "Ningún socio coincide con la búsqueda."
@@ -96,6 +99,12 @@ export function MembersPage() {
         member={deleting}
         onOpenChangeAction={(open) => {
           if (!open) setDeleting(null);
+        }}
+      />
+      <MemberMembershipHistoryDialog
+        member={showingHistory}
+        onOpenChangeAction={(open) => {
+          if (!open) setShowingHistory(null);
         }}
       />
       <MemberQrDialog

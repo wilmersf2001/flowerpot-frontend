@@ -156,6 +156,26 @@ function toCashRegisterSummary(
     income_by_method: toRecordOfNumbers(raw.income_by_method),
     income_by_category: toRecordOfNumbers(raw.income_by_category),
     expense_by_category: toRecordOfNumbers(raw.expense_by_category),
+    by_method: Array.isArray(raw.by_method)
+      ? (raw.by_method as Record<string, unknown>[]).map((row) => ({
+          method: String(row.method ?? "other"),
+          is_physical: Boolean(row.is_physical),
+          income: Number(row.income ?? 0),
+          expense: Number(row.expense ?? 0),
+          net: Number(row.net ?? 0),
+          count: Number(row.count ?? 0),
+        }))
+      : [],
+    refunds_total: Number(raw.refunds_total ?? 0),
+    pending_cash_records: (() => {
+      const p = (raw.pending_cash_records ?? {}) as Record<string, unknown>;
+      return {
+        installments_count: Number(p.installments_count ?? 0),
+        installments_total: Number(p.installments_total ?? 0),
+        refunds_count: Number(p.refunds_count ?? 0),
+        refunds_total: Number(p.refunds_total ?? 0),
+      };
+    })(),
     channel_split: {
       physical_cash: Number(
         (raw.channel_split as Record<string, unknown> | undefined)
@@ -213,6 +233,17 @@ async function currentSummary(
     },
   );
   return toCashRegisterSummary(unwrapEnvelope<Record<string, unknown>>(data));
+}
+
+/** Registra en la caja abierta los cobros/devoluciones pendientes de la sede. */
+async function syncPending(
+  branchId?: string | null,
+): Promise<{ installments: number; refunds: number }> {
+  const { data } = await apiClient.post<unknown>(
+    `${CASH_REGISTER_CURRENT_ENDPOINT}/sync-pending`,
+    { branch_id: branchId ? Number(branchId) : undefined },
+  );
+  return unwrapEnvelope<{ installments: number; refunds: number }>(data);
 }
 
 async function currentMovements(
@@ -317,6 +348,7 @@ async function catalog(): Promise<CashRegisterCatalog> {
 }
 
 export const cashRegisterApi = {
+  syncPending,
   current,
   open,
   close,

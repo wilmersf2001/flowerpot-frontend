@@ -107,6 +107,28 @@ export interface CashRegisterSummary {
     physical_cash: number;
     digital: number;
   };
+  /** Entradas, salidas y neto por canal (efectivo = cajón; el resto, digital). */
+  by_method: CashChannelSummary[];
+  /** Total devuelto en el turno (egresos `membership_refund`). */
+  refunds_total: number;
+  /** Cobros/devoluciones de la sede que no entraron a caja (sincronizables). */
+  pending_cash_records: {
+    installments_count: number;
+    installments_total: number;
+    refunds_count: number;
+    refunds_total: number;
+  };
+}
+
+/** Una fila del resumen por canal. */
+export interface CashChannelSummary {
+  method: string;
+  /** Efectivo físico (cuenta para el cajón). */
+  is_physical: boolean;
+  income: number;
+  expense: number;
+  net: number;
+  count: number;
 }
 
 /** Fila de `GET /cash-register/current/movements` (`CashMovementResource`). */
@@ -137,6 +159,8 @@ export interface CashMovementListParams extends BaseListParams {
   type?: CashMovementType;
   category?: string;
   payment_method?: CashPaymentMethod;
+  /** `cash` = solo efectivo (el cajón); `digital` = el resto. */
+  channel?: "cash" | "digital";
   is_voided?: boolean;
   is_automatic?: boolean;
 }

@@ -1,4 +1,8 @@
-import { MembershipFilters, MembershipListParams } from "./memberships.types";
+import type {
+  ExpiringListParams,
+  MembershipFilters,
+  MembershipListParams,
+} from "./memberships.types";
 
 /** Fábrica de query-keys de React Query para el módulo de membresías. */
 export const membershipKeys = {
@@ -9,4 +13,17 @@ export const membershipKeys = {
   /** Combobox asíncrono: list paginado por scroll, keyeado por texto. */
   options: (search: string, filters: MembershipFilters = {}) =>
     [...membershipKeys.all, "options", filters, search] as const,
+  /**
+   * Historial de un socio. Cuelga de `all` para refrescarse solo al renovar,
+   * cancelar o cobrar (todas esas mutaciones invalidan `membershipKeys.all`).
+   */
+  memberHistory: (memberId: number) =>
+    [...membershipKeys.all, "member-history", memberId] as const,
+  /** Por vencer: cuelgan de `all` para salir de la lista al renovar o cobrar. */
+  expiring: (params: ExpiringListParams) =>
+    [...membershipKeys.all, "expiring", params] as const,
+  expiringSummary: (params: Pick<ExpiringListParams, "days" | "expired_days">) =>
+    [...membershipKeys.all, "expiring-summary", params] as const,
+  followUps: (membershipId: number) =>
+    [...membershipKeys.all, "follow-ups", membershipId] as const,
 };

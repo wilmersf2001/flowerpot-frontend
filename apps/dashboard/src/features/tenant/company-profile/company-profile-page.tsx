@@ -41,7 +41,7 @@ export function CompanyProfilePage() {
             title="Imágenes"
             description="PNG o JPG de hasta 1 MB. Se guardan al instante, sin pulsar «Guardar cambios»."
           >
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(14rem,100%),1fr))] gap-4">
               {COMPANY_IMAGE_TYPES.map((type) => (
                 <CompanyImageCard
                   key={type}
