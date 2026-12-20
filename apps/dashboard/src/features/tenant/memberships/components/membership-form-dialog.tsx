@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
@@ -19,7 +19,9 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
+import { useHasPermission } from "@/features/tenant/auth";
 import { useBranchOptions } from "@/features/tenant/branches";
+import { CHARGE_PERMISSION } from "../lib/membership-charge";
 import {
   useCreateMembership,
   useUpdateMembership,
@@ -62,21 +64,28 @@ function editStatusOptions(current: MembershipStatus): ComboboxOption[] {
  * Diálogo de membresía. Sin `membership` es "Nueva membresía" (POST); con
  * `membership` es "Editar membresía" (PATCH). El backend no deja cambiar
  * socio, plan ni fecha de inicio una vez creada. Controlado por el padre.
+ * "Crear y cobrar" abre después el registro del pago, igual que al renovar.
  */
 export function MembershipFormDialog({
   open,
   membership = null,
   onOpenChangeAction,
+  onCreatedAction,
 }: {
   open: boolean;
   /** Membresía a editar. `null`/ausente => modo alta. */
   membership?: MembershipRow | null;
   onOpenChangeAction: (open: boolean) => void;
+  /** Tras crear. `charge` = el usuario eligió "Crear y cobrar". */
+  onCreatedAction?: (created: MembershipRow, charge: boolean) => void;
 }) {
   const isEdit = membership !== null;
   const createMembership = useCreateMembership();
   const updateMembership = useUpdateMembership();
   const { selectedBranchId } = useSelectedBranch();
+  const canCharge = useHasPermission()(CHARGE_PERMISSION);
+  // Qué botón envió el alta: los dos usan el mismo submit.
+  const chargeAfter = useRef(false);
 
   // Por defecto el buscador de socios solo muestra los de la sede activa del
   // switcher global; el usuario puede destildar para buscar en todas.
@@ -159,7 +168,10 @@ export function MembershipFormDialog({
       errorMessage: isEdit
         ? "No se pudo actualizar la membresía."
         : "No se pudo crear la membresía.",
-      onSuccess: () => onOpenChangeAction(false),
+      onSuccess: (saved) => {
+        onOpenChangeAction(false);
+        if (!isEdit) onCreatedAction?.(saved, chargeAfter.current);
+      },
     }),
   );
 
@@ -184,15 +196,33 @@ export function MembershipFormDialog({
           >
             Cancelar
           </Button>
-          <Button type="submit" form={FORM_ID} disabled={isSubmitting}>
-            {isSubmitting
-              ? isEdit
-                ? "Guardando…"
-                : "Creando…"
-              : isEdit
-                ? "Guardar cambios"
-                : "Crear membresía"}
-          </Button>
+          {isEdit ? (
+            <Button type="submit" form={FORM_ID} disabled={isSubmitting}>
+              {isSubmitting ? "Guardando…" : "Guardar cambios"}
+            </Button>
+          ) : (
+            <>
+              <Button
+                type="submit"
+                form={FORM_ID}
+                variant={canCharge ? "outline" : "default"}
+                disabled={isSubmitting}
+                onClick={() => (chargeAfter.current = false)}
+              >
+                Solo crear
+              </Button>
+              {canCharge ? (
+                <Button
+                  type="submit"
+                  form={FORM_ID}
+                  disabled={isSubmitting}
+                  onClick={() => (chargeAfter.current = true)}
+                >
+                  {isSubmitting ? "Creando…" : "Crear y cobrar"}
+                </Button>
+              ) : null}
+            </>
+          )}
         </>
       }
     >
@@ -330,7 +360,7 @@ export function MembershipFormDialog({
                 ? membership?.status === "active" || membership?.status === "pending"
                   ? "Para cancelarla usa la acción \"Cancelar\" de la lista (ahí puedes devolver el dinero)."
                   : "Una membresía expirada o cancelada no se reactiva: crea una nueva."
-                : "Se activa sola cuando el pago queda completo (los planes gratis nacen activos)."
+                : "Se activa sola con el primer pago, aunque sea parcial (los planes gratis nacen activos)."
             }
           >
             <Controller

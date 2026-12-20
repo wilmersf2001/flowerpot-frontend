@@ -1,3 +1,5 @@
+import type { MemberDebt } from "@/features/tenant/memberships";
+
 /** Resultado de `POST /checkin` (`CheckInResult` en la API). */
 export type CheckInStatus =
   | "success"
@@ -24,6 +26,8 @@ export interface CheckInData {
     ends_at: string;
     days_remaining: number;
   } | null;
+  /** Debe parte de un pago: entra, pero se avisa. */
+  debt: MemberDebt | null;
 }
 
 /** Lo que muestra la pantalla de recepción por cada intento. */

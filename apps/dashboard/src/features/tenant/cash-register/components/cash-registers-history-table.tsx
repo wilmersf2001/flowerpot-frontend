@@ -44,6 +44,11 @@ const columns: Column<CashRegisterRow>[] = [
               timeStyle: "short",
             })
           : EM_DASH}
+        {row.closed_late || row.is_stale ? (
+          <span className="block text-xs text-amber-600 dark:text-amber-400">
+            {row.is_stale ? "Sin cerrar" : "Cierre tardío"}
+          </span>
+        ) : null}
       </span>
     ),
   },
@@ -62,6 +67,21 @@ const columns: Column<CashRegisterRow>[] = [
         {row.closing_amount == null ? EM_DASH : formatSoles(row.closing_amount)}
       </span>
     ),
+  },
+  {
+    key: "handed_over_amount",
+    header: "Entregado",
+    cell: (row) =>
+      row.handed_over_amount > 0 ? (
+        <span className="tabular-nums">
+          {formatSoles(row.handed_over_amount)}
+          <span className="block text-xs text-muted-foreground">
+            a {row.handed_over_to}
+          </span>
+        </span>
+      ) : (
+        <span className="text-muted-foreground">{EM_DASH}</span>
+      ),
   },
   {
     key: "difference",

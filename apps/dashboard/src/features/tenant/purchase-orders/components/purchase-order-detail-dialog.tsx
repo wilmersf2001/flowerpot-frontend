@@ -38,9 +38,7 @@ export function PurchaseOrderDetailDialog({
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Registrada por</p>
-              <p className="font-medium">
-                {order.staff ? `${order.staff.first_name} ${order.staff.last_name}` : EM_DASH}
-              </p>
+              <p className="font-medium">{order.recorded_by?.name ?? EM_DASH}</p>
             </div>
           </div>
 

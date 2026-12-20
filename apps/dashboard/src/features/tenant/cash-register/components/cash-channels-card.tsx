@@ -5,7 +5,7 @@ import {
   cashPaymentMethodLabel,
   formatSoles,
 } from "../lib/cash-register.constants";
-import type { CashRegisterSummary } from "../lib/cash-register.types";
+import type { CashChannelSummary } from "../lib/cash-register.types";
 
 /**
  * Movimientos por canal: el efectivo es caja; Yape, Plin, transferencia,
@@ -13,23 +13,30 @@ import type { CashRegisterSummary } from "../lib/cash-register.types";
  * así que aquí se ve exactamente por dónde entró y salió cada sol.
  */
 export function CashChannelsCard({
-  summary,
+  rows = [],
+  refundsTotal = 0,
   isLoading,
+  emptyMessage = "Aún no hay movimientos en este turno.",
+  showTotal = false,
 }: {
-  summary: CashRegisterSummary | undefined;
+  rows: CashChannelSummary[] | undefined;
+  refundsTotal?: number;
   isLoading: boolean;
+  emptyMessage?: string;
+  showTotal?: boolean;
 }) {
-  const rows = summary?.by_method ?? [];
+  const total = (key: "income" | "expense" | "net") =>
+    rows.reduce((sum, row) => sum + row[key], 0);
 
   return (
     <div className="rounded-xl border">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
         <h3 className="text-sm font-medium">Por canal</h3>
-        {summary && summary.refunds_total > 0 ? (
+        {refundsTotal > 0 ? (
           <span className="text-xs text-muted-foreground">
             Devoluciones del turno:{" "}
             <span className="font-medium text-red-600 dark:text-red-400">
-              {formatSoles(summary.refunds_total)}
+              {formatSoles(refundsTotal)}
             </span>
           </span>
         ) : null}
@@ -39,7 +46,7 @@ export function CashChannelsCard({
         <p className="p-4 text-sm text-muted-foreground">Cargando…</p>
       ) : rows.length === 0 ? (
         <p className="p-4 text-sm text-muted-foreground">
-          Aún no hay movimientos en este turno.
+          {emptyMessage}
         </p>
       ) : (
         <div className="overflow-x-auto">
@@ -81,6 +88,16 @@ export function CashChannelsCard({
                 );
               })}
             </tbody>
+            {showTotal ? (
+              <tfoot>
+                <tr className="border-t font-medium tabular-nums">
+                  <td className="px-4 py-2">Total</td>
+                  <td className="px-4 py-2 text-right">{formatSoles(total("income"))}</td>
+                  <td className="px-4 py-2 text-right">{formatSoles(total("expense"))}</td>
+                  <td className="px-4 py-2 text-right">{formatSoles(total("net"))}</td>
+                </tr>
+              </tfoot>
+            ) : null}
           </table>
         </div>
       )}

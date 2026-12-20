@@ -13,7 +13,7 @@ type RefundForm = { reason: string };
 
 const FORM_ID = "refund-visit-form";
 
-/** Devolución de un pase de día: el dinero sale de caja con el método original. */
+/** Devolución de un pase de día: el dinero sale por el método original. */
 export function RefundVisitDialog({
   visit,
   onOpenChangeAction,
@@ -53,7 +53,7 @@ export function RefundVisitDialog({
       open={visit !== null}
       onOpenChange={onOpenChangeAction}
       title="Devolver pase de día"
-      description={`Se devolverán ${visit ? formatMoney(visit.amount) : ""} y saldrán de caja con el método original.`}
+      description={`Se devolverán ${visit ? formatMoney(visit.amount) : ""} por el mismo método con que se cobró.`}
       footer={
         <>
           <Button

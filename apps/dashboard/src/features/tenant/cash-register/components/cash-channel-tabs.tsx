@@ -18,7 +18,7 @@ import type {
 export type CashChannel = "cash" | "digital";
 
 /** Canales digitales, para afinar dentro de la pestaña "Digital". */
-const DIGITAL_METHOD_OPTIONS: ComboboxOption[] = [
+export const DIGITAL_METHOD_OPTIONS: ComboboxOption[] = [
   { value: "", label: "Todos los digitales" },
   ...CASH_PAYMENT_METHODS.filter((m) => m !== "cash").map((method) => ({
     value: method,

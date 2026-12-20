@@ -23,7 +23,12 @@ import {
   PaymentFormDialog,
   type PaymentPreselectedMembership,
 } from "@/features/tenant/payments/components/payment-form-dialog";
-import { fromCents } from "@/features/_shared/format";
+import { AddInstallmentDialog } from "@/features/tenant/payments/components/add-installment-dialog";
+import {
+  toMembershipBalance,
+  toMembershipCharge,
+  type MembershipBalance,
+} from "./lib/membership-charge";
 
 /**
  * Filtro de estado. Por defecto solo las vigentes: las canceladas y expiradas
@@ -63,26 +68,23 @@ export function MembershipsPage({
     useState<MembershipRow | null>(null);
   const [renewing, setRenewing] = useState<MembershipRow | null>(null);
   const [cancelling, setCancelling] = useState<MembershipRow | null>(null);
-  // "Renovar y cobrar": la renovación recién creada, lista para cobrar.
+  // "Crear y cobrar" / "Renovar y cobrar": la recién creada, lista para cobrar.
   const [charging, setCharging] = useState<PaymentPreselectedMembership | null>(
     null,
   );
 
+  // Ya pagó una parte: se cobra el saldo de ese mismo pago.
+  const [chargingBalance, setChargingBalance] =
+    useState<MembershipBalance | null>(null);
+
+  function handleCharge(membership: MembershipRow) {
+    const balance = toMembershipBalance(membership);
+    if (balance) setChargingBalance(balance);
+    else setCharging(toMembershipCharge(membership));
+  }
+
   function handleRenewed(renewal: MembershipRow, charge: boolean) {
-    // Un plan gratis nace activo: no hay nada que cobrar.
-    if (!charge || renewal.status !== "pending") return;
-    setCharging({
-      id: renewal.id,
-      label:
-        renewal.member_name ||
-        renewing?.member_name ||
-        String(renewal.member_id),
-      hint: renewal.plan_name,
-      amount:
-        renewal.plan_price_cents != null
-          ? fromCents(renewal.plan_price_cents).toFixed(2)
-          : "",
-    });
+    if (charge) setCharging(toMembershipCharge(renewal, renewing?.member_name));
   }
 
   function handleSearch(value: string) {
@@ -153,6 +155,7 @@ export function MembershipsPage({
               onChangeBranchesAction={setChangingBranches}
               onRenewAction={setRenewing}
               onCancelAction={setCancelling}
+              onChargeAction={handleCharge}
               emptyMessage={
                 debouncedSearch || status !== ACTIVE_STATUSES
                   ? "Ninguna membresía coincide con la búsqueda o el filtro."
@@ -180,6 +183,9 @@ export function MembershipsPage({
         onOpenChangeAction={(open) => {
           if (!open) setEditing(null);
         }}
+        onCreatedAction={(created, charge) => {
+          if (charge) setCharging(toMembershipCharge(created));
+        }}
       />
       <MembershipCancelDialog
         membership={cancelling}
@@ -199,6 +205,12 @@ export function MembershipsPage({
         membership={charging}
         onOpenChangeAction={(open) => {
           if (!open) setCharging(null);
+        }}
+      />
+      <AddInstallmentDialog
+        payment={chargingBalance}
+        onOpenChangeAction={(open) => {
+          if (!open) setChargingBalance(null);
         }}
       />
       <MembershipBranchesDialog

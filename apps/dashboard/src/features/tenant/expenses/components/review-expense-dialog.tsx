@@ -78,7 +78,7 @@ export function ReviewExpenseDialog({
             ? `¿Aprobar "${expense.description}"? ${
                 expense.payment_method === "cash"
                   ? "Se descontará automáticamente de la caja abierta."
-                  : "No afecta la caja física."
+                  : "No sale de la caja."
               }`
             : `¿Rechazar "${expense.description}"? Debes indicar el motivo.`
           : undefined

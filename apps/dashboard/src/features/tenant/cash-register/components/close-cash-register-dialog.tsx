@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
 import {
@@ -53,11 +53,19 @@ export function CloseCashRegisterDialog({
     defaultValues: closeCashRegisterFormDefaults,
   });
   const {
+    control,
     handleSubmit,
     reset,
+    setValue,
     formState: { isSubmitting },
   } = form;
   const bind = useFieldBinder(form, "close-cash-register");
+
+  const [counted, handedOver] = useWatch({
+    control,
+    name: ["closing_amount", "handed_over_amount"],
+  });
+  const remaining = Number(counted) - Number(handedOver);
 
   useEffect(() => {
     if (open) reset(closeCashRegisterFormDefaults);
@@ -184,6 +192,60 @@ export function CloseCashRegisterDialog({
           placeholder="1065.00"
           autoFocus
         />
+
+        {/* El dinero que se lleva el jefe: si no se anota, mañana "falta". */}
+        <div className="flex flex-col gap-3 rounded-xl border p-3">
+          <TextField
+            {...bind("handed_over_amount")}
+            label="¿Cuánto se entrega?"
+            type="number"
+            step="0.01"
+            min="0"
+            hint="Dinero que sale de caja hoy, por ejemplo al jefe. 0 si se queda todo."
+          />
+          {Number(counted) > 0 ? (
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setValue("handed_over_amount", counted, { shouldDirty: true })
+                }
+              >
+                Entregar todo
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setValue("handed_over_amount", "0", { shouldDirty: true })
+                }
+              >
+                Dejar todo en caja
+              </Button>
+            </div>
+          ) : null}
+          {Number(handedOver) > 0 ? (
+            <TextField
+              {...bind("handed_over_to")}
+              label="¿A quién?"
+              placeholder="Nombre de quien recibe"
+            />
+          ) : null}
+          {counted !== "" && remaining >= 0 ? (
+            <p className="flex justify-between text-sm">
+              <span className="text-muted-foreground">
+                Queda en caja para mañana
+              </span>
+              <span className="font-semibold tabular-nums">
+                {formatSoles(remaining)}
+              </span>
+            </p>
+          ) : null}
+        </div>
+
         <TextareaField
           {...bind("notes")}
           label="Notas"

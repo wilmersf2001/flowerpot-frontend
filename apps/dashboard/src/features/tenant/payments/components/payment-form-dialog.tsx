@@ -19,15 +19,18 @@ import { useCreatePayment, useMembershipOptions } from "../lib/payments.hooks";
 import {
   PAYMENT_METHODS,
   PAYMENT_METHOD_LABELS,
+  formatSoles,
 } from "../lib/payments.constants";
 import {
   PAYMENT_FORM_FIELDS,
+  leavesBalance,
   paymentFormDefaults,
   paymentFormSchema,
   toCreatePaymentInput,
   type PaymentForm,
 } from "../lib/payments.schema";
 import type { PaymentRow } from "../lib/payments.types";
+import { BalanceDueDateField } from "./balance-due-date-field";
 
 const FORM_ID = "payment-form";
 
@@ -84,9 +87,9 @@ export function PaymentFormDialog({
   } = form;
   const bind = useFieldBinder(form, "payment");
   // Bloqueado solo si la membresía elegida trae precio; si no, se digita a mano.
-  const [membershipId, amount] = useWatch({
+  const [membershipId, amount, amountPaid] = useWatch({
     control,
-    name: ["membership_id", "amount"],
+    name: ["membership_id", "amount", "amount_paid"],
   });
   const amountLocked = Boolean(membershipId) && Boolean(amount);
 
@@ -203,13 +206,21 @@ export function PaymentFormDialog({
           <TextField
             {...bind("amount_paid")}
             label="Monto pagado"
-            hint="Primer abono. La membresía se activa al completar el pago."
+            hint="Puede pagar una parte: la membresía se activa igual."
             type="number"
             step="0.01"
             min="0.01"
             placeholder="150.00"
           />
         </div>
+
+        {leavesBalance(amountPaid, amount) ? (
+          <BalanceDueDateField
+            form={form}
+            idPrefix="payment"
+            hint={`Quedan ${formatSoles(Number(amount) - Number(amountPaid))}. Se avisará al marcar su asistencia.`}
+          />
+        ) : null}
 
         <Field
           label="Método de pago"

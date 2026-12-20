@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CalendarRange } from "lucide-react";
+import { CalendarRange, TriangleAlert } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import type { ComboboxOption } from "@repo/ui/combobox";
 import {
@@ -14,11 +14,16 @@ import {
   MultiCombobox,
   TextareaField,
   formatDate,
+  formatMoney,
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
 import { localDateOffset } from "@/features/_shared/format";
+import { useHasPermission } from "@/features/tenant/auth";
 import { useBranchOptions } from "@/features/tenant/branches";
+import { useMemberBalances } from "@/features/tenant/payments/lib/payments.hooks";
+import { dueDateLabel } from "@/features/tenant/payments/lib/payment-balance";
+import { CHARGE_PERMISSION } from "../lib/membership-charge";
 import {
   useMembershipPlanOptions,
   useRenewMembership,
@@ -82,8 +87,11 @@ export function MembershipRenewDialog({
 }) {
   const open = membership !== null;
   const renewMembership = useRenewMembership();
+  const canCharge = useHasPermission()(CHARGE_PERMISSION);
   const planOptions = useMembershipPlanOptions(open, { is_active: "1" });
   const branchOptions = useBranchOptions(open);
+  // Aún debe de la membresía anterior: se avisa, pero no impide renovar.
+  const debts = useMemberBalances(membership?.member_id ?? null).data?.data ?? [];
 
   // Datos del plan elegido en el combobox (duración, sedes). null = el actual.
   const [pickedPlan, setPickedPlan] = useState<ComboboxOption | null>(null);
@@ -196,20 +204,22 @@ export function MembershipRenewDialog({
           <Button
             type="submit"
             form={FORM_ID}
-            variant="outline"
+            variant={canCharge ? "outline" : "default"}
             disabled={isSubmitting || !membership}
             onClick={() => (chargeAfter.current = false)}
           >
             Solo renovar
           </Button>
-          <Button
-            type="submit"
-            form={FORM_ID}
-            disabled={isSubmitting || !membership}
-            onClick={() => (chargeAfter.current = true)}
-          >
-            {isSubmitting ? "Renovando…" : "Renovar y cobrar"}
-          </Button>
+          {canCharge ? (
+            <Button
+              type="submit"
+              form={FORM_ID}
+              disabled={isSubmitting || !membership}
+              onClick={() => (chargeAfter.current = true)}
+            >
+              {isSubmitting ? "Renovando…" : "Renovar y cobrar"}
+            </Button>
+          ) : null}
         </>
       }
     >
@@ -219,6 +229,18 @@ export function MembershipRenewDialog({
         className="flex flex-col gap-4"
         noValidate
       >
+        {debts.map((debt) => (
+          <div
+            key={debt.id}
+            role="alert"
+            className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400"
+          >
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+            Aún debe {formatMoney(debt.balance_due)} de {debt.membership_plan_name}:{" "}
+            {dueDateLabel(debt.balance_due_date)}.
+          </div>
+        ))}
+
         {/* Vista previa de la vigencia: lo que más pregunta el socio. */}
         <div className="flex items-start gap-3 rounded-xl border bg-muted/40 p-3 text-sm">
           <CalendarRange className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -231,7 +253,7 @@ export function MembershipRenewDialog({
               {queued
                 ? `Empieza sola cuando termine la actual (${formatDate(membership?.ends_at)}).`
                 : "La membresía actual ya venció: la nueva empieza hoy."}{" "}
-              Queda pendiente hasta registrar su pago.
+              Queda pendiente hasta registrar su primer pago.
             </span>
           </div>
         </div>

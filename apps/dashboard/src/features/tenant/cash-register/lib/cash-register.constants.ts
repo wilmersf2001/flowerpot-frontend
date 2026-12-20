@@ -92,6 +92,8 @@ export const CASH_EXPENSE_CATEGORY_LABELS: Record<(typeof CASH_EXPENSE_CATEGORIE
  */
 export const CASH_SYSTEM_CATEGORY_LABELS: Record<string, string> = {
   membership_refund: "Devolución de membresía",
+  day_pass: "Pase de día",
+  class_drop_in: "Clase suelta",
 };
 
 export function cashCategoryLabel(category: string | null): string {

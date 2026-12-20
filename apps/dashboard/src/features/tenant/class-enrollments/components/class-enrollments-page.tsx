@@ -375,7 +375,7 @@ export function ClassEnrollmentsPage({ sessionId }: { sessionId: string }) {
         description={
           cancelling
             ? cancelling.access_type === "drop_in"
-              ? `Se cancelará la inscripción de ${attendeeOf(cancelling).name} y se devolverán ${formatMoney(cancelling.amount_paid)} de caja con el método original.`
+              ? `Se cancelará la inscripción de ${attendeeOf(cancelling).name} y se devolverán ${formatMoney(cancelling.amount_paid)} por el mismo método con que se cobró.`
               : `Se cancelará la inscripción de ${attendeeOf(cancelling).name}. Si se libera un cupo, pasa el primero de la lista de espera.`
             : undefined
         }

@@ -6,7 +6,7 @@ import { AlertTriangle, Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import { DatePicker } from "@repo/ui/date-picker";
-import { ResourceHeader, toLocalDate } from "@/features/_shared";
+import { ResourceHeader, formatDate, toLocalDate } from "@/features/_shared";
 import { useCurrentCashRegister } from "@/features/tenant/cash-register";
 import { SALE_PAYMENT_METHOD_LABELS, SALE_PAYMENT_METHODS } from "./lib/sales.constants";
 import type { SalePaymentMethod, SaleRow, SaleStatus } from "./lib/sales.types";
@@ -75,11 +75,15 @@ export function SalesPage() {
         }
       />
 
-      {!currentRegister.isPending && currentRegister.data == null ? (
+      {!currentRegister.isPending &&
+      !currentRegister.isError &&
+      (currentRegister.data == null || currentRegister.data.is_stale) ? (
         <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
           <AlertTriangle className="size-4 shrink-0" />
-          No hay una caja abierta en esta sede: las ventas se registrarán, pero no se sumará ningún
-          ingreso a caja.
+          {currentRegister.data
+            ? `La caja del ${formatDate(currentRegister.data.opened_at)} sigue abierta: ciérrala y abre la de hoy para vender en efectivo.`
+            : "No hay una caja abierta en esta sede: ábrela para vender en efectivo."}{" "}
+          Yape, Plin y transferencia sí se pueden registrar.
         </div>
       ) : null}
 

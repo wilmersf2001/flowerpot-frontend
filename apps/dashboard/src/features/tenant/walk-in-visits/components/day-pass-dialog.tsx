@@ -60,7 +60,7 @@ function businessError(err: unknown) {
 /**
  * Cobro de pase de día para quien no es socio. El importe lo fija el servidor.
  * Maneja `possible_match` (teléfono compartido), `repeat_today` (segundo pase
- * el mismo día) y `cash_register_required` (sin caja abierta).
+ * el mismo día) y `cash_register_required` (efectivo sin la caja de hoy).
  */
 export function DayPassDialog({
   open,
@@ -227,7 +227,7 @@ export function DayPassDialog({
         <div className="mb-4 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
           {prompt.message || "No hay una caja abierta en esta sede."}{" "}
           <Link href={ROUTES.tenant.cashRegister} className="underline underline-offset-2">
-            Abrir caja
+            Ir a caja
           </Link>
         </div>
       ) : null}

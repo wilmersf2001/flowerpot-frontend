@@ -90,10 +90,12 @@ const CANCEL_FORM_FIELDS = [
 export function MembershipCancelDialog({
   membership,
   onOpenChangeAction,
+  onCancelledAction,
 }: {
   /** Membresía a cancelar. `null` = diálogo cerrado. */
   membership: MembershipRow | null;
   onOpenChangeAction: (open: boolean) => void;
+  onCancelledAction?: () => void;
 }) {
   const open = membership !== null;
   const cancelMembership = useCancelMembership();
@@ -168,7 +170,10 @@ export function MembershipCancelDialog({
         ? `Membresía cancelada y ${formatMoney(payment?.amount_paid)} devueltos.`
         : "Membresía cancelada.",
     errorMessage: "No se pudo cancelar la membresía.",
-    onSuccess: () => onOpenChangeAction(false),
+    onSuccess: () => {
+      onOpenChangeAction(false);
+      onCancelledAction?.();
+    },
   });
 
   const onSubmit = handleSubmit((values) => {

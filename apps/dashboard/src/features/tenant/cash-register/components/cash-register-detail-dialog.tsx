@@ -59,7 +59,7 @@ export function CashRegisterDetailDialog({
         title={register ? `Caja del ${formatDate(register.opened_at)}` : ""}
         description={
           register?.closed_at
-            ? `Cerrada el ${formatDate(register.closed_at)}.`
+            ? `Cerrada el ${formatDate(register.closed_at)}${register.closed_late ? " (cierre tardío)" : ""}.`
             : "Caja aún abierta."
         }
       >
@@ -90,7 +90,33 @@ export function CashRegisterDetailDialog({
             ))}
           </div>
 
-          <CashChannelsCard summary={summary.data} isLoading={summary.isLoading} />
+          {register && register.status === "closed" ? (
+            <p className="rounded-xl border p-3 text-sm text-muted-foreground">
+              {register.handed_over_amount > 0
+                ? `Se entregaron ${formatSoles(register.handed_over_amount)} a ${register.handed_over_to}. `
+                : "No se entregó dinero. "}
+              Quedaron{" "}
+              <span className="font-medium text-foreground">
+                {formatSoles(register.remaining_balance ?? 0)}
+              </span>{" "}
+              en caja.
+            </p>
+          ) : null}
+          {register?.opening_difference_reason ? (
+            <p className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
+              Se abrió con {formatSoles(register.opening_balance)}
+              {register.expected_opening != null
+                ? ` en vez de ${formatSoles(register.expected_opening)}`
+                : ""}
+              : {register.opening_difference_reason}
+            </p>
+          ) : null}
+
+          <CashChannelsCard
+            rows={summary.data?.by_method}
+            refundsTotal={summary.data?.refunds_total}
+            isLoading={summary.isLoading}
+          />
 
           <CashChannelTabs
             channel={channel}

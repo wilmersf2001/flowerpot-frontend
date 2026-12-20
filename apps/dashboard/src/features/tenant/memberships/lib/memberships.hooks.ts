@@ -142,6 +142,7 @@ export function useCancelMembership() {
         queryClient.invalidateQueries({ queryKey: ["payments"] }),
         queryClient.invalidateQueries({ queryKey: ["members"] }),
         queryClient.invalidateQueries({ queryKey: ["cash-register"] }),
+        queryClient.invalidateQueries({ queryKey: ["biometricScans"] }),
       ]),
   });
 }

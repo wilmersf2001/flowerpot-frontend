@@ -14,6 +14,7 @@ import {
   CreatePaymentInput,
   PaymentListParams,
   RefundPaymentInput,
+  ReschedulePaymentInput,
   UpdatePaymentInput,
 } from "./payments.types";
 import { useSelectedBranch } from "@/components/branch";
@@ -31,6 +32,8 @@ function invalidateAfterMoneyChange(queryClient: QueryClient) {
     queryClient.invalidateQueries({ queryKey: paymentKeys.all }),
     queryClient.invalidateQueries({ queryKey: membershipKeys.all }),
     queryClient.invalidateQueries({ queryKey: memberKeys.all }),
+    // El panel del lector muestra la deuda de cada socio
+    queryClient.invalidateQueries({ queryKey: ["biometricScans"] }),
   ]);
 }
 
@@ -45,6 +48,48 @@ export function usePayments(params: PaymentListParams = {}) {
     queryKey: paymentKeys.list(listParams),
     queryFn: () => paymentsApi.list(listParams),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Detalle de un pago, con el historial de fechas acordadas. */
+export function usePaymentDetail(id: number | null) {
+  return useQuery({
+    queryKey: paymentKeys.detail(id ?? 0),
+    queryFn: () => paymentsApi.get(id!),
+    enabled: id !== null,
+  });
+}
+
+/** Saldos de un socio en cualquier sede (aviso al crear o renovar). */
+export function useMemberBalances(memberId: number | null) {
+  const params: PaymentListParams = {
+    member_id: memberId ?? undefined,
+    with_balance: 1,
+  };
+  return useQuery({
+    queryKey: paymentKeys.list(params),
+    queryFn: () => paymentsApi.list(params),
+    enabled: memberId !== null,
+  });
+}
+
+/** Conteos de "Por cobrar" en la sede activa. */
+export function usePaymentBalancesSummary() {
+  const { selectedBranchId } = useSelectedBranch();
+  return useQuery({
+    queryKey: paymentKeys.balancesSummary(selectedBranchId),
+    queryFn: () => paymentsApi.balancesSummary(selectedBranchId),
+    enabled: selectedBranchId !== null,
+  });
+}
+
+/** Nueva fecha para pagar el saldo. */
+export function useReschedulePayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: ReschedulePaymentInput }) =>
+      paymentsApi.reschedule(id, input),
+    onSuccess: () => invalidateAfterMoneyChange(queryClient),
   });
 }
 

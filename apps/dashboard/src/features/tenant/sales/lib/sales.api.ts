@@ -32,9 +32,8 @@ async function show(id: number): Promise<SaleRow> {
 }
 
 /**
- * Verifica stock, crea la venta, descuenta stock y registra el ingreso en la
- * caja abierta de la sede (si hay una abierta; si no, la venta igual se crea
- * sin avisar).
+ * Verifica stock, crea la venta, descuenta stock y registra el ingreso: en
+ * efectivo en la caja de hoy (sin ella responde 422) y digital en la sede.
  */
 async function create(input: CreateSaleInput): Promise<SaleRow> {
   const { data } = await apiClient.post<unknown>(SALES_ENDPOINT, input);

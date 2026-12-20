@@ -2,6 +2,7 @@ import type {
   BaseListParams,
   ListFilters,
 } from "@/features/_shared/list-params";
+import type { MemberDebt } from "@/features/tenant/memberships";
 
 export interface AttendanceRow {
   id: number;
@@ -17,6 +18,8 @@ export interface AttendanceRow {
   branch?: { name: string };
   device?: { name: string } | null;
   membership?: { ends_at: string } | null;
+  /** Solo al registrar: saldo por cobrar del socio. */
+  debt?: MemberDebt | null;
 }
 
 export interface AttendanceListParams extends BaseListParams {

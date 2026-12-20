@@ -44,6 +44,10 @@ export function SaleDetailDialog({
                 {sale.payment_reference ? ` · ${sale.payment_reference}` : ""}
               </p>
             </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Vendida por</p>
+              <p className="font-medium">{sale.recorded_by?.name ?? EM_DASH}</p>
+            </div>
           </div>
 
           <div className="rounded-xl border">

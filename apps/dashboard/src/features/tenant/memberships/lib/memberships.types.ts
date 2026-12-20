@@ -76,10 +76,24 @@ export interface MembershipPaymentSummary {
   /** Montos en la unidad principal (soles). */
   amount: number;
   amount_paid: number;
+  /** Cuándo quedó en pagar el saldo. */
+  balance_due_date?: string | null;
   paid_at: string | null;
   methods: string[];
   /** Completado, o abono parcial manual: se puede devolver. */
   refundable: boolean;
+}
+
+/** Saldo del socio que se avisa al marcar asistencia (`Payment::toDebt`). */
+export interface MemberDebt {
+  payment_id: number;
+  membership_id: number;
+  membership_status: string | null;
+  plan_name: string | null;
+  /** En soles. */
+  balance_due: number;
+  balance_due_date: string | null;
+  is_overdue: boolean;
 }
 
 /** Sin filtros extra por ahora: declara aquí los que soporte `GET /memberships`. */

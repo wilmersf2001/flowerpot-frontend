@@ -1,18 +1,22 @@
 "use client";
 
-import { Ban, MapPin, Pencil, RefreshCw } from "lucide-react";
+import { Ban, CircleDollarSign, MapPin, Pencil, RefreshCw } from "lucide-react";
 import {
   DataTable,
   RowActions,
   StatusBadge,
   formatDate,
+  formatMoney,
   EM_DASH,
   type Column,
   type DataTablePagination,
   type StatusMap,
 } from "@/features/_shared";
 import { useRecordDocuments } from "@/features/tenant/documents";
+import { useHasPermission } from "@/features/tenant/auth";
+import { CHARGE_PERMISSION, toMembershipBalance } from "../lib/membership-charge";
 import { MembershipRow } from "../lib/memberships.types";
+import { isOverdue } from "@/features/tenant/payments/lib/payment-balance";
 
 /** Días antes del vencimiento en que se avisa "Por vencer" en la tabla. */
 const RENEW_SOON_DAYS = 7;
@@ -23,6 +27,24 @@ function expiresSoon(row: MembershipRow): boolean {
     row.status === "active" &&
     row.has_started !== false &&
     row.days_remaining <= RENEW_SOON_DAYS
+  );
+}
+
+/** "Debe S/ 40.00 · 15 ene": saldo del pago en partes y cuándo quedó en pagar. */
+function BalanceHint({ row }: { row: MembershipRow }) {
+  const balance = toMembershipBalance(row);
+  if (!balance || !row.payment?.amount_paid) return null;
+  return (
+    <span
+      className={
+        isOverdue(balance.balance_due_date)
+          ? "text-xs font-medium text-destructive"
+          : "text-xs font-medium text-amber-600 dark:text-amber-400"
+      }
+    >
+      Debe {formatMoney(balance.balance_due)}
+      {balance.balance_due_date ? ` · ${formatDate(balance.balance_due_date)}` : ""}
+    </span>
   );
 }
 
@@ -86,6 +108,7 @@ const columns: Column<MembershipRow>[] = [
     cell: (row) => (
       <span className="flex flex-col items-start gap-1">
         <StatusBadge value={row.status} map={MEMBERSHIP_STATUS_MAP} />
+        <BalanceHint row={row} />
         {row.can_renew && expiresSoon(row) ? (
           <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
             Por vencer
@@ -106,6 +129,7 @@ export function MembershipsTable({
   onChangeBranchesAction,
   onRenewAction,
   onCancelAction,
+  onChargeAction,
   pagination,
   emptyMessage = "Aún no hay membresías. Crea la primera.",
 }: {
@@ -115,10 +139,13 @@ export function MembershipsTable({
   onChangeBranchesAction: (membership: MembershipRow) => void;
   onRenewAction: (membership: MembershipRow) => void;
   onCancelAction: (membership: MembershipRow) => void;
+  /** Cobrar: pago nuevo si está pendiente, o abono si ya pagó una parte. */
+  onChargeAction: (membership: MembershipRow) => void;
   pagination?: DataTablePagination;
   emptyMessage?: string;
 }) {
   const docs = useRecordDocuments("membership_contract");
+  const canCharge = useHasPermission()(CHARGE_PERMISSION);
   return (
     <>
       <DataTable
@@ -131,6 +158,12 @@ export function MembershipsTable({
           <RowActions
             label={`Acciones de ${row.member_name || row.member_id}`}
             actions={[
+              canCharge &&
+                (row.status === "pending" || toMembershipBalance(row) !== null) && {
+                  label: toMembershipBalance(row) ? "Cobrar saldo" : "Cobrar",
+                  icon: CircleDollarSign,
+                  onSelect: () => onChargeAction(row),
+                },
               // Activa o expirada y sin otra membresía posterior (el backend decide).
               row.can_renew && {
                 label: "Renovar",

@@ -19,10 +19,9 @@ export interface SaleMemberRef {
   full_name: string;
 }
 
-export interface SaleStaffRef {
+export interface SaleUserRef {
   id: number;
-  first_name: string;
-  last_name: string;
+  name: string;
 }
 
 export interface SaleItemProductRef {
@@ -53,8 +52,8 @@ export interface SaleRow {
   /** `null` = venta a visitante (sin socio). */
   member_id: number | null;
   member: SaleMemberRef | null;
-  staff_id: number | null;
-  staff: SaleStaffRef | null;
+  /** Usuario que lo registró. */
+  recorded_by: SaleUserRef | null;
   items: SaleItemRow[];
   voided_at: string | null;
   void_reason: string | null;
@@ -65,7 +64,7 @@ export interface SaleRow {
 export interface SaleListParams extends BaseListParams {
   branch_id?: string;
   member_id?: string;
-  staff_id?: string;
+  recorded_by?: string;
   payment_method?: SalePaymentMethod;
   status?: SaleStatus;
   /** `created_at >=` (fecha-hora: incluye desde las 00:00:00 de ese día). */

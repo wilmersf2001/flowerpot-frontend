@@ -20,7 +20,6 @@ import {
   formatMoney,
   type StatusMap,
 } from "@/features/_shared";
-import { fromCents } from "@/features/_shared/format";
 import {
   PaymentFormDialog,
   type PaymentPreselectedMembership,
@@ -35,6 +34,7 @@ import type {
   MembershipHistoryItem,
   MembershipRow,
 } from "../lib/memberships.types";
+import { toMembershipCharge } from "../lib/membership-charge";
 import { MembershipRenewDialog } from "./membership-renew-dialog";
 
 const MEMBERSHIP_STATUS_MAP: StatusMap = {
@@ -118,16 +118,7 @@ export function MemberMembershipHistoryDialog({
   const renewable = timeline.find((item) => item.can_renew);
 
   function handleRenewed(renewal: MembershipRow, charge: boolean) {
-    if (!charge || renewal.status !== "pending") return;
-    setCharging({
-      id: renewal.id,
-      label: memberName,
-      hint: renewal.plan_name,
-      amount:
-        renewal.plan_price_cents != null
-          ? fromCents(renewal.plan_price_cents).toFixed(2)
-          : "",
-    });
+    if (charge) setCharging(toMembershipCharge(renewal, memberName));
   }
 
   return (

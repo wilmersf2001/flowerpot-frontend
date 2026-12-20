@@ -2,20 +2,14 @@
 
 import { useState } from "react";
 import { AlertTriangle, Lock, Plus, Unlock } from "lucide-react";
-import { ApiError } from "@repo/api-client";
 import { Button } from "@repo/ui/button";
-import { toast } from "@repo/ui/toast";
-import { DEFAULT_PAGE_SIZE, ResourceHeader } from "@/features/_shared";
+import { DEFAULT_PAGE_SIZE, ResourceHeader, formatDate } from "@/features/_shared";
 import {
   useCurrentCashMovements,
   useCurrentCashRegister,
   useCurrentCashRegisterSummary,
-  useSyncPendingCash,
 } from "../lib/cash-register.hooks";
-import { formatSoles } from "../lib/cash-register.constants";
 import { CashRegisterSummaryCard } from "./cash-register-summary-card";
-import { CashChannelsCard } from "./cash-channels-card";
-import { CashChannelTabs, channelParams, type CashChannel } from "./cash-channel-tabs";
 import { CashMovementsTable } from "./cash-movements-table";
 import { OpenCashRegisterDialog } from "./open-cash-register-dialog";
 import { CloseCashRegisterDialog } from "./close-cash-register-dialog";
@@ -23,20 +17,16 @@ import { CashMovementFormDialog } from "./cash-movement-form-dialog";
 import { VoidCashMovementDialog } from "./void-cash-movement-dialog";
 import type { CashMovementRow, CashRegisterRow } from "../lib/cash-register.types";
 
-/** Pestaña "Caja actual": sin caja abierta ofrece abrirla; con caja, resumen + movimientos. */
+/** Pestaña "Efectivo (caja)": sin caja abierta ofrece abrirla; con caja, resumen + movimientos en efectivo. */
 export function CurrentCashRegisterSection() {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState<number>(DEFAULT_PAGE_SIZE);
-  // Por defecto el cajero ve el efectivo: es lo que cuenta al cerrar.
-  const [channel, setChannel] = useState<CashChannel>("cash");
-  const [method, setMethod] = useState("");
   const register = useCurrentCashRegister();
   const summary = useCurrentCashRegisterSummary(register.data != null);
   const movements = useCurrentCashMovements(
-    { page, perPage, ...channelParams(channel, method) },
+    { page, perPage, channel: "cash" },
     register.data != null,
   );
-  const syncPending = useSyncPendingCash();
 
   const [opening, setOpening] = useState(false);
   const [closing, setClosing] = useState<CashRegisterRow | null>(null);
@@ -51,7 +41,8 @@ export function CurrentCashRegisterSection() {
     return (
       <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed p-10 text-center">
         <p className="text-sm text-muted-foreground">
-          No hay una caja abierta para esta sede. Ábrela para empezar a registrar movimientos.
+          No hay una caja abierta para esta sede. Ábrela para cobrar en efectivo; lo digital se
+          registra igual y está en la pestaña «Digital».
         </p>
         <Button onClick={() => setOpening(true)}>
           <Unlock className="size-4" />
@@ -63,25 +54,12 @@ export function CurrentCashRegisterSection() {
   }
 
   const meta = movements.data;
-  const pending = summary.data?.pending_cash_records;
-  const pendingCount = (pending?.installments_count ?? 0) + (pending?.refunds_count ?? 0);
-
-  function handleSyncPending() {
-    syncPending.mutate(undefined, {
-      onSuccess: (synced) =>
-        toast.success(
-          `${synced.installments + synced.refunds} movimiento(s) registrados en esta caja.`,
-        ),
-      onError: (err) =>
-        toast.error(err instanceof ApiError ? err.message : "No se pudo registrar lo pendiente."),
-    });
-  }
 
   return (
     <div className="flex flex-col gap-6">
       <ResourceHeader
         title="Caja actual"
-        description="Movimientos de la caja abierta de la sede activa."
+        description="Efectivo de la caja abierta de la sede activa: lo que se cuenta al cerrar."
         action={
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setCreatingMovement(true)}>
@@ -96,28 +74,24 @@ export function CurrentCashRegisterSection() {
         }
       />
 
-      {pendingCount > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
+      {register.data.is_stale ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"
+        >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
             <div className="flex flex-col gap-0.5">
               <span className="font-medium">
-                {pendingCount} movimiento(s) de esta sede no entraron a caja
+                Esta caja es del {formatDate(register.data.opened_at)} y no se cerró
               </span>
               <span className="text-muted-foreground">
-                {pending!.installments_count
-                  ? `${pending!.installments_count} cobro(s) por ${formatSoles(pending!.installments_total)}`
-                  : ""}
-                {pending!.installments_count && pending!.refunds_count ? " · " : ""}
-                {pending!.refunds_count
-                  ? `${pending!.refunds_count} devolución(es) por ${formatSoles(pending!.refunds_total)}`
-                  : ""}
-                . Pasa cuando no había caja abierta (p. ej. pagos con Culqi).
+                Ciérrala y abre la de hoy: mientras tanto no se puede cobrar en efectivo.
               </span>
             </div>
           </div>
-          <Button size="sm" onClick={handleSyncPending} disabled={syncPending.isPending}>
-            {syncPending.isPending ? "Registrando…" : "Registrar en esta caja"}
+          <Button size="sm" variant="destructive" onClick={() => setClosing(register.data)}>
+            Cerrar caja
           </Button>
         </div>
       ) : null}
@@ -126,23 +100,6 @@ export function CurrentCashRegisterSection() {
         register={register.data}
         summary={summary.data}
         isLoading={summary.isPending}
-      />
-
-      <CashChannelsCard summary={summary.data} isLoading={summary.isPending} />
-
-      <CashChannelTabs
-        channel={channel}
-        method={method}
-        summary={summary.data}
-        onChannelChangeAction={(next) => {
-          setChannel(next);
-          setMethod("");
-          setPage(1);
-        }}
-        onMethodChangeAction={(next) => {
-          setMethod(next);
-          setPage(1);
-        }}
       />
 
       <CashMovementsTable
@@ -171,7 +128,11 @@ export function CurrentCashRegisterSection() {
           if (!open) setClosing(null);
         }}
       />
-      <CashMovementFormDialog open={creatingMovement} onOpenChangeAction={setCreatingMovement} />
+      <CashMovementFormDialog
+        channel="cash"
+        open={creatingMovement}
+        onOpenChangeAction={setCreatingMovement}
+      />
       <VoidCashMovementDialog
         movement={voiding}
         onOpenChangeAction={(open) => {

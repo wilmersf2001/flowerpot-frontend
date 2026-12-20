@@ -34,6 +34,14 @@ async function list(
   return unwrapPaginated<MembershipRow>(data);
 }
 
+/** Detalle, con el resumen de su último pago. */
+async function get(id: number): Promise<MembershipRow> {
+  const { data } = await apiClient.get<unknown>(
+    `${MEMBERSHIPS_ENDPOINT}/${encodeURIComponent(id)}`,
+  );
+  return unwrapEnvelope<MembershipRow>(data);
+}
+
 async function create(input: CreateMembershipInput): Promise<MembershipRow> {
   const { data } = await apiClient.post<unknown>(MEMBERSHIPS_ENDPOINT, input);
   return unwrapEnvelope<MembershipRow>(data);
@@ -147,6 +155,7 @@ export const membershipsApi = {
   followUps,
   createFollowUp,
   list,
+  get,
   create,
   update,
   updateBranches,

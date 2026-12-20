@@ -7,6 +7,8 @@ export {
   useDeletePayment,
   useAddInstallment,
   useRefundPayment,
+  useMemberBalances,
+  usePaymentBalancesSummary,
 } from "./lib/payments.hooks";
 export { paymentsApi } from "./lib/payments.api";
 export type {
