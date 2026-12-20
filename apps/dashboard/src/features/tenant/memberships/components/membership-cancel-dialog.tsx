@@ -45,15 +45,19 @@ const REASON_OPTIONS: ComboboxOption[] = [
 ];
 
 /** Canales por donde se devuelve a mano (`PaymentRefund::MANUAL_METHODS`). */
-const REFUND_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map((method) => ({
-  value: method,
-  label: PAYMENT_METHOD_LABELS[method],
-}));
+const REFUND_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map(
+  (method) => ({
+    value: method,
+    label: PAYMENT_METHOD_LABELS[method],
+  }),
+);
 
 /** Por defecto, el canal con el que pagó (si es uno manual); si no, efectivo. */
 function defaultRefundMethod(methods: string[] | undefined): string {
   const first = methods?.[0];
-  return first && (PAYMENT_METHODS as readonly string[]).includes(first) ? first : "cash";
+  return first && (PAYMENT_METHODS as readonly string[]).includes(first)
+    ? first
+    : "cash";
 }
 
 const cancelFormSchema = z
@@ -96,8 +100,7 @@ export function MembershipCancelDialog({
   const hasPermission = useHasPermission();
 
   const payment = membership?.payment ?? null;
-  const canRefund =
-    !!payment?.refundable && hasPermission(REFUND_PERMISSION);
+  const canRefund = !!payment?.refundable && hasPermission(REFUND_PERMISSION);
   const isCulqi = payment?.gateway === "culqi";
   const isPartial = !!payment && payment.amount_paid < payment.amount;
 
@@ -138,30 +141,34 @@ export function MembershipCancelDialog({
   }, [open, payment, reset]);
 
   const submit = useResourceFormSubmit<CancelForm, MembershipRow>({
-      form,
-      fields: [...CANCEL_FORM_FIELDS],
-      submit: (values) =>
-        cancelMembership.mutateAsync({
-          id: membership!.id,
-          input: {
-            cancellation_reason:
-              values.cancellation_reason as Exclude<CancelForm["cancellation_reason"], "">,
-            refund: canRefund && values.refund,
-            refund_method:
-              canRefund && values.refund && !isCulqi ? values.refund_method : null,
-            reference_code:
-              canRefund && values.refund && !isCulqi
-                ? values.reference_code.trim() || null
-                : null,
-            notes: values.notes.trim() || null,
-          },
-        }),
-      successMessage: (values) =>
-        canRefund && values.refund
-          ? `Membresía cancelada y ${formatMoney(payment?.amount_paid)} devueltos.`
-          : "Membresía cancelada.",
-      errorMessage: "No se pudo cancelar la membresía.",
-      onSuccess: () => onOpenChangeAction(false),
+    form,
+    fields: [...CANCEL_FORM_FIELDS],
+    submit: (values) =>
+      cancelMembership.mutateAsync({
+        id: membership!.id,
+        input: {
+          cancellation_reason: values.cancellation_reason as Exclude<
+            CancelForm["cancellation_reason"],
+            ""
+          >,
+          refund: canRefund && values.refund,
+          refund_method:
+            canRefund && values.refund && !isCulqi
+              ? values.refund_method
+              : null,
+          reference_code:
+            canRefund && values.refund && !isCulqi
+              ? values.reference_code.trim() || null
+              : null,
+          notes: values.notes.trim() || null,
+        },
+      }),
+    successMessage: (values) =>
+      canRefund && values.refund
+        ? `Membresía cancelada y ${formatMoney(payment?.amount_paid)} devueltos.`
+        : "Membresía cancelada.",
+    errorMessage: "No se pudo cancelar la membresía.",
+    onSuccess: () => onOpenChangeAction(false),
   });
 
   const onSubmit = handleSubmit((values) => {
@@ -259,7 +266,8 @@ export function MembershipCancelDialog({
                   </span>
                 ) : !canRefund ? (
                   <span className="text-muted-foreground">
-                    No tienes permiso para devolver dinero. Si corresponde, pide a un encargado que lo reembolse en Pagos.
+                    No tienes permiso para devolver dinero. Si corresponde, pide
+                    a un encargado que lo reembolse en Pagos.
                   </span>
                 ) : null}
               </div>
@@ -294,36 +302,36 @@ export function MembershipCancelDialog({
                     </p>
                   ) : (
                     <>
-                    <Field
-                      label="¿Por dónde devuelves el dinero?"
-                      htmlFor="membership-cancel-refund-method"
-                      error={errors.refund_method?.message}
-                      hint={
-                        refundMethod === "cash"
-                          ? "Sale del efectivo de la caja abierta."
-                          : "Se registra como salida de ese canal; el efectivo del cajón no cambia."
-                      }
-                    >
-                      <Controller
-                        control={control}
-                        name="refund_method"
-                        render={({ field }) => (
-                          <Combobox
-                            id="membership-cancel-refund-method"
-                            value={field.value}
-                            onValueChange={field.onChange}
-                            options={REFUND_METHOD_OPTIONS}
-                          />
-                        )}
-                      />
-                    </Field>
-                    {refundMethod !== "cash" ? (
-                      <TextField
-                        {...bind("reference_code")}
-                        label="Nº de operación"
-                        placeholder="OP-123456"
-                      />
-                    ) : null}
+                      <Field
+                        label="¿Por dónde devuelves el dinero?"
+                        htmlFor="membership-cancel-refund-method"
+                        error={errors.refund_method?.message}
+                        hint={
+                          refundMethod === "cash"
+                            ? "Sale del efectivo de la caja abierta."
+                            : "Se registra como salida de ese canal; el efectivo de caja no cambia."
+                        }
+                      >
+                        <Controller
+                          control={control}
+                          name="refund_method"
+                          render={({ field }) => (
+                            <Combobox
+                              id="membership-cancel-refund-method"
+                              value={field.value}
+                              onValueChange={field.onChange}
+                              options={REFUND_METHOD_OPTIONS}
+                            />
+                          )}
+                        />
+                      </Field>
+                      {refundMethod !== "cash" ? (
+                        <TextField
+                          {...bind("reference_code")}
+                          label="Nº de operación"
+                          placeholder="OP-123456"
+                        />
+                      ) : null}
                     </>
                   )
                 ) : null}

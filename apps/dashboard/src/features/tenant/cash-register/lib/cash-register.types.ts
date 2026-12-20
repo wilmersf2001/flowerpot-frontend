@@ -1,4 +1,7 @@
-import type { BaseListParams, ListFilters } from "@/features/_shared/list-params";
+import type {
+  BaseListParams,
+  ListFilters,
+} from "@/features/_shared/list-params";
 import type {
   CASH_EXPENSE_CATEGORIES,
   CASH_INCOME_CATEGORIES,
@@ -107,7 +110,7 @@ export interface CashRegisterSummary {
     physical_cash: number;
     digital: number;
   };
-  /** Entradas, salidas y neto por canal (efectivo = cajón; el resto, digital). */
+  /** Entradas, salidas y neto por canal (efectivo = caja; el resto, digital). */
   by_method: CashChannelSummary[];
   /** Total devuelto en el turno (egresos `membership_refund`). */
   refunds_total: number;
@@ -123,7 +126,7 @@ export interface CashRegisterSummary {
 /** Una fila del resumen por canal. */
 export interface CashChannelSummary {
   method: string;
-  /** Efectivo físico (cuenta para el cajón). */
+  /** Efectivo físico (cuenta para caja). */
   is_physical: boolean;
   income: number;
   expense: number;
@@ -159,7 +162,7 @@ export interface CashMovementListParams extends BaseListParams {
   type?: CashMovementType;
   category?: string;
   payment_method?: CashPaymentMethod;
-  /** `cash` = solo efectivo (el cajón); `digital` = el resto. */
+  /** `cash` = solo efectivo (caja); `digital` = el resto. */
   channel?: "cash" | "digital";
   is_voided?: boolean;
   is_automatic?: boolean;

@@ -12,7 +12,10 @@ import {
   useResourceFormSubmit,
   formatDateTime,
 } from "@/features/_shared";
-import { useLastCashClosing, useOpenCashRegister } from "../lib/cash-register.hooks";
+import {
+  useLastCashClosing,
+  useOpenCashRegister,
+} from "../lib/cash-register.hooks";
 import {
   OPEN_CASH_REGISTER_FORM_FIELDS,
   openCashRegisterFormDefaults,
@@ -107,9 +110,11 @@ export function OpenCashRegisterDialog({
           hint={
             lastClosing.data
               ? `Sugerido: el último cierre fue de S/ ${lastClosing.data.closing_balance.toFixed(2)}${
-                  lastClosing.data.closed_at ? ` (${formatDateTime(lastClosing.data.closed_at)})` : ""
+                  lastClosing.data.closed_at
+                    ? ` (${formatDateTime(lastClosing.data.closed_at)})`
+                    : ""
                 }. Cuenta el efectivo y cámbialo si es distinto.`
-              : "Cuenta el efectivo que hay en el cajón."
+              : "Cuenta el efectivo que hay en caja."
           }
           autoFocus
         />

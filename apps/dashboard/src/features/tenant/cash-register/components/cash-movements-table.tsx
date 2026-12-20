@@ -82,9 +82,11 @@ const columns: Column<CashMovementRow>[] = [
         <span className="text-muted-foreground">
           {cashPaymentMethodLabel(row.payment_method)}
         </span>
-        {/* Solo el efectivo suma o resta en el cajón. */}
+        {/* Solo el efectivo suma o resta en caja. */}
         {row.payment_method !== "cash" ? (
-          <span className="text-xs text-sky-700 dark:text-sky-400">No afecta el cajón</span>
+          <span className="text-xs text-sky-700 dark:text-sky-400">
+            No afecta caja
+          </span>
         ) : null}
       </div>
     ),

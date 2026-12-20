@@ -4,10 +4,22 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
-import { AppDialog, TextField, TextareaField, useFieldBinder, useResourceFormSubmit } from "@/features/_shared";
+import {
+  AppDialog,
+  TextField,
+  TextareaField,
+  useFieldBinder,
+  useResourceFormSubmit,
+} from "@/features/_shared";
 import { TriangleAlert } from "lucide-react";
-import { useCloseCashRegister, useCurrentCashRegisterSummary } from "../lib/cash-register.hooks";
-import { cashPaymentMethodLabel, formatSoles } from "../lib/cash-register.constants";
+import {
+  useCloseCashRegister,
+  useCurrentCashRegisterSummary,
+} from "../lib/cash-register.hooks";
+import {
+  cashPaymentMethodLabel,
+  formatSoles,
+} from "../lib/cash-register.constants";
 import {
   CLOSE_CASH_REGISTER_FORM_FIELDS,
   closeCashRegisterFormDefaults,
@@ -55,7 +67,8 @@ export function CloseCashRegisterDialog({
     useResourceFormSubmit<CloseCashRegisterForm, CashRegisterRow>({
       form,
       fields: CLOSE_CASH_REGISTER_FORM_FIELDS,
-      submit: (values) => closeCashRegister.mutateAsync(toCloseCashRegisterInput(values)),
+      submit: (values) =>
+        closeCashRegister.mutateAsync(toCloseCashRegisterInput(values)),
       successMessage: () => "Caja cerrada.",
       errorMessage: "No se pudo cerrar la caja.",
       onSuccess: () => onOpenChangeAction(false),
@@ -70,7 +83,7 @@ export function CloseCashRegisterDialog({
       title="Cerrar caja"
       description={
         register
-          ? "Cuenta solo el efectivo del cajón. Lo digital (Yape, Plin, transferencias…) no se cuenta aquí."
+          ? "Cuenta solo el efectivo de caja. Lo digital (Yape, Plin, transferencias…) no se cuenta aquí."
           : undefined
       }
       footer={
@@ -89,9 +102,14 @@ export function CloseCashRegisterDialog({
         </>
       }
     >
-      <form id={FORM_ID} onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+      <form
+        id={FORM_ID}
+        onSubmit={onSubmit}
+        className="flex flex-col gap-4"
+        noValidate
+      >
         {/* Solo un aviso: un gasto pendiente no descuenta la caja, pero si el
-            dinero ya salió del cajón el cierre mostraría un faltante. */}
+            dinero ya salió de caja el cierre mostraría un faltante. */}
         {pending && pending.count > 0 ? (
           <div
             role="alert"
@@ -99,10 +117,10 @@ export function CloseCashRegisterDialog({
           >
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
             <p>
-              Hay {pending.count} {pending.count === 1 ? "gasto" : "gastos"} en efectivo
-              pendiente{pending.count === 1 ? "" : "s"} de aprobar ({formatSoles(pending.total)}).
-              Si el dinero ya salió del cajón, apruébalo antes de cerrar o el cierre
-              mostrará un faltante.
+              Hay {pending.count} {pending.count === 1 ? "gasto" : "gastos"} en
+              efectivo pendiente{pending.count === 1 ? "" : "s"} de aprobar (
+              {formatSoles(pending.total)}). Si el dinero ya salió de caja,
+              apruébalo antes de cerrar o el cierre mostrará un faltante.
             </p>
           </div>
         ) : null}
@@ -114,7 +132,9 @@ export function CloseCashRegisterDialog({
               <p className="mt-1 text-base font-semibold tabular-nums">
                 {formatSoles(summary.data.totals.expected_cash_balance)}
               </p>
-              <p className="text-xs text-muted-foreground">Apertura + entradas − salidas en efectivo.</p>
+              <p className="text-xs text-muted-foreground">
+                Apertura + entradas − salidas en efectivo.
+              </p>
             </div>
             <div className="rounded-lg border p-3">
               <p className="text-xs text-muted-foreground">Digital del turno</p>
@@ -125,19 +145,28 @@ export function CloseCashRegisterDialog({
                     .reduce((sum, row) => sum + row.net, 0),
                 )}
               </p>
-              <p className="text-xs text-muted-foreground">No se cuenta: concílialo con tus apps.</p>
+              <p className="text-xs text-muted-foreground">
+                No se cuenta: concílialo con tus apps.
+              </p>
             </div>
             {summary.data.by_method.some((row) => !row.is_physical) ? (
               <ul className="col-span-2 flex flex-col gap-1 rounded-lg bg-muted/40 p-3 text-xs">
                 {summary.data.by_method
                   .filter((row) => !row.is_physical)
                   .map((row) => (
-                    <li key={row.method} className="flex justify-between tabular-nums">
+                    <li
+                      key={row.method}
+                      className="flex justify-between tabular-nums"
+                    >
                       <span>{cashPaymentMethodLabel(row.method)}</span>
                       <span>
                         +{formatSoles(row.income)}
-                        {row.expense ? ` −${formatSoles(row.expense)}` : ""} ={" "}
-                        <span className="font-medium">{formatSoles(row.net)}</span>
+                        {row.expense
+                          ? ` −${formatSoles(row.expense)}`
+                          : ""} ={" "}
+                        <span className="font-medium">
+                          {formatSoles(row.net)}
+                        </span>
                       </span>
                     </li>
                   ))}

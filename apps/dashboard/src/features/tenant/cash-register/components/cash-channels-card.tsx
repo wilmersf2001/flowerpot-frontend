@@ -1,11 +1,14 @@
 "use client";
 
 import { Banknote, Smartphone } from "lucide-react";
-import { cashPaymentMethodLabel, formatSoles } from "../lib/cash-register.constants";
+import {
+  cashPaymentMethodLabel,
+  formatSoles,
+} from "../lib/cash-register.constants";
 import type { CashRegisterSummary } from "../lib/cash-register.types";
 
 /**
- * Movimientos por canal: el efectivo es el cajón; Yape, Plin, transferencia,
+ * Movimientos por canal: el efectivo es caja; Yape, Plin, transferencia,
  * POS y Culqi son cuentas digitales. Una devolución sale por su propio canal,
  * así que aquí se ve exactamente por dónde entró y salió cada sol.
  */
@@ -35,7 +38,9 @@ export function CashChannelsCard({
       {isLoading ? (
         <p className="p-4 text-sm text-muted-foreground">Cargando…</p>
       ) : rows.length === 0 ? (
-        <p className="p-4 text-sm text-muted-foreground">Aún no hay movimientos en este turno.</p>
+        <p className="p-4 text-sm text-muted-foreground">
+          Aún no hay movimientos en este turno.
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -57,7 +62,9 @@ export function CashChannelsCard({
                         <Icon className="size-4 text-muted-foreground" />
                         {cashPaymentMethodLabel(row.method)}
                         {row.is_physical ? (
-                          <span className="text-xs text-muted-foreground">(cajón)</span>
+                          <span className="text-xs text-muted-foreground">
+                            (caja)
+                          </span>
                         ) : null}
                       </span>
                     </td>

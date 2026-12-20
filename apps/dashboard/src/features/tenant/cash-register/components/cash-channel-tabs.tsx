@@ -14,7 +14,7 @@ import type {
   CashRegisterSummary,
 } from "../lib/cash-register.types";
 
-/** Efectivo = el cajón (lo que se cuenta al cerrar). Digital = el resto. */
+/** Efectivo = caja (lo que se cuenta al cerrar). Digital = el resto. */
 export type CashChannel = "cash" | "digital";
 
 /** Canales digitales, para afinar dentro de la pestaña "Digital". */
@@ -34,13 +34,15 @@ export function channelParams(
   return {
     channel,
     payment_method:
-      channel === "digital" && method ? (method as CashPaymentMethod) : undefined,
+      channel === "digital" && method
+        ? (method as CashPaymentMethod)
+        : undefined,
   };
 }
 
 /**
- * Pestañas "Efectivo (cajón)" / "Digital" sobre la tabla de movimientos. El
- * cajero ve primero solo lo que cuenta en el cajón; lo digital (Yape, Plin,
+ * Pestañas "Efectivo (caja)" / "Digital" sobre la tabla de movimientos. El
+ * cajero ve primero solo lo que cuenta en caja; lo digital (Yape, Plin,
  * transferencias…) queda a un clic, con su neto para conciliar con las apps.
  */
 export function CashChannelTabs({
@@ -57,8 +59,12 @@ export function CashChannelTabs({
   onMethodChangeAction: (method: string) => void;
 }) {
   const rows = summary?.by_method ?? [];
-  const cashNet = rows.filter((r) => r.is_physical).reduce((sum, r) => sum + r.net, 0);
-  const digitalNet = rows.filter((r) => !r.is_physical).reduce((sum, r) => sum + r.net, 0);
+  const cashNet = rows
+    .filter((r) => r.is_physical)
+    .reduce((sum, r) => sum + r.net, 0);
+  const digitalNet = rows
+    .filter((r) => !r.is_physical)
+    .reduce((sum, r) => sum + r.net, 0);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -69,16 +75,20 @@ export function CashChannelTabs({
         <TabsList>
           <TabsTrigger value="cash" className="gap-1.5">
             <Banknote className="size-4" />
-            Efectivo (cajón)
+            Efectivo (caja)
             {summary ? (
-              <span className="text-xs tabular-nums opacity-70">{formatSoles(cashNet)}</span>
+              <span className="text-xs tabular-nums opacity-70">
+                {formatSoles(cashNet)}
+              </span>
             ) : null}
           </TabsTrigger>
           <TabsTrigger value="digital" className="gap-1.5">
             <Smartphone className="size-4" />
             Digital
             {summary ? (
-              <span className="text-xs tabular-nums opacity-70">{formatSoles(digitalNet)}</span>
+              <span className="text-xs tabular-nums opacity-70">
+                {formatSoles(digitalNet)}
+              </span>
             ) : null}
           </TabsTrigger>
         </TabsList>
@@ -87,7 +97,7 @@ export function CashChannelTabs({
       {channel === "digital" ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs text-muted-foreground">
-            No afecta el cajón: concílialo con tus apps y el banco.
+            No afecta caja: concílialo con tus apps y el banco.
           </span>
           <Combobox
             className="w-52"
@@ -99,7 +109,7 @@ export function CashChannelTabs({
         </div>
       ) : (
         <span className="text-xs text-muted-foreground">
-          Lo que debe haber físicamente en el cajón.
+          Lo que debe haber físicamente en caja.
         </span>
       )}
     </div>

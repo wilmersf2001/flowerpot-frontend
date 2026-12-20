@@ -30,10 +30,12 @@ import type { PaymentMethod, PaymentRow } from "../lib/payments.types";
 const FORM_ID = "payment-refund-form";
 
 /** Canales por donde se devuelve a mano (`PaymentRefund::MANUAL_METHODS`). */
-const REFUND_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map((method) => ({
-  value: method,
-  label: PAYMENT_METHOD_LABELS[method],
-}));
+const REFUND_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map(
+  (method) => ({
+    value: method,
+    label: PAYMENT_METHOD_LABELS[method],
+  }),
+);
 
 const REASON_OPTIONS: ComboboxOption[] = [
   { value: "", label: "Sin especificar" },
@@ -69,7 +71,12 @@ export function RefundPaymentDialog({
 
   const form = useForm<RefundForm>({
     resolver: zodResolver(refundFormSchema),
-    defaultValues: { refund_method: "cash", reference_code: "", cancellation_reason: "", notes: "" },
+    defaultValues: {
+      refund_method: "cash",
+      reference_code: "",
+      cancellation_reason: "",
+      notes: "",
+    },
   });
   const {
     control,
@@ -83,7 +90,12 @@ export function RefundPaymentDialog({
 
   useEffect(() => {
     if (payment) {
-      reset({ refund_method: "cash", reference_code: "", cancellation_reason: "", notes: "" });
+      reset({
+        refund_method: "cash",
+        reference_code: "",
+        cancellation_reason: "",
+        notes: "",
+      });
     }
   }, [payment, reset]);
 
@@ -94,7 +106,9 @@ export function RefundPaymentDialog({
       refundPayment.mutateAsync({
         id: payment!.id,
         input: {
-          refund_method: isCulqi ? null : (values.refund_method as PaymentMethod),
+          refund_method: isCulqi
+            ? null
+            : (values.refund_method as PaymentMethod),
           reference_code: values.reference_code.trim() || null,
           cancellation_reason: values.cancellation_reason || null,
           notes: values.notes.trim() || null,
@@ -106,7 +120,11 @@ export function RefundPaymentDialog({
   });
 
   const onSubmit = handleSubmit((values) => {
-    if (!isCulqi && values.refund_method !== "cash" && !values.reference_code.trim()) {
+    if (
+      !isCulqi &&
+      values.refund_method !== "cash" &&
+      !values.reference_code.trim()
+    ) {
       setError("reference_code", {
         message: "Ingresa el número de operación de la devolución.",
       });
@@ -136,7 +154,12 @@ export function RefundPaymentDialog({
           >
             Volver
           </Button>
-          <Button type="submit" form={FORM_ID} variant="destructive" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            form={FORM_ID}
+            variant="destructive"
+            disabled={isSubmitting}
+          >
             {isSubmitting
               ? "Procesando…"
               : `Devolver ${payment ? formatSoles(payment.amount_paid) : ""}`}
@@ -144,7 +167,12 @@ export function RefundPaymentDialog({
         </>
       }
     >
-      <form id={FORM_ID} onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+      <form
+        id={FORM_ID}
+        onSubmit={onSubmit}
+        className="flex flex-col gap-4"
+        noValidate
+      >
         {isCulqi ? (
           <p className="flex items-center gap-2 rounded-lg bg-muted/50 p-2.5 text-sm text-muted-foreground">
             <CreditCard className="size-4 shrink-0" />
@@ -159,7 +187,7 @@ export function RefundPaymentDialog({
               hint={
                 method === "cash"
                   ? "Sale del efectivo de la caja abierta."
-                  : "Se registra como salida de ese canal; el efectivo del cajón no cambia."
+                  : "Se registra como salida de ese canal; el efectivo de caja no cambia."
               }
             >
               <Controller

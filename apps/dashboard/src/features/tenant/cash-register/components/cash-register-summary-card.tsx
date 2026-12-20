@@ -30,7 +30,7 @@ export function CashRegisterSummaryCard({
     },
     {
       // Solo efectivo: es lo que debe haber físicamente al cerrar.
-      label: "Efectivo esperado en cajón",
+      label: "Efectivo esperado en caja",
       value: register.current_balance,
       emphasis: true,
     },
