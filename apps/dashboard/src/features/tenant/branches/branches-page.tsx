@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -12,11 +13,11 @@ import { DeleteBranchDialog } from "./components/delete-branch-dialog";
 
 export function BranchesPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   // El backend recibe este texto como `search` (nombre de la sede).
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const branches = useBranches({ page, search: debouncedSearch });
+  const branches = useBranches({ page, perPage, search: debouncedSearch });
   const meta = branches.data;
 
   // Diálogo de alta/edición: "new" para crear, una sede para editar, null cerrado.
@@ -76,6 +77,8 @@ export function BranchesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: branches.isFetching,
           }}
         />

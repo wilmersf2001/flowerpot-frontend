@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -12,10 +13,10 @@ import { DeleteJobPositionDialog } from "./components/delete-job-position-dialog
 
 export function JobPositionsPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const jobPositions = useJobPositions({ page, search: debouncedSearch });
+  const jobPositions = useJobPositions({ page, perPage, search: debouncedSearch });
   const meta = jobPositions.data;
 
   // Diálogo de alta/edición: "new" para crear, un cargo para editar, null cerrado.
@@ -75,6 +76,8 @@ export function JobPositionsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: jobPositions.isFetching,
           }}
         />

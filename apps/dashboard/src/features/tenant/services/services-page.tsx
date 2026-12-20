@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -13,10 +14,10 @@ import { DeleteServiceDialog } from "./components/delete-service-dialog";
 /** Pantalla de servicios: lista + búsqueda + paginación + alta + edición + borrado. */
 export function ServicesPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const services = useServices({ page, search: debouncedSearch });
+  const services = useServices({ page, perPage, search: debouncedSearch });
   const meta = services.data;
 
   // Diálogo de alta/edición: "new" para crear, un servicio para editar, null cerrado.
@@ -74,6 +75,8 @@ export function ServicesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: services.isFetching,
           }}
         />

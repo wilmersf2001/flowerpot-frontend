@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { MessageCircle, Phone, UserCheck } from "lucide-react";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import { Input } from "@repo/ui/input";
@@ -74,11 +75,11 @@ export function VisitorsReport() {
   const [minVisits, setMinVisits] = useState("1");
   const [onlyConsented, setOnlyConsented] = useState(false);
   const [excludeConverted, setExcludeConverted] = useState(true);
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const [converting, setConverting] = useState<LeadRow | null>(null);
 
   const report = useVisitorsReport({
-    page,
+    page, perPage,
     date_from: dateFrom,
     date_to: dateTo,
     type,
@@ -232,6 +233,8 @@ export function VisitorsReport() {
             from: data?.people.from ?? null,
             to: data?.people.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: report.isFetching,
           }}
           rowActions={(row) => (

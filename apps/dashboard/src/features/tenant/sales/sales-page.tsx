@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { AlertTriangle, Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -35,12 +36,12 @@ export function SalesPage() {
   const [status, setStatus] = useState<StatusFilter>("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
 
   const currentRegister = useCurrentCashRegister();
 
   const sales = useSales({
-    page,
+    page, perPage,
     payment_method: paymentMethod || undefined,
     status: status || undefined,
     date_from: dateFrom || undefined,
@@ -134,6 +135,8 @@ export function SalesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: sales.isFetching,
           }}
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -13,10 +14,10 @@ import { DeleteGymClassDialog } from "./components/delete-gym-class-dialog";
 /** Pantalla del catálogo de clases: lista + búsqueda + paginación + alta + edición + borrado. */
 export function GymClassesPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const gymClasses = useGymClasses({ page, search: debouncedSearch });
+  const gymClasses = useGymClasses({ page, perPage, search: debouncedSearch });
   const meta = gymClasses.data;
 
   // Diálogo de alta/edición: "new" para crear, una clase para editar, null cerrado.
@@ -72,6 +73,8 @@ export function GymClassesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: gymClasses.isFetching,
           }}
         />

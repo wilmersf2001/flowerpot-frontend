@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -46,11 +47,11 @@ export function MembershipsPage({
 } = {}) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(ACTIVE_STATUSES);
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const memberships = useMemberships({
-    page,
+    page, perPage,
     search: debouncedSearch,
     status: status || undefined,
   });
@@ -164,6 +165,8 @@ export function MembershipsPage({
                 from: meta?.from ?? null,
                 to: meta?.to ?? null,
                 onPageChangeAction: setPage,
+                pageSize: perPage,
+                onPageSizeChangeAction: setPerPage,
                 isFetching: memberships.isFetching,
               }}
             />

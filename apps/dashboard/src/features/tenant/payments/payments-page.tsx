@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { AlertTriangle, Plus, Wallet } from "lucide-react";
 import { useCurrentCashRegister } from "@/features/tenant/cash-register";
 import { Button } from "@repo/ui/button";
@@ -17,11 +18,11 @@ import { DeletePaymentDialog } from "./components/delete-payment-dialog";
 /** Pantalla de pagos: lista + búsqueda + paginación + alta manual + abonos + reembolso + borrado. */
 export function PaymentsPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const currentRegister = useCurrentCashRegister();
-  const payments = usePayments({ page, search: debouncedSearch });
+  const payments = usePayments({ page, perPage, search: debouncedSearch });
   const meta = payments.data;
 
   const [creating, setCreating] = useState(false);
@@ -97,6 +98,8 @@ export function PaymentsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: payments.isFetching,
           }}
         />

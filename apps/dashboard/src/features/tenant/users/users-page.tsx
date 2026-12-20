@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/tabs";
@@ -44,11 +45,11 @@ export function UsersPage() {
 
 function UsersTab() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   // El backend recibe este texto como `search` (nombre o email del usuario).
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const users = useUsers({ page, search: debouncedSearch });
+  const users = useUsers({ page, perPage, search: debouncedSearch });
   const meta = users.data;
 
   // Diálogo de alta/edición: "new" para crear, un usuario para editar, null cerrado.
@@ -105,6 +106,8 @@ function UsersTab() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: users.isFetching,
           }}
         />

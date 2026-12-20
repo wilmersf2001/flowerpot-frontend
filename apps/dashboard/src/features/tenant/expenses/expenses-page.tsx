@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -17,11 +18,11 @@ import { DeleteExpenseDialog } from "./components/delete-expense-dialog";
 export function ExpensesPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ExpenseStatus | "">("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const expenses = useExpenses({
-    page,
+    page, perPage,
     search: debouncedSearch,
     status: status || undefined,
   });
@@ -96,6 +97,8 @@ export function ExpensesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: expenses.isFetching,
           }}
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Ticket } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -69,13 +70,13 @@ export function WalkInVisitsPage() {
 
 function VisitsLedger() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const [type, setType] = useState<VisitType | "">("");
   const [includeRefunded, setIncludeRefunded] = useState(false);
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const visits = useWalkInVisits({
-    page,
+    page, perPage,
     search: debouncedSearch,
     type,
     include_refunded: includeRefunded ? "true" : "",
@@ -138,6 +139,8 @@ function VisitsLedger() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: visits.isFetching,
           }}
         />

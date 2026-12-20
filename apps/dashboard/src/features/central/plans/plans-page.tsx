@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import {
@@ -16,11 +17,11 @@ import { PlanCredentialsDialog } from "./components/plan-credentials-dialog";
 
 export function PlansPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   // El backend recibe este texto como `search` (nombre o identificador del plan).
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const plans = usePlans({ page, search: debouncedSearch });
+  const plans = usePlans({ page, perPage, search: debouncedSearch });
   const meta = plans.data;
 
   // Diálogo de alta/edición: "new" para crear, un plan para editar, null cerrado.
@@ -80,6 +81,8 @@ export function PlansPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: plans.isFetching,
           }}
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, AsyncCombobox } from "@/features/_shared";
@@ -24,14 +25,14 @@ export function ClassSchedulesPage() {
   const [instructorId, setInstructorId] = useState("");
   const [gymClassId, setGymClassId] = useState("");
   const [dayOfWeek, setDayOfWeek] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
 
   const branchOptions = useBranchOptions(true);
   const instructorOptions = useInstructorOptions(true);
   const gymClassOptions = useGymClassOptions(true);
 
   const schedules = useClassSchedules({
-    page,
+    page, perPage,
     branch_id: branchId || undefined,
     instructor_id: instructorId || undefined,
     gym_class_id: gymClassId || undefined,
@@ -125,6 +126,8 @@ export function ClassSchedulesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: schedules.isFetching,
           }}
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import { DatePicker } from "@repo/ui/date-picker";
 import { AsyncCombobox, ResourceHeader, toLocalDate } from "@/features/_shared";
@@ -30,13 +31,13 @@ export function StockMovementsPage() {
   const [type, setType] = useState<StockMovementTypeFilter>("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
 
   const productOptions = useProductOptions(true);
   const branchOptions = useBranchOptions(true);
 
   const movements = useStockMovements({
-    page,
+    page, perPage,
     product_id: productId || undefined,
     branch_id: branchId || undefined,
     type: type || undefined,
@@ -127,6 +128,8 @@ export function StockMovementsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: movements.isFetching,
           }}
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { toast } from "@repo/ui/toast";
@@ -20,10 +21,10 @@ import { TestimonialFormDialog } from "./components/testimonial-form-dialog";
 
 export function TestimonialsPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const testimonials = useTestimonials({ page, search: debouncedSearch });
+  const testimonials = useTestimonials({ page, perPage, search: debouncedSearch });
   const meta = testimonials.data;
 
   const [editing, setEditing] = useState<TestimonialRow | "new" | null>(null);
@@ -92,6 +93,8 @@ export function TestimonialsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: testimonials.isFetching,
           }}
         />

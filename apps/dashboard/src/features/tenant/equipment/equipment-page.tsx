@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -35,14 +36,14 @@ export function EquipmentPage() {
   const [categoryId, setCategoryId] = useState("");
   const [branchId, setBranchId] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const categoryOptions = useEquipmentCategoryOptions(true);
   const branchOptions = useBranchOptions(true);
 
   const equipment = useEquipmentList({
-    page,
+    page, perPage,
     search: debouncedSearch,
     equipment_category_id: categoryId || undefined,
     branch_id: branchId || undefined,
@@ -137,6 +138,8 @@ export function EquipmentPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: equipment.isFetching,
           }}
         />

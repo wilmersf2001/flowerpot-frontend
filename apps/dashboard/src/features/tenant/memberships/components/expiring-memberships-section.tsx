@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Download, MessageCircle, PhoneCall, RefreshCw } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -119,7 +120,7 @@ export function ExpiringMembershipsSection({
   const [days, setDays] = useState("7");
   const [expiredDays, setExpiredDays] = useState("7");
   const [stage, setStage] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const [exporting, setExporting] = useState(false);
   const [following, setFollowing] = useState<ExpiringMembershipRow | null>(
     null,
@@ -129,7 +130,7 @@ export function ExpiringMembershipsSection({
   const range = { days: Number(days), expired_days: Number(expiredDays) };
   const params: ExpiringListParams = {
     ...range,
-    page,
+    page, perPage,
     search: debouncedSearch,
     stage: (stage || undefined) as ExpiringStage | undefined,
   };
@@ -369,6 +370,8 @@ export function ExpiringMembershipsSection({
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: list.isFetching,
           }}
           rowActions={(row) => {

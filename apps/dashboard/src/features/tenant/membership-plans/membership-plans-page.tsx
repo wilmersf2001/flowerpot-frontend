@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import {
@@ -15,10 +16,10 @@ import { MembershipPlanFormDialog } from "./components/membership-plan-form-dial
 
 export function MembershipPlansPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const plans = useMembershipPlans({ page, search: debouncedSearch });
+  const plans = useMembershipPlans({ page, perPage, search: debouncedSearch });
   const meta = plans.data;
 
   // Diálogo de alta/edición: "new" para crear, un plan para editar, null cerrado.
@@ -76,6 +77,8 @@ export function MembershipPlansPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: plans.isFetching,
           }}
         />

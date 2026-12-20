@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -15,11 +16,11 @@ import { MemberMembershipHistoryDialog } from "@/features/tenant/memberships/com
 /** Pantalla de socios: lista + búsqueda + paginación + alta + edición + borrado. */
 export function MembersPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   // El backend recibe este texto como `search` (nombre o DNI del socio).
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const members = useMembers({ page, search: debouncedSearch });
+  const members = useMembers({ page, perPage, search: debouncedSearch });
   const meta = members.data;
 
   // Diálogo de alta/edición: "new" para crear, un socio para editar, null cerrado.
@@ -83,6 +84,8 @@ export function MembersPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: members.isFetching,
           }}
         />

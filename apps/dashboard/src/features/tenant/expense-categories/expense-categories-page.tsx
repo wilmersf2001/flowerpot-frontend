@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -13,10 +14,10 @@ import { DeleteExpenseCategoryDialog } from "./components/delete-expense-categor
 /** Pantalla de categorías de gasto: lista + búsqueda + paginación + alta + edición + borrado. */
 export function ExpenseCategoriesPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const categories = useExpenseCategories({ page, search: debouncedSearch });
+  const categories = useExpenseCategories({ page, perPage, search: debouncedSearch });
   const meta = categories.data;
 
   // Diálogo de alta/edición: "new" para crear, una categoría para editar, null cerrado.
@@ -74,6 +75,8 @@ export function ExpenseCategoriesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: categories.isFetching,
           }}
         />

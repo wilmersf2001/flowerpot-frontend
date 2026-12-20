@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import {
@@ -17,11 +18,11 @@ import { RenewSubscriptionDialog } from "./components/renew-subscription-dialog"
 /** Pantalla de suscripciones: lista + búsqueda + paginación + alta + edición. */
 export function SubscriptionsPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   // El backend recibe este texto como `search` (gimnasio o plan de la suscripción).
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const subscriptions = useSubscriptions({ page, search: debouncedSearch });
+  const subscriptions = useSubscriptions({ page, perPage, search: debouncedSearch });
   const meta = subscriptions.data;
 
   // Diálogo de alta/edición: "new" para crear, una fila para editar, null cerrado.
@@ -82,6 +83,8 @@ export function SubscriptionsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: subscriptions.isFetching,
           }}
         />

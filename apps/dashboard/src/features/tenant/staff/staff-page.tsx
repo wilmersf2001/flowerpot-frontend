@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus, X } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import type { ComboboxOption } from "@repo/ui/combobox";
@@ -38,14 +39,14 @@ export function StaffPage() {
 
 function StaffListSection() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const [jobPosition, setJobPosition] = useState<ComboboxOption | null>(null);
 
   const jobPositionOptions = useJobPositionOptions();
   const staff = useStaff({
-    page,
+    page, perPage,
     search: debouncedSearch,
     job_position_id: jobPosition?.value,
   });
@@ -138,6 +139,8 @@ function StaffListSection() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: staff.isFetching,
           }}
         />

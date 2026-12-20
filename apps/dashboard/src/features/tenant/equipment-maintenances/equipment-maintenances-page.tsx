@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -48,13 +49,13 @@ export function EquipmentMaintenancesPage() {
   const [status, setStatus] = useState<StatusFilter>("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
 
   const equipmentOptions = useEquipmentOptions(true);
   const supplierOptions = useSupplierOptions(true);
 
   const maintenances = useEquipmentMaintenances({
-    page,
+    page, perPage,
     equipment_id: equipmentId || undefined,
     supplier_id: supplierId || undefined,
     type: type || undefined,
@@ -167,6 +168,8 @@ export function EquipmentMaintenancesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: maintenances.isFetching,
           }}
         />
