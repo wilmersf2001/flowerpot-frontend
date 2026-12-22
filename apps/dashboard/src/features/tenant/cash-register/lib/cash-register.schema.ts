@@ -16,6 +16,7 @@ import type {
 /** Formulario de apertura de caja (`POST /cash-register/open`). */
 export const openCashRegisterFormSchema = z.object({
   opening_balance: numericText("El monto de apertura", { min: 0, max: CASH_MAX_AMOUNT, decimals: 2 }),
+  opening_difference_reason: optionalText(255),
   notes: optionalText(500),
 });
 
@@ -23,11 +24,13 @@ export type OpenCashRegisterForm = z.infer<typeof openCashRegisterFormSchema>;
 
 export const openCashRegisterFormDefaults: OpenCashRegisterForm = {
   opening_balance: "",
+  opening_difference_reason: "",
   notes: "",
 };
 
 export const OPEN_CASH_REGISTER_FORM_FIELDS = [
   "opening_balance",
+  "opening_difference_reason",
   "notes",
 ] as const satisfies readonly (keyof OpenCashRegisterForm)[];
 
@@ -36,26 +39,42 @@ export function toOpenCashRegisterInput(
 ): OpenCashRegisterInput {
   return {
     opening_balance: Number(form.opening_balance),
+    opening_difference_reason: form.opening_difference_reason || undefined,
     // La API espera `opening_notes` (antes se enviaba `notes` y se perdía)
     opening_notes: form.notes || undefined,
   };
 }
 
 /** Formulario de cierre de caja (`POST /cash-register/close`). */
-export const closeCashRegisterFormSchema = z.object({
-  closing_amount: numericText("El conteo de efectivo", { min: 0, max: CASH_MAX_AMOUNT, decimals: 2 }),
-  notes: optionalText(500),
-});
+export const closeCashRegisterFormSchema = z
+  .object({
+    closing_amount: numericText("El conteo de efectivo", { min: 0, max: CASH_MAX_AMOUNT, decimals: 2 }),
+    handed_over_amount: numericText("El monto entregado", { min: 0, max: CASH_MAX_AMOUNT, decimals: 2 }),
+    handed_over_to: optionalText(150),
+    notes: optionalText(500),
+  })
+  .refine((form) => Number(form.handed_over_amount) <= Number(form.closing_amount), {
+    message: "No puedes entregar más de lo que contaste.",
+    path: ["handed_over_amount"],
+  })
+  .refine((form) => Number(form.handed_over_amount) === 0 || form.handed_over_to !== "", {
+    message: "Indica a quién entregas el dinero.",
+    path: ["handed_over_to"],
+  });
 
 export type CloseCashRegisterForm = z.infer<typeof closeCashRegisterFormSchema>;
 
 export const closeCashRegisterFormDefaults: CloseCashRegisterForm = {
   closing_amount: "",
+  handed_over_amount: "0",
+  handed_over_to: "",
   notes: "",
 };
 
 export const CLOSE_CASH_REGISTER_FORM_FIELDS = [
   "closing_amount",
+  "handed_over_amount",
+  "handed_over_to",
   "notes",
 ] as const satisfies readonly (keyof CloseCashRegisterForm)[];
 
@@ -65,6 +84,9 @@ export function toCloseCashRegisterInput(
   return {
     // La API espera `closing_balance`/`closing_notes` (antes el cierre fallaba)
     closing_balance: Number(form.closing_amount),
+    handed_over_amount: Number(form.handed_over_amount),
+    handed_over_to:
+      Number(form.handed_over_amount) > 0 ? form.handed_over_to : undefined,
     closing_notes: form.notes || undefined,
   };
 }

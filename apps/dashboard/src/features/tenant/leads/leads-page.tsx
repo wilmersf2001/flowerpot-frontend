@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { FileSpreadsheet, Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -84,14 +85,14 @@ export function LeadsPage() {
 
 function LeadsInbox({ origin }: { origin: LeadOrigin }) {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const [status, setStatus] = useState<LeadStatus | "">("");
   const [source, setSource] = useState<LeadSource | "">("");
   const [onlyConsented, setOnlyConsented] = useState(false);
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const params: LeadListParams = {
-    page,
+    page, perPage,
     search: debouncedSearch,
     origin,
     status,
@@ -181,6 +182,8 @@ function LeadsInbox({ origin }: { origin: LeadOrigin }) {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: leads.isFetching,
           }}
         />

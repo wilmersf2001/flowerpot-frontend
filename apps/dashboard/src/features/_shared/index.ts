@@ -6,6 +6,8 @@ export {
   DataTable,
   type Column,
   type DataTablePagination,
+  PAGE_SIZE_OPTIONS,
+  DEFAULT_PAGE_SIZE,
 } from "./data-table";
 export { ResourceHeader } from "./resource-header";
 export { SettingsSection } from "./settings-section";
@@ -81,3 +83,4 @@ export {
 } from "./pdf";
 export { usePdfDownload } from "./use-pdf-download";
 export { keepDigits } from "./input-filters";
+export { usePagination } from "./use-pagination";

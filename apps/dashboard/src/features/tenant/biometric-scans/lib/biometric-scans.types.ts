@@ -1,4 +1,5 @@
 import type { BaseListParams } from "@/features/_shared/list-params";
+import type { MemberDebt } from "@/features/tenant/memberships";
 
 /**
  * Resultado de una marcación del lector. Solo `success` es una entrada
@@ -34,6 +35,8 @@ export interface BiometricScanRow {
     dni: string;
     photo_url: string | null;
   } | null;
+  /** Saldo por cobrar actual del socio. */
+  debt: MemberDebt | null;
   device: { id: number; name: string | null } | null;
   branch_id: number | null;
   attendance_id: number | null;

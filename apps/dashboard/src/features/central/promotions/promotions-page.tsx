@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { toast } from "@repo/ui/toast";
@@ -17,10 +18,10 @@ import { PromotionFormDialog } from "./components/promotion-form-dialog";
 
 export function PromotionsPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const promotions = usePromotions({ page, search: debouncedSearch });
+  const promotions = usePromotions({ page, perPage, search: debouncedSearch });
   const meta = promotions.data;
 
   const [editing, setEditing] = useState<PromotionRow | "new" | null>(null);
@@ -89,6 +90,8 @@ export function PromotionsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: promotions.isFetching,
           }}
         />

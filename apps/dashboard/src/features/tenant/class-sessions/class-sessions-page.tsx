@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { useRouter } from "next/navigation";
 import { DatePicker } from "@repo/ui/date-picker";
 import { ResourceHeader, AsyncCombobox } from "@/features/_shared";
@@ -22,12 +23,12 @@ export function ClassSessionsPage() {
   const [status, setStatus] = useState<ClassSessionStatus | "">("");
   const [dateStart, setDateStart] = useState("");
   const [dateEnd, setDateEnd] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
 
   const instructorOptions = useInstructorOptions(true);
 
   const sessions = useClassSessions({
-    page,
+    page, perPage,
     instructor_id: instructorId || undefined,
     status: status || undefined,
     session_date_start: dateStart || undefined,
@@ -110,6 +111,8 @@ export function ClassSessionsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: sessions.isFetching,
           }}
         />

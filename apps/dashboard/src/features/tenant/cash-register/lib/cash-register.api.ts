@@ -18,6 +18,7 @@ import {
   CASH_REGISTERS_PER_PAGE,
 } from "./cash-register.constants";
 import {
+  CashChannelSummary,
   CashMovementListParams,
   CashMovementRow,
   CashRegisterCatalog,
@@ -27,6 +28,8 @@ import {
   CashRegisterSummary,
   CloseCashRegisterInput,
   CreateCashMovementInput,
+  DigitalRange,
+  DigitalSummary,
   OpenCashRegisterInput,
   VoidCashMovementInput,
 } from "./cash-register.types";
@@ -54,6 +57,18 @@ function toCashRegisterRow(raw: Record<string, unknown>): CashRegisterRow {
     closed_at: raw.closed_at == null ? null : String(raw.closed_at),
     opening_notes: raw.opening_notes == null ? null : String(raw.opening_notes),
     closing_notes: raw.closing_notes == null ? null : String(raw.closing_notes),
+    is_stale: toBoolean(raw.is_stale),
+    expected_opening:
+      raw.expected_opening == null ? null : Number(raw.expected_opening),
+    opening_difference_reason:
+      raw.opening_difference_reason == null
+        ? null
+        : String(raw.opening_difference_reason),
+    handed_over_amount: Number(raw.handed_over_amount ?? 0),
+    handed_over_to: raw.handed_over_to == null ? null : String(raw.handed_over_to),
+    remaining_balance:
+      raw.remaining_balance == null ? null : Number(raw.remaining_balance),
+    closed_late: toBoolean(raw.closed_late),
     branch_name: branch ? String(branch.name ?? "") : undefined,
     opened_by_name: openedBy ? String(openedBy.name ?? "") : undefined,
     closed_by_name: closedBy ? String(closedBy.name ?? "") : undefined,
@@ -67,7 +82,8 @@ function toCashMovementRow(raw: Record<string, unknown>): CashMovementRow {
     Record<string, unknown> | undefined;
   return {
     id: String(raw.id),
-    cash_register_id: String(raw.cash_register_id ?? ""),
+    cash_register_id:
+      raw.cash_register_id == null ? null : String(raw.cash_register_id),
     expense_id: raw.expense_id == null ? null : String(raw.expense_id),
     installment_id:
       raw.installment_id == null ? null : String(raw.installment_id),
@@ -81,6 +97,7 @@ function toCashMovementRow(raw: Record<string, unknown>): CashMovementRow {
     reference: raw.reference == null ? null : String(raw.reference),
     is_automatic: toBoolean(raw.is_automatic),
     is_voided: toBoolean(raw.is_voided),
+    is_locked: toBoolean(raw.is_locked),
     void_reason: raw.void_reason == null ? null : String(raw.void_reason),
     movement_at: String(raw.movement_at ?? ""),
     created_at: String(raw.created_at ?? ""),
@@ -103,6 +120,18 @@ function toNamedRef(raw: unknown): { id: string; name: string } | null {
 function toRecordOfNumbers(raw: unknown): Record<string, number> {
   if (raw == null || typeof raw !== "object" || Array.isArray(raw)) return {};
   return raw as Record<string, number>;
+}
+
+function toChannelRows(raw: unknown): CashChannelSummary[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as Record<string, unknown>[]).map((row) => ({
+    method: String(row.method ?? "other"),
+    is_physical: Boolean(row.is_physical),
+    income: Number(row.income ?? 0),
+    expense: Number(row.expense ?? 0),
+    net: Number(row.net ?? 0),
+    count: Number(row.count ?? 0),
+  }));
 }
 
 function toCashRegisterSummary(
@@ -156,6 +185,8 @@ function toCashRegisterSummary(
     income_by_method: toRecordOfNumbers(raw.income_by_method),
     income_by_category: toRecordOfNumbers(raw.income_by_category),
     expense_by_category: toRecordOfNumbers(raw.expense_by_category),
+    by_method: toChannelRows(raw.by_method),
+    refunds_total: Number(raw.refunds_total ?? 0),
     channel_split: {
       physical_cash: Number(
         (raw.channel_split as Record<string, unknown> | undefined)
@@ -213,6 +244,46 @@ async function currentSummary(
     },
   );
   return toCashRegisterSummary(unwrapEnvelope<Record<string, unknown>>(data));
+}
+
+/** Movimientos digitales de la sede entre dos fechas, haya o no caja abierta. */
+async function digitalMovements(
+  params: CashMovementListParams & DigitalRange,
+  branchId: string,
+): Promise<Paginated<CashMovementRow>> {
+  const { data } = await apiClient.get<unknown>(
+    `${CASH_MOVEMENTS_ENDPOINT}/digital`,
+    {
+      params: buildListParams(
+        {
+          ...params,
+          branch_id: Number(branchId),
+          sort_by: "movement_at",
+          sort_order: "desc",
+        },
+        CASH_MOVEMENTS_PER_PAGE,
+      ),
+    },
+  );
+  const page = unwrapPaginated<Record<string, unknown>>(data);
+  return { ...page, data: page.data.map(toCashMovementRow) };
+}
+
+async function digitalSummary(
+  range: DigitalRange,
+  branchId: string,
+): Promise<DigitalSummary> {
+  const { data } = await apiClient.get<unknown>(
+    `${CASH_MOVEMENTS_ENDPOINT}/digital/summary`,
+    { params: { ...range, branch_id: Number(branchId) } },
+  );
+  const raw = unwrapEnvelope<Record<string, unknown>>(data);
+  return {
+    income: Number(raw.income ?? 0),
+    expense: Number(raw.expense ?? 0),
+    net: Number(raw.net ?? 0),
+    by_method: toChannelRows(raw.by_method),
+  };
 }
 
 async function currentMovements(
@@ -300,7 +371,12 @@ async function lastClosing(branchId: string): Promise<LastClosing | null> {
   // null), así que unwrapEnvelope devolvería el sobre entero: se valida el campo.
   const closing = unwrapEnvelope<Partial<LastClosing> | null>(data);
   return closing && typeof closing.closing_balance === "number"
-    ? { closing_balance: closing.closing_balance, closed_at: closing.closed_at ?? null }
+    ? {
+        closing_balance: closing.closing_balance,
+        handed_over_amount: closing.handed_over_amount ?? 0,
+        remaining_balance: closing.remaining_balance ?? closing.closing_balance,
+        closed_at: closing.closed_at ?? null,
+      }
     : null;
 }
 
@@ -317,6 +393,8 @@ async function catalog(): Promise<CashRegisterCatalog> {
 }
 
 export const cashRegisterApi = {
+  digitalMovements,
+  digitalSummary,
   current,
   open,
   close,

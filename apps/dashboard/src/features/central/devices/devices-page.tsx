@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus, X } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -28,12 +29,12 @@ export function DevicesPage() {
   const [search, setSearch] = useState("");
   const [tenantId, setTenantId] = useState("");
   const [online, setOnline] = useState<DeviceOnlineFilter>("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const tenantOptions = useTenantOptions();
   const devices = useDevices({
-    page,
+    page, perPage,
     search: debouncedSearch,
     tenant_id: tenantId,
     online,
@@ -136,6 +137,8 @@ export function DevicesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: devices.isFetching,
           }}
         />

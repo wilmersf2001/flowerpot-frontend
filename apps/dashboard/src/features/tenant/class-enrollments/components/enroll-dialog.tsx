@@ -170,7 +170,7 @@ export function EnrollDialog({
       description={
         dropIn
           ? dropInPrice
-            ? `Clase suelta: se cobra ${formatMoney(dropInPrice)} en la caja abierta de la sede.`
+            ? `Clase suelta: se cobra ${formatMoney(dropInPrice)}. En efectivo necesita la caja de hoy abierta.`
             : "Clase suelta: el importe lo define el precio de la clase."
           : "El socio necesita una membresía pagada y vigente el día de la clase. Si está llena, queda en espera."
       }
@@ -213,7 +213,7 @@ export function EnrollDialog({
         <div className="mb-4 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
           {prompt.message || "No hay una caja abierta en la sede de la clase."}{" "}
           <Link href={ROUTES.tenant.cashRegister} className="underline underline-offset-2">
-            Abrir caja
+            Ir a caja
           </Link>
         </div>
       ) : null}

@@ -13,6 +13,7 @@ export interface PaymentRow {
   membership_id: number;
   member_id: number;
   member_name?: string;
+  member_phone?: string | null;
   membership_plan_name?: string;
 
   // Montos (soles, no céntimos).
@@ -20,6 +21,9 @@ export interface PaymentRow {
   amount_paid: number;
   gateway_fee: number;
   balance_due: number;
+  /** Cuándo quedó en pagar el saldo (`YYYY-MM-DD`). */
+  balance_due_date?: string | null;
+  is_overdue?: boolean;
   net_amount: number;
 
   gateway: string;
@@ -37,10 +41,53 @@ export interface PaymentRow {
   /** Relaciones: solo vienen si el backend las cargó (`whenLoaded`). */
   member?: { full_name: string; dni: string };
   membership?: { plan_name: string };
+  /** Fechas acordadas para el saldo, la más reciente primero (solo detalle). */
+  due_dates?: PaymentDueDate[];
+}
+
+export interface PaymentDueDate {
+  due_date: string;
+  note: string | null;
+  recorded_by: string | null;
+  created_at: string;
+}
+
+/** Tramo de lo por cobrar según la fecha prometida. */
+export type BalanceRange = "overdue" | "today" | "upcoming" | "undated";
+
+/** `GET /payments/balances/summary`. */
+export type PaymentBalancesSummary = Record<
+  BalanceRange,
+  { count: number; total: number }
+>;
+
+/** Cuerpo de `PATCH /payments/{id}/due-date`. */
+export interface ReschedulePaymentInput {
+  balance_due_date: string;
+  note?: string | null;
+}
+
+/**
+ * Cuerpo de `POST /payments/{id}/refund` (`RefundPaymentRequest`). La
+ * devolución se registra en caja como egreso por `refund_method`, que puede
+ * ser distinto al canal del cobro. Culqi no lo necesita (vuelve a la tarjeta).
+ */
+export interface RefundPaymentInput {
+  refund_method?: PaymentMethod | null;
+  reference_code?: string | null;
+  notes?: string | null;
+  /** Motivo de la baja: el reembolso cancela la membresía. */
+  cancellation_reason?: string | null;
 }
 
 export interface PaymentListParams extends BaseListParams {
   branch_id?: string | null;
+  member_id?: number;
+  /** Solo pagos en partes con saldo por cobrar. */
+  with_balance?: 1;
+  due?: BalanceRange;
+  sort_by?: "balance_due_date";
+  sort_order?: "asc" | "desc";
 }
 
 /** Filtros extra del list (todo salvo paginación/búsqueda), para los combobox. */
@@ -61,6 +108,8 @@ export interface CreatePaymentInput {
   reference_code?: string | null;
   notes?: string | null;
   paid_at?: string | null;
+  /** Obligatorio si `amount_paid` no cubre el precio. */
+  balance_due_date?: string;
 }
 
 /**
@@ -74,6 +123,8 @@ export interface UpdatePaymentInput {
 /** Cuerpo de `POST /payments/{id}/installments` (`StoreInstallmentRequest`). */
 export interface CreateInstallmentInput {
   amount: number;
+  /** Si aún queda saldo. */
+  balance_due_date?: string;
   payment_method: PaymentMethod;
   reference_code?: string | null;
   notes?: string | null;

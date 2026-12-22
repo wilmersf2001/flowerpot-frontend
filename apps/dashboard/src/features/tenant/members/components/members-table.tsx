@@ -1,6 +1,6 @@
 "use client";
 
-import { Mars, Pencil, QrCode, RotateCcw, Trash2, Venus, VenusAndMars } from "lucide-react";
+import { History, Mars, Pencil, QrCode, RotateCcw, Trash2, Venus, VenusAndMars } from "lucide-react";
 import { Switch } from "@repo/ui/switch";
 import { toast } from "@repo/ui/toast";
 import { ApiError } from "@repo/api-client";
@@ -117,6 +117,7 @@ export function MembersTable({
   onEditAction,
   onDeleteAction,
   onShowQrAction,
+  onShowHistoryAction,
   pagination,
   emptyMessage = "Aún no hay socios. Crea el primero.",
 }: {
@@ -125,6 +126,7 @@ export function MembersTable({
   onEditAction: (member: MemberRow) => void;
   onDeleteAction: (member: MemberRow) => void;
   onShowQrAction: (member: MemberRow) => void;
+  onShowHistoryAction: (member: MemberRow) => void;
   pagination?: DataTablePagination;
   emptyMessage?: string;
 }) {
@@ -216,6 +218,12 @@ export function MembersTable({
                     icon: Pencil,
                     onSelect: () => onEditAction(row),
                   },
+              // También para eliminados: su historial sigue siendo consulta válida.
+              {
+                label: "Historial de membresías",
+                icon: History,
+                onSelect: () => onShowHistoryAction(row),
+              },
               !isDeleted && {
                 label: "Ver QR",
                 icon: QrCode,

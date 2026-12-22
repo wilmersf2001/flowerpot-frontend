@@ -7,6 +7,7 @@ import { cn } from "@repo/ui/lib/utils";
 import { toast } from "@repo/ui/toast";
 import { EM_DASH, StatusBadge, formatDateTime } from "@/features/_shared";
 import { useHasPermission } from "@/features/tenant/auth";
+import { MemberDebtNotice } from "@/features/tenant/memberships";
 import {
   BIOMETRIC_SCANS_PERMISSION,
   BIOMETRIC_STATUS_MAP,
@@ -122,6 +123,16 @@ export function BiometricScansPanel() {
 
   const alerts = pending.data?.data ?? [];
   const scans = log.data?.data ?? [];
+  // Un socio puede marcar varias veces: su deuda se avisa solo en la más reciente.
+  const debtScanIds = new Set(
+    scans
+      .filter(
+        (scan, index) =>
+          scan.debt &&
+          scans.findIndex((s) => s.member?.id === scan.member?.id) === index,
+      )
+      .map((scan) => scan.id),
+  );
 
   const entered = scans.filter((scan) => scan.status === "success").length;
   const repeated = scans.filter((scan) => scan.status === "already_checked_in").length;
@@ -217,6 +228,13 @@ export function BiometricScansPanel() {
                 <span className="w-14 text-right tabular-nums text-muted-foreground">
                   {formatDateTime(scan.scanned_at, TIME)}
                 </span>
+                {scan.debt && debtScanIds.has(scan.id) ? (
+                  <MemberDebtNotice
+                    key={`${scan.debt.payment_id}-${scan.debt.balance_due}-${scan.debt.balance_due_date}`}
+                    debt={scan.debt}
+                    className="w-full"
+                  />
+                ) : null}
               </li>
             ))}
           </ul>

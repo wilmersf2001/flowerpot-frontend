@@ -7,6 +7,13 @@ import {
   TableRow,
 } from "@repo/ui/table";
 import { Button } from "@repo/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/select";
 import { cn } from "@repo/ui/lib/utils";
 
 /** Definición de una columna. `cell` recibe la fila y devuelve lo que se pinta. */
@@ -16,6 +23,10 @@ export interface Column<T> {
   cell: (row: T) => React.ReactNode;
   className?: string;
 }
+
+/** Opciones del selector "Filas por página". El backend admite hasta 100. */
+export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
+export const DEFAULT_PAGE_SIZE = PAGE_SIZE_OPTIONS[0];
 
 /**
  * Estado de paginación (del servidor) que consume el pie de `DataTable`.
@@ -35,6 +46,9 @@ export interface DataTablePagination {
   onPageChangeAction: (page: number) => void;
   /** Mientras se trae otra página; deshabilita los botones. */
   isFetching?: boolean;
+  /** Filas por página. Junto con `onPageSizeChangeAction` muestra el selector. */
+  pageSize?: number;
+  onPageSizeChangeAction?: (pageSize: number) => void;
 }
 
 /**
@@ -128,6 +142,8 @@ function DataTablePaginationBar({
   to,
   onPageChangeAction,
   isFetching = false,
+  pageSize,
+  onPageSizeChangeAction,
 }: DataTablePagination) {
   const safeLastPage = Math.max(lastPage, 1);
 
@@ -138,7 +154,27 @@ function DataTablePaginationBar({
           ? "Sin resultados"
           : `Mostrando ${from ?? 0}–${to ?? 0} de ${total}`}
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {pageSize != null && onPageSizeChangeAction ? (
+          <div className="mr-2 flex items-center gap-2">
+            <span>Filas por página</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(value) => onPageSizeChangeAction(Number(value))}
+            >
+              <SelectTrigger className="h-8 w-20" aria-label="Filas por página">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PAGE_SIZE_OPTIONS.map((size) => (
+                  <SelectItem key={size} value={String(size)}>
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
         <span className="tabular-nums">
           Página {page} de {safeLastPage}
         </span>

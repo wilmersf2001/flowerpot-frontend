@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -14,16 +14,19 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
+import { isOverdue } from "../lib/payment-balance";
 import { useAddInstallment } from "../lib/payments.hooks";
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, formatSoles } from "../lib/payments.constants";
 import {
   INSTALLMENT_FORM_FIELDS,
   installmentFormDefaults,
   installmentFormSchema,
+  leavesBalance,
   toCreateInstallmentInput,
   type InstallmentForm,
 } from "../lib/payments.schema";
 import type { PaymentRow } from "../lib/payments.types";
+import { BalanceDueDateField } from "./balance-due-date-field";
 
 const FORM_ID = "installment-form";
 
@@ -40,15 +43,22 @@ const PAYMENT_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map((method) =>
 export function AddInstallmentDialog({
   payment,
   onOpenChangeAction,
+  onSavedAction,
 }: {
-  payment: PaymentRow | null;
+  payment: Pick<PaymentRow, "id" | "balance_due" | "balance_due_date"> | null;
   onOpenChangeAction: (open: boolean) => void;
+  /** Pago actualizado tras registrar el abono. */
+  onSavedAction?: (payment: PaymentRow) => void;
 }) {
   const addInstallment = useAddInstallment();
   const open = payment !== null;
 
   // El tope del abono es el saldo pendiente de este pago.
   const balance = payment?.balance_due ?? 0;
+  // Si ya hay una fecha vigente se mantiene; una vencida hay que acordarla de nuevo.
+  const dueDate = isOverdue(payment?.balance_due_date)
+    ? ""
+    : (payment?.balance_due_date ?? "");
   const schema = useMemo(() => installmentFormSchema(balance), [balance]);
   const form = useForm<InstallmentForm>({
     resolver: zodResolver(schema),
@@ -61,10 +71,17 @@ export function AddInstallmentDialog({
     formState: { errors, isSubmitting },
   } = form;
   const bind = useFieldBinder(form, "installment");
+  const amount = useWatch({ control, name: "amount" });
 
+  // Lo usual es que pague todo el saldo: se precarga.
   useEffect(() => {
-    if (open) reset(installmentFormDefaults);
-  }, [open, reset]);
+    if (!open) return;
+    reset({
+      ...installmentFormDefaults,
+      amount: balance.toFixed(2),
+      balance_due_date: dueDate,
+    });
+  }, [open, balance, dueDate, reset]);
 
   const onSubmit = handleSubmit(
     useResourceFormSubmit<InstallmentForm, PaymentRow>({
@@ -74,12 +91,15 @@ export function AddInstallmentDialog({
         if (!payment) throw new Error("No hay pago seleccionado.");
         return addInstallment.mutateAsync({
           id: payment.id,
-          input: toCreateInstallmentInput(values),
+          input: toCreateInstallmentInput(values, balance),
         });
       },
       successMessage: () => "Abono registrado.",
       errorMessage: "No se pudo registrar el abono.",
-      onSuccess: () => onOpenChangeAction(false),
+      onSuccess: (saved) => {
+        onOpenChangeAction(false);
+        onSavedAction?.(saved);
+      },
     }),
   );
 
@@ -119,6 +139,14 @@ export function AddInstallmentDialog({
           min="0.01"
           placeholder="50.00"
         />
+
+        {leavesBalance(amount, balance) ? (
+          <BalanceDueDateField
+            form={form}
+            idPrefix="installment"
+            hint={`Quedarán ${formatSoles(balance - Number(amount))} por pagar.`}
+          />
+        ) : null}
 
         <Field
           label="Método de pago"

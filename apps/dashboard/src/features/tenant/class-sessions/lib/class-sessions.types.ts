@@ -1,4 +1,7 @@
-import type { BaseListParams, ListFilters } from "@/features/_shared/list-params";
+import type {
+  BaseListParams,
+  ListFilters,
+} from "@/features/_shared/list-params";
 import { CLASS_SESSION_STATUSES } from "./class-sessions.constants";
 
 export type ClassSessionStatus = (typeof CLASS_SESSION_STATUSES)[number];
@@ -50,6 +53,7 @@ export interface ClassSessionRow {
   /** `HH:MM:SS`. */
   end_time: string;
   instructor_id: number;
+  instructor_name?: string;
   instructor?: ClassSessionInstructor;
   max_capacity: number;
   /** Inscritos que ocupan cupo (inscritos, asistieron, faltaron). */
@@ -66,6 +70,7 @@ export interface ClassSessionListParams extends BaseListParams {
   class_schedule_id?: string;
   instructor_id?: string;
   status?: ClassSessionStatus;
+  branch_id?: string | null;
   session_date_start?: string;
   session_date_end?: string;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
@@ -33,10 +34,10 @@ export function InstructorsPage() {
 
 function InstructorsListSection() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const instructors = useInstructors({ page, search: debouncedSearch });
+  const instructors = useInstructors({ page, perPage, search: debouncedSearch });
   const meta = instructors.data;
 
   // Diálogo de alta/edición: "new" para crear, un instructor para editar, null cerrado.
@@ -98,6 +99,8 @@ function InstructorsListSection() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: instructors.isFetching,
           }}
         />

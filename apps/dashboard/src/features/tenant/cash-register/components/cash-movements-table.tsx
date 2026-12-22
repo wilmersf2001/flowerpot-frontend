@@ -78,9 +78,17 @@ const columns: Column<CashMovementRow>[] = [
     key: "payment_method",
     header: "Método",
     cell: (row) => (
-      <span className="text-muted-foreground">
-        {cashPaymentMethodLabel(row.payment_method)}
-      </span>
+      <div className="flex flex-col">
+        <span className="text-muted-foreground">
+          {cashPaymentMethodLabel(row.payment_method)}
+        </span>
+        {/* Solo el efectivo suma o resta en caja. */}
+        {row.payment_method !== "cash" ? (
+          <span className="text-xs text-sky-700 dark:text-sky-400">
+            No afecta caja
+          </span>
+        ) : null}
+      </div>
     ),
   },
   {
@@ -126,7 +134,7 @@ export function CashMovementsTable({
               <RowActions
                 label={`Acciones del movimiento "${row.description}"`}
                 actions={[
-                  !row.is_voided && {
+                  !row.is_voided && !row.is_locked && {
                     label: "Anular",
                     icon: Ban,
                     variant: "destructive",

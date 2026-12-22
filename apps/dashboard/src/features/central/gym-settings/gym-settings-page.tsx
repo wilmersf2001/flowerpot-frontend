@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
 import { useGymSettings } from "./lib/gym-settings.hook";
 import type { GymSettingsRow } from "./lib/gym-settings.types";
@@ -10,11 +11,11 @@ import { GymSettingsFormDialog } from "./components/gym-settings-form-dialog";
 /** Pantalla de configuración por gimnasio: lista + búsqueda + paginación + edición. */
 export function GymSettingsPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   // El backend recibe este texto como `search` (filtra por el id del tenant).
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const gymSettings = useGymSettings({ page, search: debouncedSearch });
+  const gymSettings = useGymSettings({ page, perPage, search: debouncedSearch });
   const meta = gymSettings.data;
 
   const [editing, setEditing] = useState<GymSettingsRow | null>(null);
@@ -65,6 +66,8 @@ export function GymSettingsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: gymSettings.isFetching,
           }}
         />

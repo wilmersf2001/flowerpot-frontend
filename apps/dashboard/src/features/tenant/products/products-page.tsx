@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ActiveFilter, AsyncCombobox, ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -18,13 +19,13 @@ export function ProductsPage() {
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [activeFilter, setActiveFilter] = useState<"" | "true" | "false">("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const categoryOptions = useProductCategoryOptions(true);
 
   const products = useProducts({
-    page,
+    page, perPage,
     search: debouncedSearch,
     product_category_id: categoryId || undefined,
     is_active: activeFilter === "" ? undefined : activeFilter === "true",
@@ -105,6 +106,8 @@ export function ProductsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: products.isFetching,
           }}
         />

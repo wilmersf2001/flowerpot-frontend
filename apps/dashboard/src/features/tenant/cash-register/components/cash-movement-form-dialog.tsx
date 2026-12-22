@@ -23,6 +23,7 @@ import {
   type CashMovementForm,
 } from "../lib/cash-register.schema";
 import type { CashMovementRow } from "../lib/cash-register.types";
+import type { CashChannel } from "./cash-channel-tabs";
 
 const FORM_ID = "cash-movement-form";
 
@@ -41,20 +42,22 @@ const EXPENSE_CATEGORY_OPTIONS: ComboboxOption[] = CASH_EXPENSE_CATEGORIES.map((
   label: CASH_EXPENSE_CATEGORY_LABELS[category],
 }));
 
-const PAYMENT_METHOD_OPTIONS: ComboboxOption[] = CASH_PAYMENT_METHODS.map((method) => ({
-  value: method,
-  label: CASH_PAYMENT_METHOD_LABELS[method],
-}));
+const DIGITAL_METHOD_OPTIONS: ComboboxOption[] = CASH_PAYMENT_METHODS.filter(
+  (method) => method !== "cash",
+).map((method) => ({ value: method, label: CASH_PAYMENT_METHOD_LABELS[method] }));
 
 /**
  * Diálogo de movimiento manual (`POST /cash-movements`): ventas, retiros,
  * depósitos… (no gastos aprobados en efectivo, esos generan su movimiento
- * automático al aprobarse). Controlado por el padre.
+ * automático al aprobarse). En `cash` va a la caja abierta; en `digital`, al
+ * historial de la sede. Controlado por el padre.
  */
 export function CashMovementFormDialog({
+  channel,
   open,
   onOpenChangeAction,
 }: {
+  channel: CashChannel;
   open: boolean;
   onOpenChangeAction: (open: boolean) => void;
 }) {
@@ -80,8 +83,9 @@ export function CashMovementFormDialog({
   );
 
   useEffect(() => {
-    if (open) reset(cashMovementFormDefaults);
-  }, [open, reset]);
+    if (!open) return;
+    reset({ ...cashMovementFormDefaults, payment_method: channel === "cash" ? "cash" : "yape" });
+  }, [open, channel, reset]);
 
   // Al cambiar el tipo, la categoría anterior deja de ser válida.
   useEffect(() => {
@@ -104,8 +108,12 @@ export function CashMovementFormDialog({
       open={open}
       onOpenChange={onOpenChangeAction}
       className="max-w-lg"
-      title="Nuevo movimiento"
-      description="Registra un ingreso o egreso manual sobre la caja abierta (venta, retiro, depósito…)."
+      title={channel === "cash" ? "Nuevo movimiento en efectivo" : "Nuevo movimiento digital"}
+      description={
+        channel === "cash"
+          ? "Ingreso o egreso manual de la caja abierta (retiro, depósito…)."
+          : "Ingreso o egreso manual de la sede por Yape, Plin, transferencia o tarjeta."
+      }
       footer={
         <>
           <Button
@@ -156,7 +164,7 @@ export function CashMovementFormDialog({
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className={channel === "digital" ? "grid grid-cols-2 gap-4" : undefined}>
           <TextField
             {...bind("amount")}
             label="Monto"
@@ -165,25 +173,27 @@ export function CashMovementFormDialog({
             min="0.01"
             placeholder="150.00"
           />
-          <Field
-            label="Método de pago"
-            htmlFor="cash-movement-payment-method"
-            error={errors.payment_method?.message}
-          >
-            <Controller
-              control={control}
-              name="payment_method"
-              render={({ field }) => (
-                <Combobox
-                  id="cash-movement-payment-method"
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  options={PAYMENT_METHOD_OPTIONS}
-                  aria-invalid={errors.payment_method ? true : undefined}
-                />
-              )}
-            />
-          </Field>
+          {channel === "digital" ? (
+            <Field
+              label="Método de pago"
+              htmlFor="cash-movement-payment-method"
+              error={errors.payment_method?.message}
+            >
+              <Controller
+                control={control}
+                name="payment_method"
+                render={({ field }) => (
+                  <Combobox
+                    id="cash-movement-payment-method"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    options={DIGITAL_METHOD_OPTIONS}
+                    aria-invalid={errors.payment_method ? true : undefined}
+                  />
+                )}
+              />
+            </Field>
+          ) : null}
         </div>
 
         <TextField

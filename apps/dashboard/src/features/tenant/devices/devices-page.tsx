@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
 import { useHasPermission } from "@/features/tenant/auth";
 import { DEVICES_EDIT_PERMISSION } from "./lib/devices.constants";
@@ -12,10 +13,10 @@ import { DeviceFormDialog } from "./components/device-form-dialog";
 /** Lectores biométricos del gimnasio: los asigna el SaaS, aquí se configuran. */
 export function DevicesPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const devices = useDevices({ page, search: debouncedSearch });
+  const devices = useDevices({ page, perPage, search: debouncedSearch });
   const meta = devices.data;
   const hasPermission = useHasPermission();
   const canEdit = hasPermission(DEVICES_EDIT_PERMISSION);
@@ -77,6 +78,8 @@ export function DevicesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: devices.isFetching,
           }}
         />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
@@ -13,10 +14,10 @@ import { DeleteSpecialtyDialog } from "./components/delete-specialty-dialog";
 /** Pantalla de especialidades: lista + búsqueda + paginación + alta + edición + borrado. */
 export function SpecialtiesPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const specialties = useSpecialties({ page, search: debouncedSearch });
+  const specialties = useSpecialties({ page, perPage, search: debouncedSearch });
   const meta = specialties.data;
 
   // Diálogo de alta/edición: "new" para crear, una especialidad para editar, null cerrado.
@@ -74,6 +75,8 @@ export function SpecialtiesPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: specialties.isFetching,
           }}
         />

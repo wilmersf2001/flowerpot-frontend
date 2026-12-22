@@ -71,3 +71,45 @@ export const MEMBERSHIP_CANCELLATION_REASON_LABELS: Record<
 /** Ventana para la fecha de inicio (igual que `StoreMembershipRequest`). */
 export const MEMBERSHIP_START_MAX_DAYS_IN_PAST = 7;
 export const MEMBERSHIP_START_MAX_DAYS_IN_FUTURE = 30;
+
+/* ── Seguimiento de por vencer ── */
+
+export const FOLLOW_UP_CHANNELS = ["whatsapp", "call", "in_person", "email", "sms"] as const;
+
+export const FOLLOW_UP_CHANNEL_LABELS: Record<(typeof FOLLOW_UP_CHANNELS)[number], string> = {
+  whatsapp: "WhatsApp",
+  call: "Llamada",
+  in_person: "En persona",
+  email: "Correo",
+  sms: "SMS",
+};
+
+export const FOLLOW_UP_OUTCOMES = [
+  "will_renew",
+  "thinking",
+  "no_answer",
+  "not_interested",
+  "wrong_number",
+  "other",
+] as const;
+
+export const FOLLOW_UP_OUTCOME_LABELS: Record<(typeof FOLLOW_UP_OUTCOMES)[number], string> = {
+  will_renew: "Renovará",
+  thinking: "Lo está pensando",
+  no_answer: "No contestó",
+  not_interested: "No renovará",
+  wrong_number: "Dato errado",
+  other: "Otro",
+};
+
+/** Resultados que cierran el seguimiento (no hay a quién volver a llamar). */
+export const FOLLOW_UP_CLOSING_OUTCOMES: readonly string[] = ["will_renew", "not_interested"];
+
+export const RENEWAL_RISK_LABELS = {
+  high: "Riesgo alto",
+  medium: "Riesgo medio",
+  low: "Riesgo bajo",
+} as const;
+
+/** Ventanas de días hacia adelante del filtro de por vencer. */
+export const EXPIRING_WINDOWS = [3, 7, 15, 30] as const;

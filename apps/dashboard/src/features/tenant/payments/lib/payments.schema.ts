@@ -22,6 +22,18 @@ function requiresReference(method: string): boolean {
 const REFERENCE_REQUIRED_MESSAGE =
   "Ingresa el número de operación para pagos con Yape, Plin, transferencia o POS.";
 
+const DUE_DATE_REQUIRED_MESSAGE = "Indica cuándo pagará el resto.";
+
+/** Fecha para pagar el saldo: vacía, hoy o después. */
+const balanceDueDateField = z
+  .string()
+  .refine((value) => value === "" || value >= localDateOffset(0), "La fecha no puede ser pasada.");
+
+/** Pagó una parte: queda saldo. */
+export function leavesBalance(paid: string, total: string | number): boolean {
+  return Number(paid) > 0 && Number(paid) < Number(total);
+}
+
 /** Fecha de pago opcional, nunca futura. */
 const paidAtField = z
   .string()
@@ -40,6 +52,11 @@ export const paymentFormSchema = z
     reference_code: optionalText(100),
     notes: optionalText(500),
     paid_at: paidAtField,
+    balance_due_date: balanceDueDateField,
+  })
+  .refine((form) => !leavesBalance(form.amount_paid, form.amount) || form.balance_due_date !== "", {
+    message: DUE_DATE_REQUIRED_MESSAGE,
+    path: ["balance_due_date"],
   })
   .refine((form) => Number(form.amount_paid) <= Number(form.amount), {
     message: "El monto pagado no puede superar el monto del cobro.",
@@ -60,6 +77,7 @@ export const paymentFormDefaults: PaymentForm = {
   reference_code: "",
   notes: "",
   paid_at: "",
+  balance_due_date: "",
 };
 
 /** Campos que el backend puede devolver como error de validación. */
@@ -71,6 +89,7 @@ export const PAYMENT_FORM_FIELDS = [
   "reference_code",
   "notes",
   "paid_at",
+  "balance_due_date",
 ] as const satisfies readonly (keyof PaymentForm)[];
 
 /** Convierte el formulario validado al cuerpo de `POST /payments`. */
@@ -79,6 +98,9 @@ export function toCreatePaymentInput(form: PaymentForm): CreatePaymentInput {
     membership_id: Number(form.membership_id),
     amount: Number(form.amount),
     amount_paid: Number(form.amount_paid),
+    balance_due_date: leavesBalance(form.amount_paid, form.amount)
+      ? form.balance_due_date
+      : undefined,
     payment_method: form.payment_method,
     reference_code: form.reference_code || undefined,
     notes: form.notes || undefined,
@@ -102,6 +124,11 @@ export function installmentFormSchema(balance: number) {
       reference_code: optionalText(100),
       notes: optionalText(500),
       paid_at: paidAtField,
+      balance_due_date: balanceDueDateField,
+    })
+    .refine((form) => !leavesBalance(form.amount, balance) || form.balance_due_date !== "", {
+      message: DUE_DATE_REQUIRED_MESSAGE,
+      path: ["balance_due_date"],
     })
     .refine((form) => !requiresReference(form.payment_method) || form.reference_code !== "", {
       message: REFERENCE_REQUIRED_MESSAGE,
@@ -117,6 +144,7 @@ export const installmentFormDefaults: InstallmentForm = {
   reference_code: "",
   notes: "",
   paid_at: "",
+  balance_due_date: "",
 };
 
 export const INSTALLMENT_FORM_FIELDS = [
@@ -125,18 +153,38 @@ export const INSTALLMENT_FORM_FIELDS = [
   "reference_code",
   "notes",
   "paid_at",
+  "balance_due_date",
 ] as const satisfies readonly (keyof InstallmentForm)[];
 
 /** Convierte el formulario validado al cuerpo de `POST /payments/{id}/installments`. */
-export function toCreateInstallmentInput(form: InstallmentForm): CreateInstallmentInput {
+export function toCreateInstallmentInput(
+  form: InstallmentForm,
+  balance: number,
+): CreateInstallmentInput {
   return {
     amount: Number(form.amount),
+    balance_due_date: leavesBalance(form.amount, balance)
+      ? form.balance_due_date
+      : undefined,
     payment_method: form.payment_method,
     reference_code: form.reference_code || undefined,
     notes: form.notes || undefined,
     paid_at: form.paid_at || undefined,
   };
 }
+
+/** Formulario "Cambiar fecha" (`PATCH /payments/{id}/due-date`). */
+export const dueDateFormSchema = z.object({
+  balance_due_date: balanceDueDateField.refine((value) => value !== "", "Elige la nueva fecha."),
+  note: optionalText(255),
+});
+
+export type DueDateForm = z.infer<typeof dueDateFormSchema>;
+
+export const DUE_DATE_FORM_FIELDS = [
+  "balance_due_date",
+  "note",
+] as const satisfies readonly (keyof DueDateForm)[];
 
 /**
  * Formulario de edición (`PATCH /payments/{id}`): solo las notas generales

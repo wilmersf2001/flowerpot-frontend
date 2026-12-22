@@ -12,12 +12,6 @@ export interface PurchaseOrderPartyRef {
   name: string;
 }
 
-export interface PurchaseOrderStaffRef {
-  id: number;
-  first_name: string;
-  last_name: string;
-}
-
 export interface PurchaseOrderItemProductRef {
   id: number;
   name: string;
@@ -44,8 +38,8 @@ export interface PurchaseOrderRow {
   supplier: PurchaseOrderPartyRef | null;
   branch_id: number;
   branch: PurchaseOrderPartyRef | null;
-  staff_id: number | null;
-  staff: PurchaseOrderStaffRef | null;
+  /** Usuario que lo registró. */
+  recorded_by: PurchaseOrderPartyRef | null;
   items: PurchaseOrderItemRow[];
   /** Fecha-hora ISO 8601, o `null` mientras esté `pending`. */
   received_at: string | null;

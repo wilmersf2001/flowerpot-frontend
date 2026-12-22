@@ -8,6 +8,7 @@ import { cn } from "@repo/ui/lib/utils";
 import { useSelectedBranch } from "@/components/branch";
 import { ResourceHeader, formatDate } from "@/features/_shared";
 import { BiometricScansPanel } from "@/features/tenant/biometric-scans";
+import { MemberDebtNotice } from "@/features/tenant/memberships";
 import { useCheckIn } from "./lib/check-in.hooks";
 import type { CheckInOutcome } from "./lib/check-in.types";
 import { QrCameraScanner } from "./qr-camera-scanner";
@@ -107,6 +108,7 @@ export function CheckInPage() {
         </div>
 
         {last ? <OutcomeCard outcome={last} /> : null}
+        {last?.data?.debt ? <MemberDebtNotice key={last.key} debt={last.data.debt} /> : null}
 
         {history.length > 1 ? (
           <ul className="flex flex-col divide-y rounded-xl border bg-card">

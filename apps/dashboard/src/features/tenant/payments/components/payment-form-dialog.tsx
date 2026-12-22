@@ -19,17 +19,34 @@ import { useCreatePayment, useMembershipOptions } from "../lib/payments.hooks";
 import {
   PAYMENT_METHODS,
   PAYMENT_METHOD_LABELS,
+  formatSoles,
 } from "../lib/payments.constants";
 import {
   PAYMENT_FORM_FIELDS,
+  leavesBalance,
   paymentFormDefaults,
   paymentFormSchema,
   toCreatePaymentInput,
   type PaymentForm,
 } from "../lib/payments.schema";
 import type { PaymentRow } from "../lib/payments.types";
+import { BalanceDueDateField } from "./balance-due-date-field";
 
 const FORM_ID = "payment-form";
+
+/**
+ * Membresía ya elegida al abrir el diálogo (p. ej. "Renovar y cobrar" desde
+ * Membresías). Sin ella, el usuario la busca en el combobox.
+ */
+export interface PaymentPreselectedMembership {
+  id: number;
+  /** Nombre del socio. */
+  label: string;
+  /** Plan, como texto secundario. */
+  hint?: string;
+  /** Precio del plan (`"80.00"`); precarga y bloquea el monto. */
+  amount: string;
+}
 
 const PAYMENT_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map(
   (method) => ({
@@ -46,9 +63,11 @@ const PAYMENT_METHOD_OPTIONS: ComboboxOption[] = PAYMENT_METHODS.map(
  */
 export function PaymentFormDialog({
   open,
+  membership = null,
   onOpenChangeAction,
 }: {
   open: boolean;
+  membership?: PaymentPreselectedMembership | null;
   onOpenChangeAction: (open: boolean) => void;
 }) {
   const createPayment = useCreatePayment();
@@ -68,15 +87,35 @@ export function PaymentFormDialog({
   } = form;
   const bind = useFieldBinder(form, "payment");
   // Bloqueado solo si la membresía elegida trae precio; si no, se digita a mano.
-  const [membershipId, amount] = useWatch({
+  const [membershipId, amount, amountPaid] = useWatch({
     control,
-    name: ["membership_id", "amount"],
+    name: ["membership_id", "amount", "amount_paid"],
   });
   const amountLocked = Boolean(membershipId) && Boolean(amount);
 
   useEffect(() => {
-    if (open) reset(paymentFormDefaults);
-  }, [open, reset]);
+    if (!open) return;
+    reset(
+      membership
+        ? {
+            ...paymentFormDefaults,
+            membership_id: String(membership.id),
+            amount: membership.amount,
+            amount_paid: membership.amount,
+          }
+        : paymentFormDefaults,
+    );
+  }, [open, membership, reset]);
+
+  // La preseleccionada puede no venir en la 1ª página del combobox.
+  const selectedMembershipOption: ComboboxOption | null = membership
+    ? {
+        value: String(membership.id),
+        label: membership.label,
+        hint: membership.hint,
+        data: { amount: membership.amount },
+      }
+    : null;
 
   const onSubmit = handleSubmit(
     useResourceFormSubmit<PaymentForm, PaymentRow>({
@@ -143,6 +182,7 @@ export function PaymentFormDialog({
                   });
                 }}
                 source={membershipOptions}
+                selectedOption={selectedMembershipOption}
                 placeholder="Selecciona una membresía"
                 searchPlaceholder="Buscar por socio…"
                 emptyText="Sin membresías."
@@ -166,13 +206,21 @@ export function PaymentFormDialog({
           <TextField
             {...bind("amount_paid")}
             label="Monto pagado"
-            hint="Primer abono. La membresía se activa al completar el pago."
+            hint="Puede pagar una parte: la membresía se activa igual."
             type="number"
             step="0.01"
             min="0.01"
             placeholder="150.00"
           />
         </div>
+
+        {leavesBalance(amountPaid, amount) ? (
+          <BalanceDueDateField
+            form={form}
+            idPrefix="payment"
+            hint={`Quedan ${formatSoles(Number(amount) - Number(amountPaid))}. Se avisará al marcar su asistencia.`}
+          />
+        ) : null}
 
         <Field
           label="Método de pago"

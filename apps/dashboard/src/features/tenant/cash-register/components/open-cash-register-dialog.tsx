@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
 import {
@@ -12,7 +12,10 @@ import {
   useResourceFormSubmit,
   formatDateTime,
 } from "@/features/_shared";
-import { useLastCashClosing, useOpenCashRegister } from "../lib/cash-register.hooks";
+import {
+  useLastCashClosing,
+  useOpenCashRegister,
+} from "../lib/cash-register.hooks";
 import {
   OPEN_CASH_REGISTER_FORM_FIELDS,
   openCashRegisterFormDefaults,
@@ -35,18 +38,27 @@ export function OpenCashRegisterDialog({
   const openCashRegister = useOpenCashRegister();
   // El efectivo que quedó al cerrar la última caja es con el que se abre hoy.
   const lastClosing = useLastCashClosing(open);
-  const suggested = lastClosing.data?.closing_balance;
+  const suggested = lastClosing.data?.remaining_balance;
 
   const form = useForm<OpenCashRegisterForm>({
     resolver: zodResolver(openCashRegisterFormSchema),
     defaultValues: openCashRegisterFormDefaults,
   });
   const {
+    control,
     handleSubmit,
     reset,
+    setError,
     formState: { isSubmitting },
   } = form;
   const bind = useFieldBinder(form, "open-cash-register");
+
+  const openingBalance = useWatch({ control, name: "opening_balance" });
+  // Se abre con otro monto que el que quedó: hay que decir por qué.
+  const differs =
+    suggested != null &&
+    openingBalance !== "" &&
+    Math.abs(Number(openingBalance) - suggested) >= 0.01;
 
   useEffect(() => {
     if (!open) return;
@@ -56,17 +68,29 @@ export function OpenCashRegisterDialog({
     });
   }, [open, suggested, reset]);
 
-  const onSubmit = handleSubmit(
-    useResourceFormSubmit<OpenCashRegisterForm, CashRegisterRow>({
-      form,
-      fields: OPEN_CASH_REGISTER_FORM_FIELDS,
-      submit: (values) =>
-        openCashRegister.mutateAsync(toOpenCashRegisterInput(values)),
-      successMessage: () => "Caja abierta.",
-      errorMessage: "No se pudo abrir la caja.",
-      onSuccess: () => onOpenChangeAction(false),
-    }),
-  );
+  const submit = useResourceFormSubmit<OpenCashRegisterForm, CashRegisterRow>({
+    form,
+    fields: OPEN_CASH_REGISTER_FORM_FIELDS,
+    submit: (values) =>
+      openCashRegister.mutateAsync(
+        toOpenCashRegisterInput(
+          differs ? values : { ...values, opening_difference_reason: "" },
+        ),
+      ),
+    successMessage: () => "Caja abierta.",
+    errorMessage: "No se pudo abrir la caja.",
+    onSuccess: () => onOpenChangeAction(false),
+  });
+
+  const onSubmit = handleSubmit((values) => {
+    if (differs && !values.opening_difference_reason) {
+      setError("opening_difference_reason", {
+        message: "Indica por qué abres con otro monto.",
+      });
+      return;
+    }
+    return submit(values);
+  });
 
   return (
     <AppDialog
@@ -106,13 +130,26 @@ export function OpenCashRegisterDialog({
           placeholder="1000.00"
           hint={
             lastClosing.data
-              ? `Sugerido: el último cierre fue de S/ ${lastClosing.data.closing_balance.toFixed(2)}${
-                  lastClosing.data.closed_at ? ` (${formatDateTime(lastClosing.data.closed_at)})` : ""
+              ? `En el último cierre quedaron S/ ${lastClosing.data.remaining_balance.toFixed(2)}${
+                  lastClosing.data.closed_at
+                    ? ` (${formatDateTime(lastClosing.data.closed_at)})`
+                    : ""
+                }${
+                  lastClosing.data.handed_over_amount > 0
+                    ? ` y se entregaron S/ ${lastClosing.data.handed_over_amount.toFixed(2)}`
+                    : ""
                 }. Cuenta el efectivo y cámbialo si es distinto.`
-              : "Cuenta el efectivo que hay en el cajón."
+              : "Cuenta el efectivo que hay en caja."
           }
           autoFocus
         />
+        {differs ? (
+          <TextField
+            {...bind("opening_difference_reason")}
+            label="¿Por qué abres con otro monto?"
+            placeholder="El jefe retiró el dinero en la noche…"
+          />
+        ) : null}
         <TextareaField
           {...bind("notes")}
           label="Notas"

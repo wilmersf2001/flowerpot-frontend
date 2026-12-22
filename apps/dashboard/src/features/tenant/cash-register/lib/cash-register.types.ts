@@ -1,4 +1,7 @@
-import type { BaseListParams, ListFilters } from "@/features/_shared/list-params";
+import type {
+  BaseListParams,
+  ListFilters,
+} from "@/features/_shared/list-params";
 import type {
   CASH_EXPENSE_CATEGORIES,
   CASH_INCOME_CATEGORIES,
@@ -27,6 +30,17 @@ export interface CashRegisterRow {
   closed_at: string | null;
   opening_notes: string | null;
   closing_notes: string | null;
+  /** Abierta desde un día anterior: hay que cerrarla para cobrar efectivo. */
+  is_stale: boolean;
+  /** Lo que quedó en el cierre anterior y por qué se abrió con otro monto. */
+  expected_opening: number | null;
+  opening_difference_reason: string | null;
+  /** Solo cerrada: efectivo entregado, a quién y cuánto quedó en caja. */
+  handed_over_amount: number;
+  handed_over_to: string | null;
+  remaining_balance: number | null;
+  /** Se cerró un día después de abrirla. */
+  closed_late: boolean;
 
   /** Solo si el backend cargó la relación (`whenLoaded`). */
   branch_name?: string;
@@ -48,6 +62,8 @@ export type CashRegisterFilters = ListFilters<CashRegisterListParams>;
 export interface OpenCashRegisterInput {
   branch_id?: number | null;
   opening_balance: number;
+  /** Obligatorio si no coincide con lo que quedó en el último cierre. */
+  opening_difference_reason?: string;
   opening_notes?: string | null;
 }
 
@@ -56,12 +72,17 @@ export interface CloseCashRegisterInput {
   /** Sede de la caja a cerrar (`useCloseCashRegister` la inyecta). */
   branch_id?: number | null;
   closing_balance: number;
+  handed_over_amount?: number;
+  handed_over_to?: string;
   closing_notes?: string | null;
 }
 
 /** `GET /cash-register/last-closing`: se sugiere al abrir la caja. */
 export interface LastClosing {
   closing_balance: number;
+  handed_over_amount: number;
+  /** Contado menos entregado: con esto se abre. */
+  remaining_balance: number;
   closed_at: string | null;
 }
 
@@ -107,12 +128,42 @@ export interface CashRegisterSummary {
     physical_cash: number;
     digital: number;
   };
+  /** Entradas, salidas y neto por canal (efectivo = caja; el resto, digital). */
+  by_method: CashChannelSummary[];
+  /** Total devuelto en el turno (egresos `membership_refund`). */
+  refunds_total: number;
+}
+
+/** Una fila del resumen por canal. */
+export interface CashChannelSummary {
+  method: string;
+  /** Efectivo físico (cuenta para caja). */
+  is_physical: boolean;
+  income: number;
+  expense: number;
+  net: number;
+  count: number;
+}
+
+/** Sede y fechas de `GET /cash-movements/digital(/summary)`. */
+export interface DigitalRange {
+  date_from: string;
+  date_to: string;
+}
+
+/** `GET /cash-movements/digital/summary`: lo digital de la sede por canal. */
+export interface DigitalSummary {
+  income: number;
+  expense: number;
+  net: number;
+  by_method: CashChannelSummary[];
 }
 
 /** Fila de `GET /cash-register/current/movements` (`CashMovementResource`). */
 export interface CashMovementRow {
   id: string;
-  cash_register_id: string;
+  /** `null`: digital sin caja abierta ese día (pertenece solo a la sede). */
+  cash_register_id: string | null;
   expense_id: string | null;
   installment_id: string | null;
   type: CashMovementType;
@@ -123,6 +174,8 @@ export interface CashMovementRow {
   reference: string | null;
   is_automatic: boolean;
   is_voided: boolean;
+  /** Caja cerrada o digital de otro día: ya no se puede anular. */
+  is_locked: boolean;
   void_reason: string | null;
   movement_at: string;
   created_at: string;
@@ -137,6 +190,8 @@ export interface CashMovementListParams extends BaseListParams {
   type?: CashMovementType;
   category?: string;
   payment_method?: CashPaymentMethod;
+  /** `cash` = solo efectivo (caja); `digital` = el resto. */
+  channel?: "cash" | "digital";
   is_voided?: boolean;
   is_automatic?: boolean;
 }
@@ -146,7 +201,7 @@ export type CashMovementFilters = ListFilters<CashMovementListParams>;
 
 /** Cuerpo de `POST /cash-movements` (`StoreCashMovementRequest`). */
 export interface CreateCashMovementInput {
-  /** Sede de la caja abierta (`useCreateCashMovement` la inyecta). */
+  /** Sede del movimiento (`useCreateCashMovement` la inyecta). */
   branch_id?: number | null;
   type: CashMovementType;
   category: string;

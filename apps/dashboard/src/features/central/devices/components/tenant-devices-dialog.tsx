@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { AppDialog } from "@/features/_shared";
@@ -18,12 +19,12 @@ export function TenantDevicesDialog({
   tenantId: string | null;
   onCloseAction: () => void;
 }) {
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const [editing, setEditing] = useState<DeviceRow | "new" | null>(null);
   const [toDelete, setToDelete] = useState<DeviceRow | null>(null);
 
   const devices = useDevices(
-    { tenant_id: tenantId ?? undefined, page },
+    { tenant_id: tenantId ?? undefined, page, perPage },
     tenantId !== null,
   );
   const meta = devices.data;
@@ -74,6 +75,8 @@ export function TenantDevicesDialog({
               from: meta?.from ?? null,
               to: meta?.to ?? null,
               onPageChangeAction: setPage,
+              pageSize: perPage,
+              onPageSizeChangeAction: setPerPage,
               isFetching: devices.isFetching,
             }}
           />

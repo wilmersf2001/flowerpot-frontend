@@ -62,16 +62,7 @@ function buildColumns(
       header: "Instructor",
       cell: (row) => (
         <span className="text-muted-foreground">
-          {row.instructor?.staff?.full_name ?? EM_DASH}
-        </span>
-      ),
-    },
-    {
-      key: "branch",
-      header: "Sede",
-      cell: (row) => (
-        <span className="text-muted-foreground">
-          {row.class_schedule?.branch?.name ?? EM_DASH}
+          {row.instructor_name ?? EM_DASH}
         </span>
       ),
     },

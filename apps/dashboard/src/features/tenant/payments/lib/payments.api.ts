@@ -5,8 +5,11 @@ import { PAYMENTS_ENDPOINT, PAYMENTS_PER_PAGE } from "./payments.constants";
 import {
   CreateInstallmentInput,
   CreatePaymentInput,
+  PaymentBalancesSummary,
   PaymentListParams,
   PaymentRow,
+  RefundPaymentInput,
+  ReschedulePaymentInput,
   UpdatePaymentInput,
 } from "./payments.types";
 
@@ -17,6 +20,34 @@ async function list(
     params: buildListParams(params, PAYMENTS_PER_PAGE),
   });
   return unwrapPaginated<PaymentRow>(data);
+}
+
+async function get(id: number): Promise<PaymentRow> {
+  const { data } = await apiClient.get<unknown>(
+    `${PAYMENTS_ENDPOINT}/${encodeURIComponent(id)}`,
+  );
+  return unwrapEnvelope<PaymentRow>(data);
+}
+
+async function balancesSummary(
+  branchId: string | null,
+): Promise<PaymentBalancesSummary> {
+  const { data } = await apiClient.get<unknown>(
+    `${PAYMENTS_ENDPOINT}/balances/summary`,
+    { params: { branch_id: branchId ?? undefined } },
+  );
+  return unwrapEnvelope<PaymentBalancesSummary>(data);
+}
+
+async function reschedule(
+  id: number,
+  input: ReschedulePaymentInput,
+): Promise<PaymentRow> {
+  const { data } = await apiClient.patch<unknown>(
+    `${PAYMENTS_ENDPOINT}/${encodeURIComponent(id)}/due-date`,
+    input,
+  );
+  return unwrapEnvelope<PaymentRow>(data);
 }
 
 async function create(input: CreatePaymentInput): Promise<PaymentRow> {
@@ -50,15 +81,22 @@ async function storeInstallment(
   return unwrapEnvelope<PaymentRow>(data);
 }
 
-async function refund(id: number): Promise<PaymentRow> {
+async function refund(
+  id: number,
+  input: RefundPaymentInput,
+): Promise<PaymentRow> {
   const { data } = await apiClient.post<unknown>(
     `${PAYMENTS_ENDPOINT}/${encodeURIComponent(id)}/refund`,
+    input,
   );
   return unwrapEnvelope<PaymentRow>(data);
 }
 
 export const paymentsApi = {
   list,
+  get,
+  balancesSummary,
+  reschedule,
   create,
   update,
   remove,

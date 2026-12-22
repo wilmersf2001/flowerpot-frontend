@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
@@ -19,7 +19,9 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
+import { useHasPermission } from "@/features/tenant/auth";
 import { useBranchOptions } from "@/features/tenant/branches";
+import { CHARGE_PERMISSION } from "../lib/membership-charge";
 import {
   useCreateMembership,
   useUpdateMembership,
@@ -27,11 +29,8 @@ import {
   useMembershipPlanOptions,
 } from "../lib/memberships.hooks";
 import {
-  MEMBERSHIP_CANCELLATION_REASONS,
-  MEMBERSHIP_CANCELLATION_REASON_LABELS,
   MEMBERSHIP_CREATE_STATUSES,
   MEMBERSHIP_STATUS_LABELS,
-  MEMBERSHIP_STATUS_TRANSITIONS,
 } from "../lib/memberships.constants";
 import {
   MEMBERSHIP_FORM_FIELDS,
@@ -53,43 +52,40 @@ const CREATE_STATUS_OPTIONS: ComboboxOption[] = MEMBERSHIP_CREATE_STATUSES.map(
   (status) => ({ value: status, label: MEMBERSHIP_STATUS_LABELS[status] }),
 );
 
-const CANCELLATION_REASON_OPTIONS: ComboboxOption[] = [
-  { value: "", label: "Selecciona un motivo" },
-  ...MEMBERSHIP_CANCELLATION_REASONS.map((reason) => ({
-    value: reason,
-    label: MEMBERSHIP_CANCELLATION_REASON_LABELS[reason],
-  })),
-];
-
-/** En edición solo se ofrece el estado actual y los cambios permitidos. */
+/**
+ * En edición el estado es solo informativo: cancelar va por la acción
+ * "Cancelar" de la fila (pide motivo y ofrece devolver el dinero).
+ */
 function editStatusOptions(current: MembershipStatus): ComboboxOption[] {
-  return [current, ...(MEMBERSHIP_STATUS_TRANSITIONS[current] ?? [])].map(
-    (status) => ({
-      value: status,
-      label: MEMBERSHIP_STATUS_LABELS[status],
-    }),
-  );
+  return [{ value: current, label: MEMBERSHIP_STATUS_LABELS[current] }];
 }
 
 /**
  * Diálogo de membresía. Sin `membership` es "Nueva membresía" (POST); con
  * `membership` es "Editar membresía" (PATCH). El backend no deja cambiar
  * socio, plan ni fecha de inicio una vez creada. Controlado por el padre.
+ * "Crear y cobrar" abre después el registro del pago, igual que al renovar.
  */
 export function MembershipFormDialog({
   open,
   membership = null,
   onOpenChangeAction,
+  onCreatedAction,
 }: {
   open: boolean;
   /** Membresía a editar. `null`/ausente => modo alta. */
   membership?: MembershipRow | null;
   onOpenChangeAction: (open: boolean) => void;
+  /** Tras crear. `charge` = el usuario eligió "Crear y cobrar". */
+  onCreatedAction?: (created: MembershipRow, charge: boolean) => void;
 }) {
   const isEdit = membership !== null;
   const createMembership = useCreateMembership();
   const updateMembership = useUpdateMembership();
   const { selectedBranchId } = useSelectedBranch();
+  const canCharge = useHasPermission()(CHARGE_PERMISSION);
+  // Qué botón envió el alta: los dos usan el mismo submit.
+  const chargeAfter = useRef(false);
 
   // Por defecto el buscador de socios solo muestra los de la sede activa del
   // switcher global; el usuario puede destildar para buscar en todas.
@@ -138,15 +134,10 @@ export function MembershipFormDialog({
     setValue,
     formState: { errors, isSubmitted, isSubmitting },
   } = form;
-  const [planBranchAccess, planMaxBranches, watchedStatus] = useWatch({
+  const [planBranchAccess, planMaxBranches] = useWatch({
     control,
-    name: ["plan_branch_access", "plan_max_branches", "status"],
+    name: ["plan_branch_access", "plan_max_branches"],
   });
-  // Al pasar una membresía vigente a "Cancelada" se pide el motivo.
-  const askCancellationReason =
-    isEdit &&
-    watchedStatus === "cancelled" &&
-    membership?.status !== "cancelled";
   const startBounds = membershipStartBounds();
   const statusOptions = membership
     ? editStatusOptions(membership.status as MembershipStatus)
@@ -177,7 +168,10 @@ export function MembershipFormDialog({
       errorMessage: isEdit
         ? "No se pudo actualizar la membresía."
         : "No se pudo crear la membresía.",
-      onSuccess: () => onOpenChangeAction(false),
+      onSuccess: (saved) => {
+        onOpenChangeAction(false);
+        if (!isEdit) onCreatedAction?.(saved, chargeAfter.current);
+      },
     }),
   );
 
@@ -202,15 +196,33 @@ export function MembershipFormDialog({
           >
             Cancelar
           </Button>
-          <Button type="submit" form={FORM_ID} disabled={isSubmitting}>
-            {isSubmitting
-              ? isEdit
-                ? "Guardando…"
-                : "Creando…"
-              : isEdit
-                ? "Guardar cambios"
-                : "Crear membresía"}
-          </Button>
+          {isEdit ? (
+            <Button type="submit" form={FORM_ID} disabled={isSubmitting}>
+              {isSubmitting ? "Guardando…" : "Guardar cambios"}
+            </Button>
+          ) : (
+            <>
+              <Button
+                type="submit"
+                form={FORM_ID}
+                variant={canCharge ? "outline" : "default"}
+                disabled={isSubmitting}
+                onClick={() => (chargeAfter.current = false)}
+              >
+                Solo crear
+              </Button>
+              {canCharge ? (
+                <Button
+                  type="submit"
+                  form={FORM_ID}
+                  disabled={isSubmitting}
+                  onClick={() => (chargeAfter.current = true)}
+                >
+                  {isSubmitting ? "Creando…" : "Crear y cobrar"}
+                </Button>
+              ) : null}
+            </>
+          )}
         </>
       }
     >
@@ -345,10 +357,10 @@ export function MembershipFormDialog({
             error={errors.status?.message}
             hint={
               isEdit
-                ? statusOptions.length === 1
-                  ? "Una membresía expirada o cancelada no se reactiva: crea una nueva."
-                  : undefined
-                : "Se activa sola cuando el pago queda completo (los planes gratis nacen activos)."
+                ? membership?.status === "active" || membership?.status === "pending"
+                  ? "Para cancelarla usa la acción \"Cancelar\" de la lista (ahí puedes devolver el dinero)."
+                  : "Una membresía expirada o cancelada no se reactiva: crea una nueva."
+                : "Se activa sola con el primer pago, aunque sea parcial (los planes gratis nacen activos)."
             }
           >
             <Controller
@@ -367,27 +379,6 @@ export function MembershipFormDialog({
             />
           </Field>
 
-          {askCancellationReason ? (
-            <Field
-              label="¿Por qué cancela la membresía?"
-              htmlFor="membership-cancellation-reason"
-              error={errors.cancellation_reason?.message}
-            >
-              <Controller
-                control={control}
-                name="cancellation_reason"
-                render={({ field }) => (
-                  <Combobox
-                    id="membership-cancellation-reason"
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    options={CANCELLATION_REASON_OPTIONS}
-                    aria-invalid={errors.cancellation_reason ? true : undefined}
-                  />
-                )}
-              />
-            </Field>
-          ) : null}
 
           <TextareaField
             {...bind("notes")}

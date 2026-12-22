@@ -61,6 +61,11 @@ const columns: Column<StockMovementRow>[] = [
     header: "Origen",
     cell: (row) => <span className="text-muted-foreground">{referenceLabel(row)}</span>,
   },
+  {
+    key: "recorded_by",
+    header: "Registrado por",
+    cell: (row) => <span className="text-muted-foreground">{row.recorded_by?.name ?? EM_DASH}</span>,
+  },
 ];
 
 export function StockMovementsTable({

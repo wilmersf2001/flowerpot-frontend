@@ -76,7 +76,7 @@ export function SaleFormDialog({
       onOpenChange={onOpenChangeAction}
       className="max-w-2xl"
       title="Nueva venta"
-      description="Descuenta el stock de la sede activa al instante y registra el ingreso en la caja abierta."
+      description="Descuenta el stock de la sede activa al instante y registra el ingreso: en efectivo en la caja de hoy; digital en la sede."
       footer={
         <>
           <Button

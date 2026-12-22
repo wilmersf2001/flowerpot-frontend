@@ -7,6 +7,7 @@ import {
   CashRegisterListParams,
   CloseCashRegisterInput,
   CreateCashMovementInput,
+  DigitalRange,
   OpenCashRegisterInput,
   VoidCashMovementInput,
 } from "./cash-register.types";
@@ -39,6 +40,27 @@ export function useCurrentCashMovements(params: CashMovementListParams = {}, ena
     queryFn: () => cashRegisterApi.currentMovements(params, selectedBranchId),
     placeholderData: keepPreviousData,
     enabled: enabled && selectedBranchId != null,
+  });
+}
+
+/** Movimientos digitales de la sede activa en un rango de fechas (sin caja de por medio). */
+export function useDigitalMovements(params: CashMovementListParams & DigitalRange) {
+  const { selectedBranchId } = useSelectedBranch();
+  return useQuery({
+    queryKey: cashRegisterKeys.digitalMovements(selectedBranchId, params),
+    queryFn: () => cashRegisterApi.digitalMovements(params, selectedBranchId!),
+    placeholderData: keepPreviousData,
+    enabled: selectedBranchId != null,
+  });
+}
+
+/** Entradas y salidas por canal digital de la sede activa. */
+export function useDigitalSummary(range: DigitalRange) {
+  const { selectedBranchId } = useSelectedBranch();
+  return useQuery({
+    queryKey: cashRegisterKeys.digitalSummary(selectedBranchId, range),
+    queryFn: () => cashRegisterApi.digitalSummary(range, selectedBranchId!),
+    enabled: selectedBranchId != null,
   });
 }
 
@@ -81,7 +103,7 @@ export function useCloseCashRegister() {
   });
 }
 
-/** Registra un movimiento manual (venta, retiro, depósito…) en la caja abierta. */
+/** Registra un movimiento manual: en efectivo en la caja abierta, digital en la sede. */
 export function useCreateCashMovement() {
   const queryClient = useQueryClient();
   const { selectedBranchId } = useSelectedBranch();

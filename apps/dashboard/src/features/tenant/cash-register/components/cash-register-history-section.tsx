@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ResourceHeader } from "@/features/_shared";
+import { DEFAULT_PAGE_SIZE, ResourceHeader } from "@/features/_shared";
 import { useCashRegisterHistory } from "../lib/cash-register.hooks";
 import { CashRegistersHistoryTable } from "./cash-registers-history-table";
 import { CashRegisterDetailDialog } from "./cash-register-detail-dialog";
@@ -10,7 +10,8 @@ import type { CashRegisterRow } from "../lib/cash-register.types";
 /** Pestaña "Historial": cajas abiertas y cerradas de la sede activa. */
 export function CashRegisterHistorySection() {
   const [page, setPage] = useState(1);
-  const history = useCashRegisterHistory({ page });
+  const [perPage, setPerPage] = useState<number>(DEFAULT_PAGE_SIZE);
+  const history = useCashRegisterHistory({ page, perPage });
   const meta = history.data;
 
   const [viewing, setViewing] = useState<CashRegisterRow | null>(null);
@@ -45,6 +46,11 @@ export function CashRegisterHistorySection() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: (size) => {
+              setPerPage(size);
+              setPage(1);
+            },
             isFetching: history.isFetching,
           }}
         />

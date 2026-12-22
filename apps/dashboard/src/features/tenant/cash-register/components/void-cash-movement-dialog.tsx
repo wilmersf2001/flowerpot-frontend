@@ -18,9 +18,9 @@ import type { CashMovementRow } from "../lib/cash-register.types";
 const FORM_ID = "void-cash-movement-form";
 
 /**
- * Diálogo de anulación de movimiento (`DELETE /cash-movements/{id}`). Anular
- * un movimiento de una caja cerrada requiere `cash_register.view_history`
- * (lo valida el backend); el padre pasa el movimiento a anular (o `null`).
+ * Diálogo de anulación de movimiento (`DELETE /cash-movements/{id}`). La API
+ * rechaza los de una caja cerrada y los digitales de otro día; el padre pasa el
+ * movimiento a anular (o `null`).
  */
 export function VoidCashMovementDialog({
   movement,
@@ -67,7 +67,7 @@ export function VoidCashMovementDialog({
       onOpenChange={onOpenChangeAction}
       className="max-w-lg"
       title={`Anular "${movement?.description ?? ""}"`}
-      description="El movimiento se marcará como anulado y se revertirá el balance de la caja. Esta acción no se puede deshacer."
+      description="El movimiento se marcará como anulado y dejará de contar en los totales. Esta acción no se puede deshacer."
       footer={
         <>
           <Button

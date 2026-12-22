@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/tabs";
@@ -98,10 +99,10 @@ function CalendarView({ onDeleteAction }: { onDeleteAction: (a: AttendanceRow) =
 
 function HistoryView({ onDeleteAction }: { onDeleteAction: (a: AttendanceRow) => void }) {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const attendances = useAttendances({ page, search: debouncedSearch });
+  const attendances = useAttendances({ page, perPage, search: debouncedSearch });
   const meta = attendances.data;
 
   function handleSearch(value: string) {
@@ -145,6 +146,8 @@ function HistoryView({ onDeleteAction }: { onDeleteAction: (a: AttendanceRow) =>
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: attendances.isFetching,
           }}
         />

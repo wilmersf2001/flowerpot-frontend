@@ -84,6 +84,11 @@ const columns: Column<PaymentRow>[] = [
     cell: (row) => (
       <span className="tabular-nums text-muted-foreground">
         {formatSoles(row.balance_due)}
+        {row.status === "partially_paid" && row.balance_due_date ? (
+          <span className={row.is_overdue ? "block text-xs text-destructive" : "block text-xs"}>
+            para el {formatDate(row.balance_due_date)}
+          </span>
+        ) : null}
       </span>
     ),
   },

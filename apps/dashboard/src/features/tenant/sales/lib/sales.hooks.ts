@@ -18,8 +18,8 @@ export function useSales(params: SaleListParams = {}) {
 
 /**
  * Registra una venta en la sede activa del switcher global: descuenta stock,
- * registra el movimiento "venta" e ingresa el importe a la caja abierta de
- * esa sede (si hay una abierta). Por eso, además de las ventas, invalida
+ * registra el movimiento "venta" e ingresa el importe a la caja de hoy
+ * (efectivo) o al historial digital de la sede. Por eso, además de las ventas, invalida
  * productos (stock), el Kardex y la caja.
  */
 export function useCreateSale() {

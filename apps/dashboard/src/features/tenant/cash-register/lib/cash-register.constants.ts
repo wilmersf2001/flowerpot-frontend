@@ -10,8 +10,8 @@ export const CASH_REGISTER_LAST_CLOSING_ENDPOINT = "/cash-register/last-closing"
 export const CASH_MAX_AMOUNT = 999999.99;
 
 /** Tamaño de página del historial de cajas y de los listados de movimientos. */
-export const CASH_REGISTERS_PER_PAGE = 15;
-export const CASH_MOVEMENTS_PER_PAGE = 20;
+export const CASH_REGISTERS_PER_PAGE = 10;
+export const CASH_MOVEMENTS_PER_PAGE = 10;
 
 /** Métodos de pago admitidos por un movimiento de caja (`CashMovement::PAYMENT_METHODS`). */
 export const CASH_PAYMENT_METHODS = [
@@ -86,11 +86,22 @@ export const CASH_EXPENSE_CATEGORY_LABELS: Record<(typeof CASH_EXPENSE_CATEGORIE
   other_expense: "Otro egreso",
 };
 
+/**
+ * Categorías que solo genera el sistema (`CashRegister::SYSTEM_ONLY_CATEGORIES`):
+ * no se eligen en un movimiento manual, pero se muestran en la caja.
+ */
+export const CASH_SYSTEM_CATEGORY_LABELS: Record<string, string> = {
+  membership_refund: "Devolución de membresía",
+  day_pass: "Pase de día",
+  class_drop_in: "Clase suelta",
+};
+
 export function cashCategoryLabel(category: string | null): string {
   if (!category) return "—";
   return (
     CASH_INCOME_CATEGORY_LABELS[category as (typeof CASH_INCOME_CATEGORIES)[number]] ??
     CASH_EXPENSE_CATEGORY_LABELS[category as (typeof CASH_EXPENSE_CATEGORIES)[number]] ??
+    CASH_SYSTEM_CATEGORY_LABELS[category] ??
     category
   );
 }

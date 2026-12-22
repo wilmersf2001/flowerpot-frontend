@@ -17,10 +17,9 @@ export interface StockMovementBranchRef {
   name: string;
 }
 
-export interface StockMovementStaffRef {
+export interface StockMovementUserRef {
   id: number;
-  first_name: string;
-  last_name: string;
+  name: string;
 }
 
 /**
@@ -38,8 +37,8 @@ export interface StockMovementRow {
   product: StockMovementProductRef | null;
   branch_id: number;
   branch: StockMovementBranchRef | null;
-  staff_id: number | null;
-  staff: StockMovementStaffRef | null;
+  /** Usuario que lo registró. */
+  recorded_by: StockMovementUserRef | null;
   /** P. ej. `"App\\Models\\Tenant\\Sale"` o `"...\\PurchaseOrder"`. */
   reference_type: string | null;
   reference_id: string | null;

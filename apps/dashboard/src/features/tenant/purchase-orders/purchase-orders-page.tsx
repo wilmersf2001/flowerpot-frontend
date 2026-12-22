@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
@@ -41,13 +42,13 @@ export function PurchaseOrdersPage() {
   const [status, setStatus] = useState<StatusFilter>("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
 
   const supplierOptions = useSupplierOptions(true);
   const branchOptions = useBranchOptions(true);
 
   const orders = usePurchaseOrders({
-    page,
+    page, perPage,
     supplier_id: supplierId || undefined,
     branch_id: branchId || undefined,
     status: status || undefined,
@@ -158,6 +159,8 @@ export function PurchaseOrdersPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: orders.isFetching,
           }}
         />

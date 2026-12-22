@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import Link from "next/link";
 import { ArrowLeft, Check, UserPlus, UserX, X } from "lucide-react";
 import { ApiError } from "@repo/api-client";
@@ -93,13 +94,13 @@ export function ClassEnrollmentsPage({ sessionId }: { sessionId: string }) {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   const [status, setStatus] = useState<EnrollmentStatus | "">("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   const [enrolling, setEnrolling] = useState(false);
   const [cancelling, setCancelling] = useState<ClassEnrollmentRow | null>(null);
   const [promoted, setPromoted] = useState<ClassEnrollmentRow[]>([]);
 
   const enrollments = useClassEnrollments(numericId, {
-    page,
+    page, perPage,
     search: debouncedSearch,
     status: status || undefined,
   });
@@ -322,6 +323,8 @@ export function ClassEnrollmentsPage({ sessionId }: { sessionId: string }) {
                 from: meta?.from ?? null,
                 to: meta?.to ?? null,
                 onPageChangeAction: setPage,
+                pageSize: perPage,
+                onPageSizeChangeAction: setPerPage,
                 isFetching: enrollments.isFetching,
               }}
               rowActions={(row) => {
@@ -372,7 +375,7 @@ export function ClassEnrollmentsPage({ sessionId }: { sessionId: string }) {
         description={
           cancelling
             ? cancelling.access_type === "drop_in"
-              ? `Se cancelará la inscripción de ${attendeeOf(cancelling).name} y se devolverán ${formatMoney(cancelling.amount_paid)} de caja con el método original.`
+              ? `Se cancelará la inscripción de ${attendeeOf(cancelling).name} y se devolverán ${formatMoney(cancelling.amount_paid)} por el mismo método con que se cobró.`
               : `Se cancelará la inscripción de ${attendeeOf(cancelling).name}. Si se libera un cupo, pasa el primero de la lista de espera.`
             : undefined
         }

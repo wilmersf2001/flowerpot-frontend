@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import {
@@ -19,11 +20,11 @@ import { DeleteTenantDialog } from "./components/delete-tenant-dialog";
 /** Pantalla de gimnasios: lista + búsqueda + paginación + alta + baja. */
 export function TenantsPage() {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage, perPage, setPerPage } = usePagination();
   // El backend recibe este texto como `search` (filtra por el id del tenant).
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const tenants = useTenants({ page, search: debouncedSearch });
+  const tenants = useTenants({ page, perPage, search: debouncedSearch });
   const meta = tenants.data;
 
   const [formOpen, setFormOpen] = useState(false);
@@ -86,6 +87,8 @@ export function TenantsPage() {
             from: meta?.from ?? null,
             to: meta?.to ?? null,
             onPageChangeAction: setPage,
+            pageSize: perPage,
+            onPageSizeChangeAction: setPerPage,
             isFetching: tenants.isFetching,
           }}
         />

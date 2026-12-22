@@ -106,7 +106,7 @@ export function CompanyImageCard({
       </div>
 
       {canEdit ? (
-        <div className="flex items-center gap-2">
+        <div className="mt-auto flex flex-wrap items-center gap-2">
           <input
             ref={inputRef}
             type="file"
@@ -120,6 +120,7 @@ export function CompanyImageCard({
             type="button"
             variant="outline"
             size="sm"
+            className="flex-1"
             onClick={() => inputRef.current?.click()}
             disabled={upload.isPending}
           >
@@ -131,7 +132,7 @@ export function CompanyImageCard({
               type="button"
               variant="ghost"
               size="sm"
-              className="text-destructive hover:text-destructive"
+              className="flex-1 text-destructive hover:text-destructive"
               onClick={() => setConfirmOpen(true)}
               disabled={upload.isPending}
             >

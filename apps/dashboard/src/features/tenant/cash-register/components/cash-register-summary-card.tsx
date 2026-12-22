@@ -6,7 +6,7 @@ import type {
   CashRegisterSummary,
 } from "../lib/cash-register.types";
 
-/** Tarjetas de balance/ingresos/egresos de la caja actual. */
+/** Cuadre de efectivo de la caja: apertura + ingresos − egresos = esperado. */
 export function CashRegisterSummaryCard({
   register,
   summary,
@@ -19,17 +19,18 @@ export function CashRegisterSummaryCard({
   const items = [
     { label: "Apertura", value: register.opening_balance },
     {
-      label: "Ingresos",
-      value: summary?.totals.total_income ?? 0,
+      label: "Ingresos en efectivo",
+      value: summary?.totals.cash_income ?? 0,
       tone: "text-emerald-600 dark:text-emerald-400",
     },
     {
-      label: "Egresos",
-      value: summary?.totals.total_expenses ?? 0,
+      label: "Egresos en efectivo",
+      value: summary?.totals.cash_expenses ?? 0,
       tone: "text-red-600 dark:text-red-400",
     },
     {
-      label: "Balance actual",
+      // Solo efectivo: es lo que debe haber físicamente al cerrar.
+      label: "Efectivo esperado en caja",
       value: register.current_balance,
       emphasis: true,
     },

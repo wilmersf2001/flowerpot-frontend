@@ -26,4 +26,10 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
     description: "Textos y formato de los PDF",
     permission: "settings.view",
   },
+  {
+    href: ROUTES.tenant.settingsNotifications,
+    label: "Notificaciones",
+    description: "Correos de avisos de vencimiento",
+    permission: "settings.view",
+  },
 ];
