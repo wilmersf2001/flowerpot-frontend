@@ -15,7 +15,7 @@ export function SeasonalHat() {
     <svg
       viewBox="0 0 100 88"
       aria-hidden
-      className="pointer-events-none absolute -left-[0.04em] -top-[0.15em] w-[0.54em] -scale-x-100 rotate-[16deg] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
+      className="pointer-events-none absolute -left-[0.12em] -top-[0.15em] w-[0.54em] -scale-x-100 -rotate-[14deg] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
     >
       {/* Gorro */}
       <path
@@ -30,7 +30,15 @@ export function SeasonalHat() {
       />
       {/* Borde de piel */}
       <rect x="5" y="58" width="88" height="22" rx="11" fill="#f8fafc" />
-      <rect x="5" y="72" width="88" height="8" rx="4" fill="#e2e8f0" opacity="0.7" />
+      <rect
+        x="5"
+        y="72"
+        width="88"
+        height="8"
+        rx="4"
+        fill="#e2e8f0"
+        opacity="0.7"
+      />
       {/* Pompón */}
       <circle cx="90" cy="26" r="10" fill="#f8fafc" />
       <circle cx="87" cy="23" r="3.5" fill="#fff" opacity="0.9" />
