@@ -1,5 +1,6 @@
 import { Button } from "@repo/ui/button";
 import { Container } from "@/features/_shared";
+import { SeasonalHat } from "@/features/seasonal";
 import { HERO, HERO_STATS } from "../lib/marketing.content";
 import { LiveCapacity } from "./live-capacity";
 import { StatCounter } from "./stat-counter";
@@ -10,7 +11,10 @@ import { StatCounter } from "./stat-counter";
  * hairlines abajo. Nada centrado.
  */
 export function Hero() {
-  const [headline, tail] = HERO.title.split(HERO.highlight);
+  const [headline = "", tail = ""] = HERO.title.split(HERO.highlight);
+  // Primera palabra ("Tu"): en Navidad lleva el gorro encima (ver `SeasonalHat`).
+  const [, firstWord = "", afterFirst = ""] =
+    headline.match(/^(\S+)([\s\S]*)$/) ?? [];
 
   return (
     <section className="relative overflow-hidden border-b border-border">
@@ -32,7 +36,11 @@ export function Hero() {
               className="fp-rise display-heading mt-7 text-[clamp(2.75rem,8vw,5.75rem)]"
               style={{ "--i": 1 } as React.CSSProperties}
             >
-              {headline}
+              <span className="relative">
+                {firstWord}
+                <SeasonalHat />
+              </span>
+              {afterFirst}
               <span className="text-primary">{HERO.highlight}</span>
               {tail}
             </h1>

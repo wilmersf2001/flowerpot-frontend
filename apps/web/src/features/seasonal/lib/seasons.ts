@@ -11,6 +11,8 @@
 export interface SeasonEffects {
   /** Nieve cayendo sobre toda la página. */
   snow?: boolean;
+  /** Gorro de Santa sobre la palabra clave del titular de la home. */
+  hat?: boolean;
   /** Regalo en el pie de página que, al abrirse, muestra la promoción vigente. */
   gift?: boolean;
 }
@@ -39,7 +41,7 @@ export const SEASONS: Season[] = [
     label: "Navidad",
     start: { month: 12, day: 1 },
     end: { month: 1, day: 6 },
-    effects: { snow: true, gift: true },
+    effects: { snow: true, gift: true, hat: true },
     giftTitle: "Un regalo de Navidad para tu gimnasio",
     giftFallback: "Felices fiestas de parte del equipo Flowerpot.",
   },
