@@ -21,7 +21,7 @@ export function CtaSection() {
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
               <Button size="lg" className="rounded-lg" asChild>
-                <a href="#planes">{FINAL_CTA.primaryCta}</a>
+                <Link href="/planes">{FINAL_CTA.primaryCta}</Link>
               </Button>
               <Button
                 size="lg"

@@ -45,6 +45,15 @@
  * y `.bg-brand-glow` viven en `@repo/config/tailwind/theme.css` (compartidas
  * con el dashboard) — no se repiten aquí.
  */
+@layer base {
+  /* Anclas (#planes…) con desplazamiento suave, salvo movimiento reducido. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
 @layer components {
   /* Grano fino para textura sin recargar. */
   .bg-grain {
@@ -132,6 +141,11 @@
     transform: scale(0.98);
   }
 
+  /* Aparición breve al cambiar de promo o de precio. */
+  .fp-pop {
+    animation: fp-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
   .fp-card {
     position: relative;
   }
@@ -172,6 +186,12 @@
     stroke-dashoffset: -500;
   }
 }
+@keyframes fp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
 @keyframes fp-marquee {
   to {
     transform: translateX(-50%);
@@ -181,6 +201,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fp-rise,
   .fp-live::after,
+  .fp-pop,
   .fp-ecg,
   .fp-marquee {
     animation: none;

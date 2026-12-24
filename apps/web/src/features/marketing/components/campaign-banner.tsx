@@ -4,7 +4,7 @@ import type { CampaignBanner as Banner } from "../lib/site-settings.api";
 export function CampaignBanner({ banner }: { banner: Banner }) {
   return (
     <div
-      className="bg-primary px-4 py-2 text-center text-sm text-primary-foreground"
+      className="bg-primary px-4 py-2 text-center text-xs text-primary-foreground sm:text-sm"
       style={{ backgroundColor: banner.bgColor, color: banner.textColor }}
     >
       {banner.title ? <strong className="mr-2">{banner.title}</strong> : null}

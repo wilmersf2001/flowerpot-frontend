@@ -18,7 +18,7 @@ export function AppShell({
   panel: PanelTarget;
   children: React.ReactNode;
 }) {
-  const hasPermission = useHasPermission();
+  const hasPermission = useHasPermission({ enabled: panel.kind === "tenant" });
   // El panel central no tiene sistema de permisos; solo el tenant se filtra.
   const items = useMemo(() => {
     const all = NAV_BY_PANEL[panel.kind];

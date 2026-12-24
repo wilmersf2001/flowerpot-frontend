@@ -12,6 +12,7 @@ export function Section({
   title,
   description,
   align = "center",
+  headingLevel = 2,
   className,
   containerClassName,
   children,
@@ -21,15 +22,18 @@ export function Section({
   title?: React.ReactNode;
   description?: React.ReactNode;
   align?: "center" | "start";
+  /** `1` en páginas propias (un solo h1 por página); `2` en la home. */
+  headingLevel?: 1 | 2;
   className?: string;
   containerClassName?: string;
   children?: React.ReactNode;
 }) {
   const hasHeader = eyebrow || title || description;
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <section
       id={id}
-      className={cn("scroll-mt-24 py-20 sm:py-28", className)}
+      className={cn("scroll-mt-40 py-20 sm:py-28", className)}
     >
       <Container className={containerClassName}>
         {hasHeader ? (
@@ -47,9 +51,9 @@ export function Section({
               </span>
             ) : null}
             {title ? (
-              <h2 className="display-heading text-[clamp(1.75rem,4.5vw,3rem)]">
+              <Heading className="display-heading text-[clamp(1.75rem,4.5vw,3rem)]">
                 {title}
-              </h2>
+              </Heading>
             ) : null}
             {description ? (
               <p className="text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
