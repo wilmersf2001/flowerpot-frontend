@@ -15,7 +15,7 @@ export function SeasonalHat() {
     <svg
       viewBox="0 0 100 88"
       aria-hidden
-      className="pointer-events-none absolute -left-[0.08em] -top-[0.3em] w-[0.5em] -scale-x-100 rotate-[16deg] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
+      className="pointer-events-none absolute -left-[0.04em] -top-[0.15em] w-[0.54em] -scale-x-100 rotate-[16deg] select-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
     >
       {/* Gorro */}
       <path
