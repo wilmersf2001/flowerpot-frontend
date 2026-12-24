@@ -142,6 +142,11 @@
   }
 
   /* Aparición breve al cambiar de promo o de precio. */
+  /* Regalo cerrado: reposa casi todo el ciclo y se agita un instante. */
+  .fp-gift {
+    animation: fp-gift 4s ease-in-out infinite;
+  }
+
   .fp-pop {
     animation: fp-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
@@ -186,6 +191,28 @@
     stroke-dashoffset: -500;
   }
 }
+@keyframes fp-gift {
+  0%,
+  70%,
+  100% {
+    rotate: 0deg;
+  }
+  74% {
+    rotate: -12deg;
+  }
+  78% {
+    rotate: 10deg;
+  }
+  82% {
+    rotate: -8deg;
+  }
+  86% {
+    rotate: 6deg;
+  }
+  90% {
+    rotate: 0deg;
+  }
+}
 @keyframes fp-pop {
   from {
     opacity: 0;
@@ -202,6 +229,7 @@
   .fp-rise,
   .fp-live::after,
   .fp-pop,
+  .fp-gift,
   .fp-ecg,
   .fp-marquee {
     animation: none;
