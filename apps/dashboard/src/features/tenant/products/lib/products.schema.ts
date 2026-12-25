@@ -4,14 +4,25 @@ import type { CreateProductInput, ProductRow, UpdateProductInput } from "./produ
 
 export const productFormSchema = z.object({
   product_category_id: z.string(),
-  name: boundedText("El nombre", { max: 255 }),
+  name: boundedText("El nombre", { min: 2, max: 150 }),
   description: optionalText(2000),
-  sku: boundedText("El SKU", { max: 100 }),
-  sale_price: numericText("El precio de venta"),
-  cost: optionalText(20).refine(
-    (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) >= 0),
-    "El costo debe ser un número válido.",
+  // Igual que la API: letras, números, guion, guion bajo y punto, sin espacios.
+  sku: boundedText("El SKU", { max: 50 }).regex(
+    /^[A-Za-z0-9._-]+$/,
+    "El SKU solo admite letras, números, guion, guion bajo y punto (sin espacios).",
   ),
+  sale_price: numericText("El precio de venta", { min: 0.01, max: 99999.99, decimals: 2 }),
+  cost: optionalText(20)
+    .refine(
+      (value) =>
+        value === "" ||
+        (Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 99999.99),
+      "El costo debe ser un número entre 0 y 99999.99.",
+    )
+    .refine(
+      (value) => value === "" || (value.split(".")[1] ?? "").length <= 2,
+      "El costo admite como máximo 2 decimales.",
+    ),
 });
 
 export type ProductForm = z.infer<typeof productFormSchema>;

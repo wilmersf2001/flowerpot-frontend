@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
+import { useSelectedBranch } from "@/components/branch";
 import { AppDialog, AsyncCombobox, Field, TextField, useFieldBinder, useResourceFormSubmit } from "@/features/_shared";
+import { formatMoney } from "@/features/_shared/format";
 import { useMemberOptions } from "@/features/tenant/members";
-import { useProductOptions } from "@/features/tenant/products";
+import { stockInBranch, useSellableProductOptions } from "@/features/tenant/products";
 import { SALE_PAYMENT_METHOD_LABELS, SALE_PAYMENT_METHODS } from "../lib/sales.constants";
 import { useCreateSale } from "../lib/sales.hooks";
 import {
@@ -40,7 +42,9 @@ export function SaleFormDialog({
 }) {
   const createSale = useCreateSale();
   const memberOptions = useMemberOptions(open);
-  const productOptions = useProductOptions(open);
+  const { selectedBranchId } = useSelectedBranch();
+  // Solo productos activos; cada opción muestra precio y stock de la sede activa.
+  const { source: productOptions, getProduct } = useSellableProductOptions(open, selectedBranchId);
 
   const form = useForm<SaleForm>({
     resolver: zodResolver(saleFormSchema),
@@ -54,6 +58,23 @@ export function SaleFormDialog({
   } = form;
   const bind = useFieldBinder(form, "sale");
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
+  const items = useWatch({ control, name: "items" });
+
+  // Precio, subtotal y stock por línea, con los datos del producto elegido.
+  const lines = (items ?? []).map((item) => {
+    const product = item?.product_id ? getProduct(item.product_id) : undefined;
+    const quantity = Number(item?.quantity);
+    const validQuantity = Number.isInteger(quantity) && quantity > 0 ? quantity : 0;
+    return product
+      ? {
+          price: Number(product.sale_price),
+          subtotal: Number(product.sale_price) * validQuantity,
+          stock: stockInBranch(product, selectedBranchId),
+          quantity: validQuantity,
+        }
+      : null;
+  });
+  const total = lines.reduce((sum, line) => sum + (line?.subtotal ?? 0), 0);
 
   useEffect(() => {
     if (open) reset(saleFormDefaults);
@@ -204,9 +225,28 @@ export function SaleFormDialog({
                   >
                     <Trash2 className="size-4" />
                   </Button>
+
+                  {lines[index] ? (
+                    <p
+                      className={`col-span-3 -mt-1 text-xs ${
+                        lines[index].quantity > lines[index].stock
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      {formatMoney(lines[index].price)} c/u · Subtotal{" "}
+                      {formatMoney(lines[index].subtotal)} · Stock en la sede: {lines[index].stock}
+                      {lines[index].quantity > lines[index].stock ? " (no alcanza)" : ""}
+                    </p>
+                  ) : null}
                 </div>
               );
             })}
+          </div>
+
+          <div className="flex items-center justify-between border-t pt-3">
+            <span className="text-sm font-medium">Total</span>
+            <span className="text-lg font-semibold">{formatMoney(total)}</span>
           </div>
         </div>
       </form>

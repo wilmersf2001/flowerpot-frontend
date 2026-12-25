@@ -7,12 +7,22 @@ import { salesApi } from "./sales.api";
 import { saleKeys } from "./sales.keys";
 import { CreateSaleInput, SaleListParams, SaleRow, VoidSaleInput } from "./sales.types";
 
-/** Lista paginada de ventas, con filtros opcionales. */
+/**
+ * Lista paginada de ventas de la sede activa del switcher global (como
+ * socios): la página no la pasa, se toma sola. Deshabilitada mientras la sede
+ * no se conoce, para no mostrar un instante ventas de otras sedes.
+ */
 export function useSales(params: SaleListParams = {}) {
+  const { selectedBranchId } = useSelectedBranch();
+  const listParams: SaleListParams = {
+    ...params,
+    branch_id: selectedBranchId ?? undefined,
+  };
   return useQuery({
-    queryKey: saleKeys.list(params),
-    queryFn: () => salesApi.list(params),
+    queryKey: saleKeys.list(listParams),
+    queryFn: () => salesApi.list(listParams),
     placeholderData: keepPreviousData,
+    enabled: selectedBranchId != null,
   });
 }
 

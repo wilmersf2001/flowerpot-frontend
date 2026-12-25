@@ -32,6 +32,8 @@ import {
 } from "../lib/purchase-orders.schema";
 import type { PurchaseOrderRow } from "../lib/purchase-orders.types";
 
+const ACTIVE_ONLY = { is_active: true };
+
 const FORM_ID = "purchase-order-form";
 
 /**
@@ -53,7 +55,8 @@ export function PurchaseOrderFormDialog({
   const updateOrder = useUpdatePurchaseOrder();
   const supplierOptions = useSupplierOptions(open);
   const branchOptions = useBranchOptions(open);
-  const productOptions = useProductOptions(open);
+  // Solo productos activos (la API rechaza comprar uno desactivado).
+  const productOptions = useProductOptions(open, ACTIVE_ONLY);
 
   const form = useForm<PurchaseOrderForm>({
     resolver: zodResolver(purchaseOrderFormSchema),

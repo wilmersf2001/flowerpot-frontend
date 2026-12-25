@@ -1,10 +1,18 @@
+import { useCallback, useRef } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Paginated } from "@repo/types";
 import type { ComboboxOption } from "@repo/ui/combobox";
+import { formatMoney } from "@/features/_shared/format";
 import { useAsyncOptions } from "@/features/_shared/use-async-options";
 import { productsApi } from "./products.api";
 import { productKeys } from "./products.keys";
-import { CreateProductInput, ProductListParams, ProductRow, UpdateProductInput } from "./products.types";
+import {
+  CreateProductInput,
+  ProductFilters,
+  ProductListParams,
+  ProductRow,
+  UpdateProductInput,
+} from "./products.types";
 
 /** Lista paginada de productos, con búsqueda y filtros (categoría, estado) opcionales. */
 export function useProducts(params: ProductListParams = {}) {
@@ -90,12 +98,57 @@ const toProductOption = (product: ProductRow): ComboboxOption => ({
   hint: product.sku,
 });
 
-/** Opciones asíncronas de producto (buscador por nombre o SKU) para combobox. */
-export function useProductOptions(enabled = true) {
+/**
+ * Opciones asíncronas de producto (buscador por nombre o SKU) para combobox.
+ * Los formularios pasan `{ is_active: true }`; los filtros de listas, nada.
+ */
+export function useProductOptions(enabled = true, filters: ProductFilters = {}) {
   return useAsyncOptions<ProductRow>({
-    queryKey: productKeys.options,
-    fetchPage: ({ search, page }) => productsApi.list({ search, page, perPage: 20 }),
+    queryKey: (search) => productKeys.options(search, filters),
+    fetchPage: ({ search, page }) => productsApi.list({ search, page, perPage: 20, ...filters }),
     toOption: toProductOption,
     enabled,
   });
+}
+
+/** Stock de un producto en una sede (0 si no tiene registro ahí). */
+export function stockInBranch(product: ProductRow, branchId: string | null): number {
+  if (!branchId) return 0;
+  return product.stocks.find((stock) => String(stock.branch_id) === branchId)?.quantity ?? 0;
+}
+
+const SELLABLE_FILTERS: ProductFilters = { is_active: true };
+
+/**
+ * Opciones para VENDER en una sede: solo productos activos, y cada opción
+ * muestra precio y stock de esa sede. `getProduct(id)` devuelve la fila de un
+ * producto ya listado, para calcular subtotales y total en el formulario.
+ */
+export function useSellableProductOptions(enabled: boolean, branchId: string | null) {
+  const rows = useRef(new Map<string, ProductRow>());
+
+  const toOption = useCallback(
+    (product: ProductRow): ComboboxOption => {
+      rows.current.set(String(product.id), product);
+      const stock = stockInBranch(product, branchId);
+      return {
+        value: String(product.id),
+        label: product.name,
+        hint: `${formatMoney(product.sale_price)} · ${stock > 0 ? `stock ${stock}` : "sin stock"}`,
+      };
+    },
+    [branchId],
+  );
+
+  const source = useAsyncOptions<ProductRow>({
+    queryKey: (search) => productKeys.options(search, SELLABLE_FILTERS),
+    fetchPage: ({ search, page }) =>
+      productsApi.list({ search, page, perPage: 20, ...SELLABLE_FILTERS }),
+    toOption,
+    enabled,
+  });
+
+  const getProduct = useCallback((id: string) => rows.current.get(id), []);
+
+  return { source, getProduct };
 }

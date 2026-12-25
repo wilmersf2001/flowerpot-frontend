@@ -5,6 +5,7 @@ import { useAsyncOptions } from "@/features/_shared/use-async-options";
 import { productCategoriesApi } from "./product-categories.api";
 import { productCategoryKeys } from "./product-categories.keys";
 import {
+  ProductCategoryFilters,
   CreateProductCategoryInput,
   ProductCategoryListParams,
   ProductCategoryRow,
@@ -94,11 +95,15 @@ const toProductCategoryOption = (category: ProductCategoryRow): ComboboxOption =
   label: category.name,
 });
 
-/** Opciones asíncronas de categoría (buscador por nombre) para combobox. */
-export function useProductCategoryOptions(enabled = true) {
+/**
+ * Opciones asíncronas de categoría (buscador por nombre) para combobox.
+ * El formulario de producto pasa `{ is_active: true }`; los filtros, nada.
+ */
+export function useProductCategoryOptions(enabled = true, filters: ProductCategoryFilters = {}) {
   return useAsyncOptions<ProductCategoryRow>({
-    queryKey: productCategoryKeys.options,
-    fetchPage: ({ search, page }) => productCategoriesApi.list({ search, page, perPage: 20 }),
+    queryKey: (search) => productCategoryKeys.options(search, filters),
+    fetchPage: ({ search, page }) =>
+      productCategoriesApi.list({ search, page, perPage: 20, ...filters }),
     toOption: toProductCategoryOption,
     enabled,
   });

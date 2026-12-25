@@ -3,6 +3,8 @@ export { ProductsPage } from "./products-page";
 export {
   useProducts,
   useProductOptions,
+  useSellableProductOptions,
+  stockInBranch,
   useCreateProduct,
   useUpdateProduct,
   useDeleteProduct,
