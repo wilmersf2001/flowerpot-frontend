@@ -8,6 +8,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from "@/lib/site";
+import { SeasonalEffects } from "@/features/seasonal";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -88,6 +89,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
+        <SeasonalEffects />
       </body>
     </html>
   );

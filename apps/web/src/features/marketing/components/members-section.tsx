@@ -4,7 +4,11 @@ import {
   MEMBERS_SECTION,
   MEMBER_GYMS,
 } from "../lib/marketing.content";
-import { getFeaturedTestimonials } from "../lib/testimonials.api";
+import {
+  getAllTestimonials,
+  getFeaturedTestimonials,
+} from "../lib/testimonials.api";
+import { MoreLink } from "./more-link";
 
 /**
  * Sección "Socios": gimnasios que usan Flowerpot + testimonios.
@@ -12,15 +16,31 @@ import { getFeaturedTestimonials } from "../lib/testimonials.api";
  * Los testimonios vienen de `GET /public/testimonials` (con respaldo estático).
  * `MEMBER_GYMS` sigue siendo data de PRUEBA (ver `marketing.content.ts`): falta
  * el flag de visibilidad del gimnasio en el backend.
+ *
+ * `compact` (home): los gimnasios, 2 testimonios destacados y un enlace a
+ * /socios. En la página propia (`compact={false}`) salen todos los testimonios
+ * y `showHeader={false}` deja el título al `PageIntro`.
  */
-export async function MembersSection() {
-  const testimonials = await getFeaturedTestimonials();
+export async function MembersSection({
+  compact = false,
+  showHeader = true,
+}: {
+  compact?: boolean;
+  showHeader?: boolean;
+} = {}) {
+  const testimonials = compact
+    ? (await getFeaturedTestimonials()).slice(0, 2)
+    : await getAllTestimonials();
   return (
     <Section
       id="socios"
-      eyebrow={MEMBERS_SECTION.eyebrow}
-      title={MEMBERS_SECTION.title}
-      description={MEMBERS_SECTION.description}
+      {...(showHeader
+        ? {
+            eyebrow: MEMBERS_SECTION.eyebrow,
+            title: MEMBERS_SECTION.title,
+            description: MEMBERS_SECTION.description,
+          }
+        : {})}
     >
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {MEMBER_GYMS.map((gym) => (
@@ -79,6 +99,12 @@ export async function MembersSection() {
           </figure>
         ))}
       </div>
+
+      {compact ? (
+        <MoreLink href="/socios" className="mt-10">
+          Ver todos los socios y testimonios
+        </MoreLink>
+      ) : null}
     </Section>
   );
 }

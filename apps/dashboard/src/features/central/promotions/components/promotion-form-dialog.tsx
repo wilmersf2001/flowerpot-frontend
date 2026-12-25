@@ -175,7 +175,7 @@ export function PromotionFormDialog({
             name="valid_until"
             idPrefix="promotion"
             label="Válida hasta"
-            hint="Opcional."
+            hint="Se muestra en la web pública."
           />
         </div>
 

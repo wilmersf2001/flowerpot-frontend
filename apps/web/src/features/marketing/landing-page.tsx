@@ -8,7 +8,6 @@ import { SecuritySection } from "./components/security-section";
 import { MembersSection } from "./components/members-section";
 import { CtaSection } from "./components/cta-section";
 import { SiteFooter } from "./components/site-footer";
-import { CampaignBanner } from "./components/campaign-banner";
 import { WhatsAppButton } from "./components/whatsapp-button";
 import { getPublicSiteSettings } from "./lib/site-settings.api";
 
@@ -18,19 +17,18 @@ import { getPublicSiteSettings } from "./lib/site-settings.api";
  * planes obtiene los datos reales en el servidor (`features/plans`).
  */
 export async function LandingPage() {
-  const { banner, whatsapp } = await getPublicSiteSettings();
+  const { whatsapp } = await getPublicSiteSettings();
   return (
     <>
-      {banner ? <CampaignBanner banner={banner} /> : null}
-      <SiteHeader />
+      <SiteHeader sectionNav />
       <main className="flex flex-col">
         <Hero />
         <MottoTicker />
         <FeatureGrid />
-        <HardwareSection />
+        <HardwareSection compact />
         <SecuritySection />
-        <MembersSection />
-        <PlansSection />
+        <MembersSection compact />
+        <PlansSection detailHref="/planes" />
         <CtaSection />
       </main>
       <SiteFooter />

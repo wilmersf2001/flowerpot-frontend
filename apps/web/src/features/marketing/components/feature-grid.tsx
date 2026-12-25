@@ -1,5 +1,6 @@
 import { Container } from "@/features/_shared";
 import { FEATURES, FEATURES_SECTION } from "../lib/marketing.content";
+import { MoreLink } from "./more-link";
 import { Reveal } from "./reveal";
 
 /**
@@ -9,7 +10,7 @@ import { Reveal } from "./reveal";
  */
 export function FeatureGrid() {
   return (
-    <section id="producto" className="scroll-mt-24 border-b border-border">
+    <section id="producto" className="scroll-mt-40 border-b border-border">
       <Container className="py-20 sm:py-28">
         <Reveal className="grid items-end gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <h2 className="display-heading text-[clamp(2rem,5vw,3.25rem)]">
@@ -41,6 +42,10 @@ export function FeatureGrid() {
             </div>
           ))}
         </div>
+
+        <MoreLink href="/producto" className="mt-8">
+          Ver todas las funciones en detalle
+        </MoreLink>
       </Container>
     </section>
   );

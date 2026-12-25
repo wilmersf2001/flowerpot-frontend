@@ -32,13 +32,23 @@ export const BRAND = {
 } as const;
 
 export const NAV_LINKS: NavLink[] = [
-  // Rutas absolutas: funcionan igual desde la home y desde /seguridad o /preguntas-frecuentes.
-  { label: "Producto", href: "/#producto" },
-  { label: "Hardware", href: "/#hardware" },
+  // Cada ítem lleva a su propia página; la home resume cada una en una sección
+  // con ancla (/#planes, /#seguridad…) y un enlace "Ver más" hacia la página.
+  { label: "Producto", href: "/producto" },
+  { label: "Hardware", href: "/hardware" },
   { label: "Seguridad", href: "/seguridad" },
-  { label: "Socios", href: "/#socios" },
-  { label: "Planes", href: "/#planes" },
+  { label: "Socios", href: "/socios" },
+  { label: "Planes", href: "/planes" },
   { label: "Preguntas", href: "/preguntas-frecuentes" },
+];
+
+/** Secciones de la home (ids de ancla) para el índice "En esta página". */
+export const HOME_SECTIONS: NavLink[] = [
+  { label: "Producto", href: "#producto" },
+  { label: "Hardware", href: "#hardware" },
+  { label: "Seguridad", href: "#seguridad" },
+  { label: "Socios", href: "#socios" },
+  { label: "Planes", href: "#planes" },
 ];
 
 export const HERO = {
@@ -239,17 +249,17 @@ export const FOOTER = {
     {
       title: "Producto",
       links: [
-        { label: "Funciones", href: "/#producto" },
-        { label: "Hardware compatible", href: "/#hardware" },
+        { label: "Funciones", href: "/producto" },
+        { label: "Hardware compatible", href: "/hardware" },
         { label: "Seguridad", href: "/seguridad" },
-        { label: "Planes", href: "/#planes" },
+        { label: "Planes", href: "/planes" },
         { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
       ],
     },
     {
       title: "Empresa",
       links: [
-        { label: "Socios", href: "/#socios" },
+        { label: "Socios", href: "/socios" },
         { label: "Contacto", href: "/preguntas-frecuentes#general" },
         { label: "Estado del servicio", href: "#" },
       ],
