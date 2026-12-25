@@ -33,7 +33,7 @@ export function DeleteProductDialog({
       open={product !== null}
       onOpenChange={onOpenChangeAction}
       title={`Eliminar "${product?.name ?? ""}"`}
-      description="El producto se eliminará de la tienda. Si su SKU se reutiliza más adelante, deberás restaurarlo en vez de crear uno nuevo. Esta acción no se puede deshacer."
+      description="Solo se puede eliminar si no tiene stock ni está en una orden de compra pendiente. Si solo quieres dejar de venderlo, desactívalo. Su SKU queda reservado: para volver a usarlo, restáuralo en vez de crear uno nuevo."
       confirmLabel="Eliminar"
       destructive
       loading={deleteProduct.isPending}

@@ -7,7 +7,7 @@ import type {
 } from "./product-categories.types";
 
 export const productCategoryFormSchema = z.object({
-  name: boundedText("El nombre", { max: 255 }),
+  name: boundedText("El nombre", { min: 2, max: 100 }),
 });
 
 export type ProductCategoryForm = z.infer<typeof productCategoryFormSchema>;

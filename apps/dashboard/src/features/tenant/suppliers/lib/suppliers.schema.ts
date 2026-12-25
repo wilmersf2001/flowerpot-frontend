@@ -3,17 +3,24 @@ import { boundedText, optionalText } from "@/features/_shared/form-schema";
 import type { CreateSupplierInput, SupplierRow, UpdateSupplierInput } from "./suppliers.types";
 
 export const supplierFormSchema = z.object({
-  name: boundedText("El nombre", { max: 255 }),
-  ruc: optionalText(11),
-  phone: optionalText(20),
+  name: boundedText("El nombre", { min: 2, max: 150 }),
+  // RUC peruano: 11 dígitos que empiezan con 10, 15, 17 o 20 (igual que la API).
+  ruc: optionalText(11).refine(
+    (value) => value === "" || /^(10|15|17|20)\d{9}$/.test(value),
+    "El RUC debe tener 11 dígitos y empezar con 10, 15, 17 o 20.",
+  ),
+  phone: optionalText(9).refine(
+    (value) => value === "" || /^\d{6,9}$/.test(value),
+    "El teléfono debe tener entre 6 y 9 dígitos.",
+  ),
   email: z
     .string()
     .trim()
-    .max(255, "Máximo 255 caracteres.")
+    .max(150, "Máximo 150 caracteres.")
     .refine((value) => value === "" || z.string().email().safeParse(value).success, {
       message: "Correo inválido.",
     }),
-  address: optionalText(500),
+  address: optionalText(255),
 });
 
 export type SupplierForm = z.infer<typeof supplierFormSchema>;
