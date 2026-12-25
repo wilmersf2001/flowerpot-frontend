@@ -9,6 +9,20 @@ import { attendance } from "../content/attendance";
 import { visits } from "../content/visits";
 import { leads } from "../content/leads";
 import { classes } from "../content/classes";
+import { membershipPlans } from "../content/membership-plans";
+import { expenses } from "../content/expenses";
+import { staff } from "../content/staff";
+import { instructors } from "../content/instructors";
+import { users } from "../content/users";
+import { inventory } from "../content/inventory";
+import { sales } from "../content/sales";
+import { equipment } from "../content/equipment";
+import { devices } from "../content/devices";
+import { settings } from "../content/settings";
+import { branches } from "../content/branches";
+import { activity } from "../content/activity";
+import { reports } from "../content/reports";
+import { faq } from "../content/faq";
 
 export const HELP_ARTICLES: HelpArticle[] = [
   gettingStarted,
@@ -21,6 +35,20 @@ export const HELP_ARTICLES: HelpArticle[] = [
   visits,
   leads,
   classes,
+  membershipPlans,
+  expenses,
+  staff,
+  instructors,
+  users,
+  inventory,
+  sales,
+  equipment,
+  devices,
+  settings,
+  branches,
+  activity,
+  reports,
+  faq,
 ];
 
 export const HELP_CATEGORIES: { id: HelpCategory; label: string; description: string }[] = [
