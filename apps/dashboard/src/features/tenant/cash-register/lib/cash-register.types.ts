@@ -176,6 +176,8 @@ export interface CashMovementRow {
   is_voided: boolean;
   /** Caja cerrada o digital de otro día: ya no se puede anular. */
   is_locked: boolean;
+  /** Por qué no se anula desde Caja (viene de un pago, venta, gasto…); null = se puede. */
+  void_block: string | null;
   void_reason: string | null;
   movement_at: string;
   created_at: string;

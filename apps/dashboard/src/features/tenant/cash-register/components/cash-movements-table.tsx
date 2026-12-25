@@ -134,7 +134,7 @@ export function CashMovementsTable({
               <RowActions
                 label={`Acciones del movimiento "${row.description}"`}
                 actions={[
-                  !row.is_voided && !row.is_locked && {
+                  !row.is_voided && !row.is_locked && !row.void_block && {
                     label: "Anular",
                     icon: Ban,
                     variant: "destructive",

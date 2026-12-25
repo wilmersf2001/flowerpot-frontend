@@ -98,6 +98,7 @@ function toCashMovementRow(raw: Record<string, unknown>): CashMovementRow {
     is_automatic: toBoolean(raw.is_automatic),
     is_voided: toBoolean(raw.is_voided),
     is_locked: toBoolean(raw.is_locked),
+    void_block: typeof raw.void_block === "string" ? raw.void_block : null,
     void_reason: raw.void_reason == null ? null : String(raw.void_reason),
     movement_at: String(raw.movement_at ?? ""),
     created_at: String(raw.created_at ?? ""),

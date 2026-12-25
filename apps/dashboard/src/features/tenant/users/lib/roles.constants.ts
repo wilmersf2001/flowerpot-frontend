@@ -30,7 +30,7 @@ const PERMISSION_GROUP_LABELS: Record<string, string> = {
   settings: "Configuración",
   users: "Usuarios del sistema",
   roles: "Roles y permisos",
-  audit_log: "Auditoría",
+  audit_log: "Registro de actividad",
   subscription: "Suscripción",
   classes: "Clases",
   instructors: "Instructores",

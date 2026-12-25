@@ -101,6 +101,12 @@ const TENANT_NAV: NavItem[] = [
     icon: "fingerprint",
     permission: "devices.view",
   },
+  {
+    href: ROUTES.tenant.activity,
+    label: "Registro de actividad",
+    icon: "history",
+    permission: "audit_log.view",
+  },
 ];
 
 /**
@@ -115,6 +121,8 @@ export const TENANT_SETTINGS_NAV: NavItem[] = [
     icon: "settings",
     permission: "settings.view",
   },
+  // Sin permiso: todos lo ven; cada artículo se filtra por lo que el usuario puede usar.
+  { href: ROUTES.tenant.help, label: "Ayuda", icon: "help" },
 ];
 
 export const NAV_BY_PANEL: Record<PanelKind, NavItem[]> = {

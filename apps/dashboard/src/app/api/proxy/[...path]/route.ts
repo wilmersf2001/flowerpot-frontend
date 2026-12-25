@@ -19,6 +19,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { resolvePanelFromHost } from "@/lib/domain";
 import { SESSION_COOKIES } from "@/lib/session";
+import { clientOriginHeaders } from "@/lib/client-origin";
 
 /** Cabeceras del cliente que sí reenviamos a Laravel. El resto se descarta. */
 const FORWARD_REQUEST_HEADERS = ["content-type", "accept"];
@@ -56,6 +57,7 @@ async function handler(
     if (value) headers.set(name, value);
   }
   if (!headers.has("accept")) headers.set("accept", "application/json");
+  for (const [name, value] of Object.entries(clientOriginHeaders(request))) headers.set(name, value);
   if (token) headers.set("authorization", `Bearer ${token}`);
   if (panel.kind === "tenant") headers.set("x-tenant", panel.slug);
 
