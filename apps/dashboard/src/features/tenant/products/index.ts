@@ -3,7 +3,6 @@ export { ProductsPage } from "./products-page";
 export {
   useProducts,
   useProductOptions,
-  useSellableProductOptions,
   stockInBranch,
   useCreateProduct,
   useUpdateProduct,
@@ -11,6 +10,7 @@ export {
   useRestoreProduct,
   useToggleProductActive,
 } from "./lib/products.hooks";
+export { useSellableProductOptions } from "./lib/use-sellable-product-options";
 export { productsApi } from "./lib/products.api";
 export { productKeys } from "./lib/products.keys";
 export type {
