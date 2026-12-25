@@ -4,7 +4,13 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
-import { AppDialog, TextField, useFieldBinder, useResourceFormSubmit } from "@/features/_shared";
+import {
+  AppDialog,
+  keepDigits,
+  TextField,
+  useFieldBinder,
+  useResourceFormSubmit,
+} from "@/features/_shared";
 import { useCreateBranch, useUpdateBranch } from "../lib/branches.hooks";
 import {
   BRANCH_FORM_FIELDS,
@@ -109,8 +115,22 @@ export function BranchFormDialog({
         <TextField {...bind("address")} label="Dirección" placeholder="Av. Principal 123" />
 
         <div className="grid grid-cols-2 gap-4">
-          <TextField {...bind("phone")} label="Teléfono" placeholder="+51 999 999 999" />
-          <TextField {...bind("timezone")} label="Zona horaria" placeholder="America/Lima" />
+          <TextField
+            {...bind("phone")}
+            label="Teléfono"
+            type="tel"
+            placeholder="987654321"
+            hint="Fijo o celular, de 6 a 9 dígitos."
+            inputMode="numeric"
+            maxLength={9}
+            onInput={keepDigits}
+          />
+          <TextField
+            {...bind("timezone")}
+            label="Zona horaria"
+            hint="Por ahora solo Perú."
+            readOnly
+          />
         </div>
 
         <TextField
@@ -118,7 +138,8 @@ export function BranchFormDialog({
           label="Precio del pase diario"
           type="number"
           inputMode="decimal"
-          min={0}
+          min={0.01}
+          max={99999.99}
           step="0.01"
           placeholder="10.00"
         />

@@ -12,7 +12,10 @@ export interface JobPositionRow {
   deleted_at: string | null;
 }
 
-export type JobPositionListParams = BaseListParams;
+export interface JobPositionListParams extends BaseListParams {
+  /** `1` = solo cargos activos (selector del formulario de personal). */
+  is_active?: 1;
+}
 
 /** Filtros extra del list (todo salvo paginación/búsqueda), para los combobox. */
 export type JobPositionFilters = ListFilters<JobPositionListParams>;

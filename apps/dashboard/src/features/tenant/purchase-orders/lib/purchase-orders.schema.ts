@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Path } from "react-hook-form";
+import { localDateOffset } from "@/features/_shared/format";
 import { numericText, requiredText } from "@/features/_shared/form-schema";
 import type {
   CreatePurchaseOrderInput,
@@ -9,18 +10,32 @@ import type {
 
 const purchaseOrderItemSchema = z.object({
   product_id: requiredText("El producto"),
-  quantity: numericText("La cantidad", { min: 1 }),
-  unit_cost: numericText("El costo unitario", { min: 0 }),
+  quantity: numericText("La cantidad", { min: 1, max: 9999, decimals: 0 }),
+  unit_cost: numericText("El costo unitario", { min: 0, max: 99999.99, decimals: 2 }),
 });
 
 export type PurchaseOrderItemForm = z.infer<typeof purchaseOrderItemSchema>;
 
-export const purchaseOrderFormSchema = z.object({
-  supplier_id: requiredText("El proveedor"),
-  branch_id: requiredText("La sede"),
-  order_date: requiredText("La fecha de la orden", "f"),
-  items: z.array(purchaseOrderItemSchema).min(1, "Debes agregar al menos un producto."),
-});
+/** Fecha más antigua aceptada (igual que la API). */
+export const PURCHASE_ORDER_MIN_DATE = "2020-01-01";
+
+export const purchaseOrderFormSchema = z
+  .object({
+    supplier_id: requiredText("El proveedor"),
+    branch_id: requiredText("La sede"),
+    // Una orden registra un pedido ya hecho: entre 01/01/2020 y hoy.
+    order_date: requiredText("La fecha de la orden", "f")
+      .refine((value) => value >= PURCHASE_ORDER_MIN_DATE, "La fecha no puede ser anterior al 01/01/2020.")
+      .refine((value) => value <= localDateOffset(0), "La fecha de la orden no puede ser futura."),
+    items: z.array(purchaseOrderItemSchema).min(1, "Debes agregar al menos un producto."),
+  })
+  .refine(
+    (form) => {
+      const ids = form.items.map((item) => item.product_id).filter(Boolean);
+      return new Set(ids).size === ids.length;
+    },
+    { message: "No repitas el mismo producto en dos líneas: agrupa la cantidad en una sola.", path: ["items"] },
+  );
 
 export type PurchaseOrderForm = z.infer<typeof purchaseOrderFormSchema>;
 

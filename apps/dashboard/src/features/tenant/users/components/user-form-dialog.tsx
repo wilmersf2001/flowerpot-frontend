@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
-import { useSelectedBranch } from "@/components/branch";
+import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import {
   AppDialog,
   Field,
@@ -13,6 +13,10 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
+import { useCurrentUser } from "@/features/tenant/auth";
+import { useBranchOptions } from "@/features/tenant/branches";
+import { rolePermissionNames, useCanGrant, useRoles } from "../lib/roles.hooks";
+import { roleLabel } from "../lib/users.constants";
 import { useCreateUser, useUpdateUser } from "../lib/users.hooks";
 import {
   USER_FORM_FIELDS,
@@ -42,19 +46,34 @@ export function UserFormDialog({
   onOpenChangeAction: (open: boolean) => void;
 }) {
   const isEdit = user !== null;
-  const isOwner = user?.is_owner ?? false;
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
 
-  // Nadie puede dar una sede que no tiene: se ofrecen las de quien edita.
-  const { branches } = useSelectedBranch();
-  const branchOptions = useMemo(
-    () => branches.map((branch) => ({ value: branch.id, label: branch.name })),
-    [branches],
-  );
+  // Al dueño no se le asignan sedes: tiene acceso a todas.
+  const managesBranches = !user?.is_owner;
+  const { data: me } = useCurrentUser();
+  // El rol solo se elige al crear (en edición va por "Cambiar rol").
+  const roles = useRoles({ enabled: open && !isEdit });
+  const canGrant = useCanGrant();
+  // Solo sedes activas: en una desactivada no se puede trabajar.
+  const branchOptions = useBranchOptions(open && managesBranches, { is_active: 1 });
+
+  // Mismas reglas que la API: nadie crea otro dueño y solo el dueño crea administradores.
+  const roleOptions: ComboboxOption[] = (roles.data?.data ?? [])
+    .filter((role) => role.name !== "gym_owner")
+    .filter((role) => role.name !== "admin" || me?.role === "gym_owner")
+    // Solo roles dentro de los permisos propios (el dueño, todos).
+    .filter((role) => canGrant(rolePermissionNames(role)))
+    .map((role) => ({ value: role.name, label: roleLabel(role.name) }));
+
+  // En edición se muestran las sedes que ya tiene aunque no estén en la 1ª página.
+  const selectedBranchOptions: ComboboxOption[] = (user?.branches ?? []).map((branch) => ({
+    value: String(branch.id),
+    label: branch.name,
+  }));
 
   const form = useForm<UserForm>({
-    resolver: zodResolver(userFormSchema(isEdit, isOwner)),
+    resolver: zodResolver(userFormSchema(isEdit, managesBranches)),
     defaultValues: userFormDefaults,
   });
   const {
@@ -65,6 +84,10 @@ export function UserFormDialog({
   } = form;
   const bind = useFieldBinder(form, "user");
 
+  // Con una sola sede no hay nada que elegir: se preselecciona al crear.
+  const onlyBranchId =
+    branchOptions.options.length === 1 ? branchOptions.options[0]!.value : null;
+
   // Cada vez que se abre, sincroniza con el usuario (edición) o limpia (alta).
   useEffect(() => {
     if (open) reset(
@@ -73,10 +96,10 @@ export function UserFormDialog({
         : {
             ...userFormDefaults,
             // Con una sola sede no hay nada que elegir.
-            branch_ids: branchOptions.length === 1 ? [branchOptions[0]!.value] : [],
+            branch_ids: onlyBranchId ? [onlyBranchId] : [],
           },
     );
-  }, [open, user, reset, branchOptions]);
+  }, [open, user, reset, onlyBranchId]);
 
   const onSubmit = handleSubmit(
     useResourceFormSubmit<UserForm, UserRow>({
@@ -84,7 +107,7 @@ export function UserFormDialog({
       fields: USER_FORM_FIELDS,
       submit: (values) =>
         user
-          ? updateUser.mutateAsync({ id: user.id, input: toUpdateUserInput(values, isOwner) })
+          ? updateUser.mutateAsync({ id: user.id, input: toUpdateUserInput(values, managesBranches) })
           : createUser.mutateAsync(toCreateUserInput(values)),
       successMessage: (values) =>
         `Usuario "${values.name}" ${isEdit ? "actualizado" : "creado"}.`,
@@ -149,16 +172,32 @@ export function UserFormDialog({
           />
         </div>
 
-        {isOwner ? (
-          <p className="text-sm text-muted-foreground">
-            El dueño tiene acceso a todas las sedes.
-          </p>
-        ) : (
+        {!isEdit ? (
+          <Field label="Rol" htmlFor="user-role" error={errors.role?.message}>
+            <Controller
+              control={control}
+              name="role"
+              render={({ field }) => (
+                <Combobox
+                  id="user-role"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  options={roleOptions}
+                  placeholder={roles.isPending ? "Cargando roles…" : "Selecciona un rol"}
+                  disabled={roles.isPending}
+                  aria-invalid={errors.role ? true : undefined}
+                />
+              )}
+            />
+          </Field>
+        ) : null}
+
+        {managesBranches ? (
           <Field
-            label="Sedes a las que accede"
+            label="Sedes"
             htmlFor="user-branches"
-            hint="Solo verá y registrará datos de estas sedes."
             error={errors.branch_ids?.message}
+            hint="Sedes donde puede trabajar. Solo aparecen las activas."
           >
             <Controller
               control={control}
@@ -168,15 +207,22 @@ export function UserFormDialog({
                   id="user-branches"
                   value={field.value}
                   onValueChange={field.onChange}
-                  options={branchOptions}
-                  placeholder="Selecciona sedes"
-                  searchPlaceholder="Buscar sede…"
-                  emptyText="Sin sedes."
+                  options={[
+                    ...selectedBranchOptions.filter(
+                      (selected) => !branchOptions.options.some((o) => o.value === selected.value),
+                    ),
+                    ...branchOptions.options,
+                  ]}
+                  placeholder="Selecciona las sedes…"
                   aria-invalid={errors.branch_ids ? true : undefined}
                 />
               )}
             />
           </Field>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            El dueño tiene acceso a todas las sedes.
+          </p>
         )}
       </form>
     </AppDialog>

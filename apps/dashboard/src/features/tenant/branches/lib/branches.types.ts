@@ -21,6 +21,8 @@ export interface BranchRow {
 export interface BranchListParams extends BaseListParams {
   /** Todas las sedes del gimnasio, no solo las del usuario. */
   catalog?: 1;
+  /** `1` = solo sedes activas (selectores donde no se puede elegir una desactivada). */
+  is_active?: 1;
 }
 
 /** Filtros extra del list (todo salvo paginación/búsqueda), para los combobox. */

@@ -9,12 +9,14 @@ import {
   AppDialog,
   AsyncCombobox,
   DateField,
+  keepDigits,
   Field,
   MultiCombobox,
   TextField,
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
+import { localDateOffset } from "@/features/_shared/format";
 import { useCreateStaff, useUpdateStaff, useJobPositionOptions, useBranchOptions } from "../lib/staff.hooks";
 import {
   STAFF_FORM_FIELDS,
@@ -24,6 +26,8 @@ import {
   toCreateStaffInput,
   toUpdateStaffInput,
   type StaffForm,
+  STAFF_HIRE_MAX_DAYS_AHEAD,
+  STAFF_HIRE_MIN_DATE,
 } from "../lib/staff.schema";
 import type { StaffRow } from "../lib/staff.types";
 
@@ -46,8 +50,9 @@ export function StaffFormDialog({
   const isEdit = staff !== null;
   const createStaff = useCreateStaff();
   const updateStaff = useUpdateStaff();
-  const jobPositionOptions = useJobPositionOptions(open);
-  const branchOptions = useBranchOptions(open);
+  // Solo cargos y sedes activos (la API rechaza los desactivados)
+  const jobPositionOptions = useJobPositionOptions(open, { is_active: 1 });
+  const branchOptions = useBranchOptions(open, { is_active: 1 });
 
   const form = useForm<StaffForm>({
     resolver: zodResolver(staffFormSchema),
@@ -136,19 +141,35 @@ export function StaffFormDialog({
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <TextField {...bind("dni")} label="DNI" placeholder="12345678" />
+          <TextField
+            {...bind("dni")}
+            label="DNI"
+            placeholder="12345678"
+            inputMode="numeric"
+            maxLength={8}
+            onInput={keepDigits}
+          />
           <DateField
             form={form}
             name="hire_date"
             idPrefix="staff"
             label="Fecha de contratación"
-            toDate={new Date()}
+            fromDate={new Date(`${STAFF_HIRE_MIN_DATE}T00:00:00`)}
+            toDate={new Date(`${localDateOffset(STAFF_HIRE_MAX_DAYS_AHEAD)}T00:00:00`)}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <TextField {...bind("email")} label="Correo" type="email" placeholder="personal@correo.com" />
-          <TextField {...bind("phone")} label="Teléfono" placeholder="+51 999 999 999" />
+          <TextField
+            {...bind("phone")}
+            label="Celular"
+            type="tel"
+            placeholder="987654321"
+            inputMode="numeric"
+            maxLength={9}
+            onInput={keepDigits}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -176,7 +197,7 @@ export function StaffFormDialog({
             {...bind("salary")}
             label="Salario"
             placeholder="1500"
-            hint="Opcional."
+            hint="Opcional. Máximo 2 decimales."
             inputMode="decimal"
           />
         </div>

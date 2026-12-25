@@ -6,7 +6,7 @@ import type { CreateSaleInput } from "./sales.types";
 
 const saleItemSchema = z.object({
   product_id: requiredText("El producto"),
-  quantity: numericText("La cantidad", { min: 1 }),
+  quantity: numericText("La cantidad", { min: 1, max: 9999, decimals: 0 }),
 });
 
 export type SaleItemForm = z.infer<typeof saleItemSchema>;

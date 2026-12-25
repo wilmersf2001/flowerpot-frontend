@@ -26,6 +26,8 @@ import {
 } from "../lib/products.schema";
 import type { ProductRow } from "../lib/products.types";
 
+const ACTIVE_ONLY = { is_active: true };
+
 const FORM_ID = "product-form";
 
 const NO_CATEGORY_OPTION: ComboboxOption = { value: "", label: "Sin categoría" };
@@ -47,7 +49,8 @@ export function ProductFormDialog({
   const isEdit = product !== null;
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
-  const categoryOptions = useProductCategoryOptions(open);
+  // Solo categorías activas (la API rechaza asignar una desactivada).
+  const categoryOptions = useProductCategoryOptions(open, ACTIVE_ONLY);
 
   const form = useForm<ProductForm>({
     resolver: zodResolver(productFormSchema),
@@ -66,10 +69,24 @@ export function ProductFormDialog({
     if (open) reset(product ? productToForm(product) : productFormDefaults);
   }, [open, product, reset]);
 
-  const categorySelectOptions: ComboboxOption[] = useMemo(
-    () => [NO_CATEGORY_OPTION, ...categoryOptions.options],
-    [categoryOptions.options],
-  );
+  // Al editar, la categoría actual puede estar desactivada (no viene en la
+  // lista de activas): se agrega para que el campo no aparezca vacío.
+  const currentCategory = product?.category ?? null;
+  const categorySelectOptions: ComboboxOption[] = useMemo(() => {
+    const listed = categoryOptions.options;
+    const extra =
+      currentCategory && !listed.some((option) => option.value === String(currentCategory.id))
+        ? [
+            {
+              value: String(currentCategory.id),
+              label: currentCategory.is_active
+                ? currentCategory.name
+                : `${currentCategory.name} (desactivada)`,
+            },
+          ]
+        : [];
+    return [NO_CATEGORY_OPTION, ...extra, ...listed];
+  }, [categoryOptions.options, currentCategory]);
 
   const onSubmit = handleSubmit(
     useResourceFormSubmit<ProductForm, ProductRow>({

@@ -12,6 +12,8 @@ export interface UserRow {
   role: string;
   /** Dueño del gimnasio: sin eliminar ni quitarle el rol desde la UI. */
   is_owner: boolean;
+  /** Desactivado = no puede iniciar sesión (la API también cierra sus sesiones). */
+  is_active: boolean;
   /** Sedes asignadas. El dueño accede a todas, estén o no aquí. */
   branches?: { id: number; name: string }[];
 }
@@ -27,6 +29,9 @@ export interface CreateUserInput {
   email: string;
   password: string;
   password_confirmation: string;
+  /** Rol inicial (no `gym_owner`; `admin` solo si lo crea el dueño). */
+  role: string;
+  /** Al menos una sede activa. */
   branch_ids: number[];
 }
 
@@ -39,5 +44,6 @@ export interface UpdateUserInput {
   email?: string;
   password?: string;
   password_confirmation?: string;
+  is_active?: boolean;
   branch_ids?: number[];
 }

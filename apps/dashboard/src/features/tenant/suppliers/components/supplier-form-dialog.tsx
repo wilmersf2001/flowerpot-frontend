@@ -4,7 +4,14 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
-import { AppDialog, TextareaField, TextField, useFieldBinder, useResourceFormSubmit } from "@/features/_shared";
+import {
+  AppDialog,
+  TextareaField,
+  TextField,
+  keepDigits,
+  useFieldBinder,
+  useResourceFormSubmit,
+} from "@/features/_shared";
 import { useCreateSupplier, useUpdateSupplier } from "../lib/suppliers.hooks";
 import {
   SUPPLIER_FORM_FIELDS,
@@ -114,8 +121,24 @@ export function SupplierFormDialog({
           autoFocus
         />
         <div className="grid grid-cols-2 gap-4">
-          <TextField {...bind("ruc")} label="RUC" placeholder="20123456789" hint="Opcional. Máx. 11 caracteres." maxLength={11} />
-          <TextField {...bind("phone")} label="Teléfono" placeholder="987654321" hint="Opcional." />
+          <TextField
+            {...bind("ruc")}
+            label="RUC"
+            placeholder="20123456789"
+            hint="Opcional. 11 dígitos (empieza con 10, 15, 17 o 20)."
+            inputMode="numeric"
+            maxLength={11}
+            onInput={keepDigits}
+          />
+          <TextField
+            {...bind("phone")}
+            label="Teléfono"
+            placeholder="987654321"
+            hint="Opcional. 6 a 9 dígitos."
+            inputMode="numeric"
+            maxLength={9}
+            onInput={keepDigits}
+          />
         </div>
         <TextField
           {...bind("email")}

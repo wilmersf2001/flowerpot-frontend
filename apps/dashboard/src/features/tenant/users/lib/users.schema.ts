@@ -5,10 +5,11 @@ import type { CreateUserInput, UpdateUserInput, UserRow } from "./users.types";
 /**
  * Formulario de usuario (alta y edición). En alta la contraseña es
  * obligatoria; en edición, dejarla vacía significa "no cambiarla" -por eso el
- * schema depende de `isEdit` en vez de ser una constante. El dueño accede a
- * todas las sedes: a él no se le piden.
+ * schema depende de `isEdit` en vez de ser una constante. `managesBranches` es
+ * `false` al editar al dueño: accede a todas las sedes y no se le asignan. El
+ * rol solo se elige al crear (luego va por "Cambiar rol").
  */
-export function userFormSchema(isEdit: boolean, isOwner = false) {
+export function userFormSchema(isEdit: boolean, managesBranches = true) {
   return z
     .object({
       name: boundedText("El nombre", { max: 120 }),
@@ -19,11 +20,17 @@ export function userFormSchema(isEdit: boolean, isOwner = false) {
         .email("Ingresa un email válido."),
       password: z.string(),
       password_confirmation: z.string(),
-      branch_ids: z
-        .array(z.string())
-        .refine((ids) => isOwner || ids.length > 0, "Elige al menos una sede."),
+      role: z.string(),
+      branch_ids: z.array(z.string()),
     })
     .superRefine((values, ctx) => {
+      if (!isEdit && !values.role) {
+        ctx.addIssue({ code: "custom", path: ["role"], message: "Selecciona el rol del usuario." });
+      }
+      // Sin sedes no puede trabajar en el panel (igual que la API)
+      if (managesBranches && values.branch_ids.length === 0) {
+        ctx.addIssue({ code: "custom", path: ["branch_ids"], message: "Asigna al menos una sede." });
+      }
       const changingPassword = !isEdit || values.password.length > 0;
       if (!changingPassword) return;
       if (values.password.length < 8) {
@@ -31,6 +38,14 @@ export function userFormSchema(isEdit: boolean, isOwner = false) {
           code: "custom",
           path: ["password"],
           message: "La contraseña debe tener al menos 8 caracteres.",
+        });
+      }
+      // Igual que la API: al menos una letra y un número
+      if (!/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(values.password) || !/\d/.test(values.password)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["password"],
+          message: "La contraseña debe tener letras y números.",
         });
       }
       if (values.password !== values.password_confirmation) {
@@ -50,6 +65,7 @@ export const userFormDefaults: UserForm = {
   email: "",
   password: "",
   password_confirmation: "",
+  role: "",
   branch_ids: [],
 };
 
@@ -59,6 +75,7 @@ export const USER_FORM_FIELDS = [
   "email",
   "password",
   "password_confirmation",
+  "role",
   "branch_ids",
 ] as const satisfies readonly (keyof UserForm)[];
 
@@ -69,6 +86,7 @@ export function userToForm(user: UserRow): UserForm {
     email: user.email,
     password: "",
     password_confirmation: "",
+    role: user.role ?? "",
     branch_ids: (user.branches ?? []).map((branch) => String(branch.id)),
   };
 }
@@ -80,6 +98,7 @@ export function toCreateUserInput(form: UserForm): CreateUserInput {
     email: form.email,
     password: form.password,
     password_confirmation: form.password_confirmation,
+    role: form.role,
     branch_ids: form.branch_ids.map(Number),
   };
 }
@@ -88,11 +107,11 @@ export function toCreateUserInput(form: UserForm): CreateUserInput {
  * Convierte el formulario validado al cuerpo de `PUT /users/{user}`. Omite
  * la contraseña si el usuario no la tocó, y las sedes si es el dueño.
  */
-export function toUpdateUserInput(form: UserForm, isOwner: boolean): UpdateUserInput {
+export function toUpdateUserInput(form: UserForm, managesBranches = true): UpdateUserInput {
   return {
     name: form.name,
     email: form.email,
-    ...(isOwner ? {} : { branch_ids: form.branch_ids.map(Number) }),
+    ...(managesBranches ? { branch_ids: form.branch_ids.map(Number) } : {}),
     ...(form.password
       ? {
           password: form.password,

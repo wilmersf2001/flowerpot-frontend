@@ -3,8 +3,8 @@ import { boundedText, optionalText } from "@/features/_shared/form-schema";
 import type { CreateJobPositionInput, JobPositionRow, UpdateJobPositionInput } from "./job-positions.types";
 
 export const jobPositionFormSchema = z.object({
-  name: boundedText("El nombre", { max: 120 }),
-  description: optionalText(500),
+  name: boundedText("El nombre", { max: 100 }).min(2, "Mínimo 2 caracteres."),
+  description: optionalText(255),
 });
 
 export type JobPositionForm = z.infer<typeof jobPositionFormSchema>;

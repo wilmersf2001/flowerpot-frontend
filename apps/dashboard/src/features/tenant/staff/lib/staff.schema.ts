@@ -1,25 +1,48 @@
 import { z } from "zod";
-import { boundedText, optionalText, requiredText } from "@/features/_shared/form-schema";
+import { boundedText, numericText, requiredText } from "@/features/_shared/form-schema";
+import { localDateOffset } from "@/features/_shared/format";
 import type { CreateStaffInput, StaffRow, UpdateStaffInput } from "./staff.types";
+
+/*
+ * Mismas reglas que StoreStaffRequest (y que los socios): DNI peruano de 8
+ * dígitos, celular de 9 dígitos que empieza con 9, nombres solo con letras.
+ */
+const NAME_REGEX = /^[\p{L}\s'-]+$/u;
+const NAME_MESSAGE = "Solo puede contener letras y espacios.";
+
+/** Se puede registrar a alguien que empieza dentro de este plazo (igual que la API). */
+export const STAFF_HIRE_MAX_DAYS_AHEAD = 30;
+export const STAFF_HIRE_MIN_DATE = "1980-01-01";
+
+function personName(label: string) {
+  return boundedText(label, { max: 100 }).min(2, "Mínimo 2 caracteres.").regex(NAME_REGEX, NAME_MESSAGE);
+}
 
 export const staffFormSchema = z.object({
   job_position_id: requiredText("El cargo"),
-  first_name: boundedText("Los nombres", { max: 100 }),
-  last_name: boundedText("Los apellidos", { max: 100 }),
-  dni: boundedText("El DNI", { max: 20 }),
-  phone: optionalText(30),
+  first_name: personName("Los nombres"),
+  last_name: personName("Los apellidos"),
+  dni: requiredText("El DNI").regex(/^\d{8}$/, "El DNI debe tener exactamente 8 dígitos."),
+  phone: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^9\d{8}$/.test(value), "Debe tener 9 dígitos y empezar con 9."),
   email: z
     .string()
     .trim()
-    .max(255, "Máximo 255 caracteres.")
+    .max(150, "Máximo 150 caracteres.")
     .refine((value) => value === "" || z.string().email().safeParse(value).success, {
       message: "Correo inválido.",
     }),
-  salary: optionalText(20).refine(
-    (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) >= 0),
-    "El salario debe ser un número válido.",
+  // Opcional: vacío = sin salario registrado
+  salary: z.union([
+    z.literal(""),
+    numericText("El salario", { min: 0, max: 99999.99, decimals: 2 }),
+  ]),
+  hire_date: requiredText("La fecha de contratación", "f").refine(
+    (value) => value >= STAFF_HIRE_MIN_DATE && value <= localDateOffset(STAFF_HIRE_MAX_DAYS_AHEAD),
+    `Debe ser una fecha válida, como máximo dentro de ${STAFF_HIRE_MAX_DAYS_AHEAD} días.`,
   ),
-  hire_date: requiredText("La fecha de contratación", "f"),
   branch_ids: z.array(z.string()),
 });
 

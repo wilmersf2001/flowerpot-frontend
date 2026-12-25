@@ -33,7 +33,7 @@ export function DeleteSupplierDialog({
       open={supplier !== null}
       onOpenChange={onOpenChangeAction}
       title={`Eliminar "${supplier?.name ?? ""}"`}
-      description="Las órdenes de compra y mantenimientos que usan este proveedor no se eliminan, pero dejarán de mostrarlo. Esta acción no se puede deshacer."
+      description="No se puede eliminar si tiene órdenes de compra pendientes o mantenimientos en curso. Las órdenes recibidas y mantenimientos completados conservan su historial. Si solo quieres dejar de usarlo, desactívalo."
       confirmLabel="Eliminar"
       destructive
       loading={deleteSupplier.isPending}

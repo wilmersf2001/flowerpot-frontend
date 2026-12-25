@@ -9,6 +9,7 @@ import {
   JobPositionListParams,
   JobPositionRow,
   UpdateJobPositionInput,
+  JobPositionFilters,
 } from "./job-positions.types";
 
 /** Lista paginada de cargos, con búsqueda opcional (`search`). */
@@ -95,10 +96,10 @@ const toJobPositionOption = (jobPosition: JobPositionRow): ComboboxOption => ({
 });
 
 /** Opciones asíncronas de cargo (buscador por nombre) para combobox. */
-export function useJobPositionOptions(enabled = true) {
+export function useJobPositionOptions(enabled = true, filters: JobPositionFilters = {}) {
   return useAsyncOptions<JobPositionRow>({
-    queryKey: jobPositionKeys.options,
-    fetchPage: ({ search, page }) => jobPositionsApi.list({ search, page, perPage: 20 }),
+    queryKey: (search) => jobPositionKeys.options(search, filters),
+    fetchPage: ({ search, page }) => jobPositionsApi.list({ search, page, perPage: 20, ...filters }),
     toOption: toJobPositionOption,
     enabled,
   });

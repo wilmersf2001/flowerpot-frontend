@@ -33,7 +33,7 @@ export function DeleteProductCategoryDialog({
       open={category !== null}
       onOpenChange={onOpenChangeAction}
       title={`Eliminar "${category?.name ?? ""}"`}
-      description="Los productos que usan esta categoría no se eliminan, pero dejarán de mostrarla. Esta acción no se puede deshacer."
+      description="Solo se puede eliminar si no tiene productos. Si ya no la usas pero tiene productos, muévelos a otra categoría o desactívala."
       confirmLabel="Eliminar"
       destructive
       loading={deleteCategory.isPending}

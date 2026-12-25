@@ -5,7 +5,7 @@ import { useAsyncOptions } from "@/features/_shared/use-async-options";
 import { authKeys } from "@/features/tenant/auth";
 import { branchesApi } from "./branches.api";
 import { branchKeys } from "./branches.keys";
-import { BranchListParams, BranchRow, CreateBranchInput, UpdateBranchInput } from "./branches.types";
+import { BranchListParams, BranchRow, CreateBranchInput, UpdateBranchInput, BranchFilters } from "./branches.types";
 
 /**
  * `BranchProvider` (el switcher de sede) lee las sedes desde `/auth/me`, no
@@ -99,11 +99,11 @@ const toBranchOption = (branch: BranchRow): ComboboxOption => ({
   label: branch.name,
 });
 
-/** Opciones de sede para combobox: las sedes a las que accede el usuario. */
-export function useBranchOptions(enabled = true) {
+/** Opciones asíncronas de sede (buscador por nombre): las sedes a las que accede el usuario. */
+export function useBranchOptions(enabled = true, filters: BranchFilters = {}) {
   return useAsyncOptions<BranchRow>({
-    queryKey: branchKeys.options,
-    fetchPage: ({ search, page }) => branchesApi.list({ search, page, perPage: 20 }),
+    queryKey: (search) => branchKeys.options(search, filters),
+    fetchPage: ({ search, page }) => branchesApi.list({ search, page, perPage: 20, ...filters }),
     toOption: toBranchOption,
     enabled,
   });
