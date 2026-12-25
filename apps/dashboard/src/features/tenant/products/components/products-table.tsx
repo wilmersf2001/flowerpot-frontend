@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { ClipboardList, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Switch } from "@repo/ui/switch";
 import { toast } from "@repo/ui/toast";
 import { ApiError } from "@repo/api-client";
@@ -77,6 +77,7 @@ export function ProductsTable({
   isLoading,
   onEditAction,
   onDeleteAction,
+  onAdjustStockAction,
   pagination,
   emptyMessage = "Aún no hay productos. Crea el primero.",
 }: {
@@ -84,6 +85,8 @@ export function ProductsTable({
   isLoading: boolean;
   onEditAction: (product: ProductRow) => void;
   onDeleteAction: (product: ProductRow) => void;
+  /** Solo se pasa si el usuario tiene `inventory.adjust_stock`. */
+  onAdjustStockAction?: (product: ProductRow) => void;
   pagination?: DataTablePagination;
   emptyMessage?: string;
 }) {
@@ -169,6 +172,12 @@ export function ProductsTable({
                     icon: Pencil,
                     onSelect: () => onEditAction(row),
                   },
+              !isDeleted &&
+                onAdjustStockAction && {
+                  label: "Ajustar stock",
+                  icon: ClipboardList,
+                  onSelect: () => onAdjustStockAction(row),
+                },
               !isDeleted && {
                 label: "Eliminar",
                 icon: Trash2,

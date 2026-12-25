@@ -7,6 +7,7 @@ import { useAsyncOptions } from "@/features/_shared/use-async-options";
 import { productsApi } from "./products.api";
 import { productKeys } from "./products.keys";
 import {
+  AdjustStockInput,
   CreateProductInput,
   ProductFilters,
   ProductListParams,
@@ -45,6 +46,23 @@ export function useDeleteProduct() {
   return useMutation({
     mutationFn: (id: number) => productsApi.remove(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.all }),
+  });
+}
+
+/**
+ * Ajuste manual de stock. Refresca productos y el historial de movimientos
+ * (su key es `["stock-movements"]`; no se importa `stockMovementKeys` para no
+ * crear un ciclo: ese módulo ya importa de productos).
+ */
+export function useAdjustStock() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: AdjustStockInput }) =>
+      productsApi.adjustStock(id, input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: productKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ["stock-movements"] });
+    },
   });
 }
 

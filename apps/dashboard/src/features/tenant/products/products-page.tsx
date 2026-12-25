@@ -5,12 +5,14 @@ import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ActiveFilter, AsyncCombobox, ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
+import { useHasPermission } from "@/features/tenant/auth";
 import { useProductCategoryOptions } from "@/features/tenant/product-categories";
 import type { ProductRow } from "./lib/products.types";
 import { useProducts } from "./lib/products.hooks";
 import { ProductsTable } from "./components/products-table";
 import { ProductFormDialog } from "./components/product-form-dialog";
 import { DeleteProductDialog } from "./components/delete-product-dialog";
+import { AdjustStockDialog } from "./components/adjust-stock-dialog";
 
 const ALL_CATEGORIES_OPTION = { value: "", label: "Todas las categorías" };
 
@@ -35,6 +37,9 @@ export function ProductsPage() {
   // Diálogo de alta/edición: "new" para crear, un producto para editar, null cerrado.
   const [editing, setEditing] = useState<ProductRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<ProductRow | null>(null);
+  const [adjusting, setAdjusting] = useState<ProductRow | null>(null);
+  const hasPermission = useHasPermission();
+  const canAdjustStock = hasPermission("inventory.adjust_stock");
 
   const hasFilters = Boolean(debouncedSearch || categoryId || activeFilter);
 
@@ -98,6 +103,7 @@ export function ProductsPage() {
           isLoading={products.isPending}
           onEditAction={setEditing}
           onDeleteAction={setDeleting}
+          onAdjustStockAction={canAdjustStock ? setAdjusting : undefined}
           emptyMessage={hasFilters ? "Ningún producto coincide con el filtro." : undefined}
           pagination={{
             page: meta?.current_page ?? page,
@@ -124,6 +130,12 @@ export function ProductsPage() {
         product={deleting}
         onOpenChangeAction={(open) => {
           if (!open) setDeleting(null);
+        }}
+      />
+      <AdjustStockDialog
+        product={adjusting}
+        onOpenChangeAction={(open) => {
+          if (!open) setAdjusting(null);
         }}
       />
     </div>

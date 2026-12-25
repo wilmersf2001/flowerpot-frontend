@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { boundedText, numericText, optionalText } from "@/features/_shared/form-schema";
-import type { CreateProductInput, ProductRow, UpdateProductInput } from "./products.types";
+import type { AdjustStockInput, CreateProductInput, ProductRow, UpdateProductInput } from "./products.types";
 
 export const productFormSchema = z.object({
   product_category_id: z.string(),
@@ -80,5 +80,26 @@ export function toUpdateProductInput(form: ProductForm): UpdateProductInput {
     sku: form.sku,
     sale_price: Number(form.sale_price),
     cost: form.cost ? Number(form.cost) : undefined,
+  };
+}
+
+// ─── Ajuste de stock ────────────────────────────────────────────────────────
+
+/** Igual que `AdjustStockRequest` de la API. */
+export const adjustStockFormSchema = z.object({
+  branch_id: z.string().trim().min(1, "La sede es obligatoria."),
+  new_quantity: numericText("El stock contado", { min: 0, max: 99999, decimals: 0 }),
+  reason: boundedText("El motivo", { min: 5, max: 255 }),
+});
+
+export type AdjustStockForm = z.infer<typeof adjustStockFormSchema>;
+
+export const ADJUST_STOCK_FORM_FIELDS = ["branch_id", "new_quantity", "reason"] as const satisfies readonly (keyof AdjustStockForm)[];
+
+export function toAdjustStockInput(form: AdjustStockForm): AdjustStockInput {
+  return {
+    branch_id: Number(form.branch_id),
+    new_quantity: Number(form.new_quantity),
+    reason: form.reason,
   };
 }

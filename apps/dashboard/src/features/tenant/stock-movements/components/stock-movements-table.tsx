@@ -12,7 +12,8 @@ const TYPE_MAP: StatusMap = {
 
 /** Último segmento de `reference_type` (`App\Models\Tenant\Sale` -> `Sale`) para mostrar un texto corto. */
 function referenceLabel(row: StockMovementRow): string {
-  if (!row.reference_type || !row.reference_id) return EM_DASH;
+  // Un ajuste manual no tiene venta ni orden: se muestra su motivo.
+  if (!row.reference_type || !row.reference_id) return row.reason ? `Motivo: ${row.reason}` : EM_DASH;
   const model = row.reference_type.split("\\").pop();
   if (model === "PurchaseOrder") return `Orden de compra #${row.reference_id}`;
   if (model === "Sale") return `Venta #${row.reference_id}`;

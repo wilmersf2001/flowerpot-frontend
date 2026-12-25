@@ -50,7 +50,7 @@ async function remove(id: number): Promise<void> {
 
 /** Restaura una categoría eliminada (soft-delete). */
 async function restore(id: number): Promise<ProductCategoryRow> {
-  const { data } = await apiClient.patch<unknown>(
+  const { data } = await apiClient.post<unknown>(
     `${PRODUCT_CATEGORIES_ENDPOINT}/${encodeURIComponent(id)}/restore`,
   );
   return unwrapEnvelope<ProductCategoryRow>(data);

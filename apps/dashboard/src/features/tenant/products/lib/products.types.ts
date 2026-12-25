@@ -64,3 +64,12 @@ export interface UpdateProductInput {
   cost?: number;
   is_active?: boolean;
 }
+
+/** Cuerpo de `POST /products/{id}/stock-adjustments` (`AdjustStockRequest`). */
+export interface AdjustStockInput {
+  branch_id: number;
+  /** Stock real contado en la sede (0..99999). */
+  new_quantity: number;
+  /** Motivo obligatorio (5-255): stock inicial, merma, conteo... */
+  reason: string;
+}
