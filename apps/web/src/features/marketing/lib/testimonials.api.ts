@@ -27,8 +27,17 @@ function toTestimonial(raw: Record<string, unknown>): Testimonial | null {
  * devuelve los testimonios estáticos para que la sección nunca quede vacía.
  */
 export async function getFeaturedTestimonials(): Promise<Testimonial[]> {
+  return fetchTestimonials("?featured=true");
+}
+
+/** Todos los testimonios publicados (hasta 12) para la página /socios. */
+export async function getAllTestimonials(): Promise<Testimonial[]> {
+  return fetchTestimonials("");
+}
+
+async function fetchTestimonials(query: string): Promise<Testimonial[]> {
   try {
-    const res = await fetch(`${API_BASE}/public/testimonials?featured=true`, {
+    const res = await fetch(`${API_BASE}/public/testimonials${query}`, {
       headers: { Accept: "application/json" },
       next: { revalidate: 1800 },
     });

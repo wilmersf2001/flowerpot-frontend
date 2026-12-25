@@ -24,7 +24,7 @@ export const promotionFormSchema = z
     discount_type: z.enum(PROMOTION_DISCOUNT_TYPES),
     discount_value: numericText("El descuento", { min: 0.01, decimals: 2 }),
     valid_from: z.string().min(1, "La fecha de inicio es obligatoria."),
-    valid_until: z.string(),
+    valid_until: z.string().min(1, "La fecha de fin es obligatoria."),
     /** Vacío = usos ilimitados. */
     max_uses: z
       .string()
@@ -44,7 +44,7 @@ export const promotionFormSchema = z
         message: "El porcentaje no puede ser mayor a 100.",
       });
     }
-    if (v.valid_until && v.valid_until <= v.valid_from) {
+    if (v.valid_from && v.valid_until && v.valid_until <= v.valid_from) {
       ctx.addIssue({
         code: "custom",
         path: ["valid_until"],
@@ -91,7 +91,7 @@ export function promotionToForm(p: PromotionRow): PromotionForm {
     description: p.description ?? "",
     discount_type: type,
     discount_value:
-      type === "fixed"
+      type === "fixed_amount"
         ? String(fromCents(p.discount_value))
         : String(p.discount_value),
     valid_from: toDateInputValue(p.valid_from),
@@ -110,7 +110,7 @@ export function toPromotionInput(f: PromotionForm): PromotionInput {
     description: f.description,
     discount_type: f.discount_type,
     discount_value:
-      f.discount_type === "fixed"
+      f.discount_type === "fixed_amount"
         ? toCents(f.discount_value)
         : Number(f.discount_value),
     valid_from: f.valid_from || null,

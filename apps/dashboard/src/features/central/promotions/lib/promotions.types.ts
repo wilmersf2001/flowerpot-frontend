@@ -1,5 +1,13 @@
 import type { BaseListParams } from "@/features/_shared/list-params";
 
+/** Estado calculado por el backend. */
+export type PromotionStatus =
+  | "active"
+  | "upcoming"
+  | "expired"
+  | "exhausted"
+  | "inactive";
+
 export interface PromotionRow {
   id: string;
   code: string;
@@ -13,6 +21,9 @@ export interface PromotionRow {
   valid_until: string | null;
   max_uses: number | null;
   current_uses: number;
+  /** Usos que quedan; `null` si es ilimitada. */
+  remaining_uses?: number | null;
+  status?: PromotionStatus | null;
   is_active: boolean;
   first_time_only: boolean;
 }

@@ -16,17 +16,26 @@ export function PlanCard({
   plan,
   featured = false,
   promoLabel,
+  promoPrice = null,
+  promoCode,
+  dimmed = false,
 }: {
   plan: PublicPlan;
   featured?: boolean;
-  /** Descuento de la promoción vigente si aplica a este plan. */
+  /** Descuento de la promoción seleccionada si aplica a este plan. */
   promoLabel?: string;
+  /** Precio referencial con el descuento aplicado. */
+  promoPrice?: string | null;
+  promoCode?: string;
+  /** Hay una promo seleccionada y no cubre este plan: se atenúa un poco. */
+  dimmed?: boolean;
 }) {
   return (
     <div
       className={cn(
-        "relative flex flex-col rounded-md border bg-card p-8 transition-transform duration-300 hover:-translate-y-1",
+        "relative flex flex-col rounded-md border bg-card p-8 transition-all duration-300 hover:-translate-y-1",
         featured ? "border-primary" : "border-border",
+        dimmed && "opacity-60 hover:opacity-100",
       )}
     >
       {featured ? (
@@ -36,7 +45,7 @@ export function PlanCard({
       ) : null}
 
       {promoLabel ? (
-        <span className="display-label absolute -top-3 right-8 rounded-lg bg-foreground px-3 py-1 text-[11px] text-background">
+        <span className="display-label absolute -top-3 right-8 rounded-lg bg-primary px-3 py-1 text-[11px] text-primary-foreground shadow-[0_0_18px_-2px_var(--primary)]">
           {promoLabel}
         </span>
       ) : null}
@@ -46,14 +55,31 @@ export function PlanCard({
         {plan.description}
       </p>
 
-      <div className="mt-6 flex items-baseline gap-1">
-        <span className="display-heading text-4xl">
-          {plan.priceFormatted || "A medida"}
-        </span>
+      <div className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-0">
+        {promoPrice ? (
+          <>
+            <s className="text-lg text-muted-foreground">
+              {plan.priceFormatted}
+            </s>
+            <span
+              key={promoPrice}
+              className="display-heading fp-pop text-4xl text-primary"
+            >
+              {promoPrice}
+            </span>
+          </>
+        ) : (
+          <span className="display-heading text-4xl">
+            {plan.priceFormatted || "A medida"}
+          </span>
+        )}
         <span className="text-sm text-muted-foreground">
           {billingSuffix(plan)}
         </span>
       </div>
+      <p className="mt-1 min-h-4 text-xs text-primary">
+        {promoPrice && promoCode ? `con el código ${promoCode}` : ""}
+      </p>
 
       <Button
         size="lg"

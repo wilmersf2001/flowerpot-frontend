@@ -9,33 +9,46 @@ import {
   HARDWARE_ITEMS,
   HARDWARE_SECTION,
 } from "../lib/hardware.content";
+import { MoreLink } from "./more-link";
 import { Reveal } from "./reveal";
 
 /**
  * Hardware compatible + garantía de instalación. Las tarjetas muestran la foto
  * del equipo si `image` está definida; si no, un icono (nunca imagen rota).
+ *
+ * `compact` (home): solo los equipos y un enlace a /hardware. En la página
+ * propia se muestra todo (reglas de acceso y garantía de instalación), y
+ * `showHeader={false}` deja el título a cargo del `PageIntro`.
  */
-export function HardwareSection() {
+export function HardwareSection({
+  compact = false,
+  showHeader = true,
+}: {
+  compact?: boolean;
+  showHeader?: boolean;
+} = {}) {
   const CoverageIcon = COVERAGE.icon;
 
   return (
-    <section id="hardware" className="scroll-mt-24 border-b border-border">
+    <section id="hardware" className="scroll-mt-40 border-b border-border">
       <Container className="py-20 sm:py-28">
-        <Reveal className="grid items-end gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <span className="display-label text-[12px] text-primary">
-              {HARDWARE_SECTION.eyebrow}
-            </span>
-            <h2 className="display-heading mt-3 text-[clamp(2rem,5vw,3.25rem)]">
-              {HARDWARE_SECTION.title}
-            </h2>
-          </div>
-          <p className="max-w-md text-pretty text-base leading-relaxed text-muted-foreground">
-            {HARDWARE_SECTION.description}
-          </p>
-        </Reveal>
+        {showHeader ? (
+          <Reveal className="grid items-end gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+            <div>
+              <span className="display-label text-[12px] text-primary">
+                {HARDWARE_SECTION.eyebrow}
+              </span>
+              <h2 className="display-heading mt-3 text-[clamp(2rem,5vw,3.25rem)]">
+                {HARDWARE_SECTION.title}
+              </h2>
+            </div>
+            <p className="max-w-md text-pretty text-base leading-relaxed text-muted-foreground">
+              {HARDWARE_SECTION.description}
+            </p>
+          </Reveal>
+        ) : null}
 
-        <div className="hairline-grid mt-14 grid overflow-hidden border border-border md:grid-cols-3">
+        <div className={`hairline-grid grid overflow-hidden border border-border md:grid-cols-3 ${showHeader ? "mt-14" : ""}`}>
           {HARDWARE_ITEMS.map(
             ({
               icon: Icon,
@@ -101,6 +114,12 @@ export function HardwareSection() {
           )}
         </div>
 
+        {compact ? (
+          <MoreLink href="/hardware" className="mt-8">
+            Ver hardware compatible y garantía de instalación
+          </MoreLink>
+        ) : (
+          <>
         {/* Reglas comunes */}
         <div className="mt-10 grid gap-6 rounded-md border border-border bg-card p-6 sm:p-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
@@ -176,6 +195,8 @@ export function HardwareSection() {
             </div>
           </div>
         </div>
+          </>
+        )}
       </Container>
     </section>
   );

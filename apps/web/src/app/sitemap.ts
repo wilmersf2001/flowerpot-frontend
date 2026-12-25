@@ -16,6 +16,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...["/producto", "/hardware", "/socios", "/planes"].map((path) => ({
+      url: absoluteUrl(path),
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     {
       url: absoluteUrl("/seguridad"),
       lastModified,

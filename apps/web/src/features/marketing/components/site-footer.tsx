@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/features/_shared";
 import { BRAND, FOOTER } from "../lib/marketing.content";
+import { SeasonalGiftSlot } from "@/features/seasonal";
 import { BrandMark } from "./brand-mark";
 
 /** Pie del sitio: marca, columnas de enlaces y línea legal. */
@@ -9,6 +10,7 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-auto border-t border-border bg-background">
+      <SeasonalGiftSlot />
       <Container className="py-16">
         <div className="grid gap-12 md:grid-cols-[1.5fr_repeat(3,1fr)]">
           <div className="max-w-xs">

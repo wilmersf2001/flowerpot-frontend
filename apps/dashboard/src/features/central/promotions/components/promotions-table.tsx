@@ -4,7 +4,6 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Switch } from "@repo/ui/switch";
 import { toast } from "@repo/ui/toast";
 import {
-  ACTIVE_MAP,
   DataTable,
   RowActions,
   StatusBadge,
@@ -13,6 +12,7 @@ import {
   type Column,
   type DataTablePagination,
 } from "@/features/_shared";
+import { PROMOTION_STATUS_MAP } from "../lib/promotions.constants";
 import type { PromotionRow } from "../lib/promotions.types";
 import { useUpdatePromotion } from "../lib/promotions.hooks";
 
@@ -71,7 +71,7 @@ export function PromotionsTable({
       header: "Vigencia",
       cell: (r) => (
         <span className="text-muted-foreground">
-          {formatDate(r.valid_from)} → {r.valid_until ? formatDate(r.valid_until) : "sin fin"}
+          {formatDate(r.valid_from)} → {formatDate(r.valid_until)}
         </span>
       ),
     },
@@ -86,19 +86,26 @@ export function PromotionsTable({
       ),
     },
     {
+      key: "status",
+      header: "Estado",
+      cell: (r) => (
+        <StatusBadge
+          value={r.status ?? (r.is_active ? "active" : "inactive")}
+          map={PROMOTION_STATUS_MAP}
+        />
+      ),
+    },
+    {
       key: "is_active",
       header: "Activa",
       cell: (r) => (
-        <div className="flex items-center gap-2">
-          <Switch
-            size="sm"
-            checked={r.is_active}
-            disabled={pendingId === r.id}
-            onCheckedChange={(next) => handleToggle(r, next)}
-            aria-label={`Activar promoción ${r.code}`}
-          />
-          <StatusBadge value={r.is_active} map={ACTIVE_MAP} />
-        </div>
+        <Switch
+          size="sm"
+          checked={r.is_active}
+          disabled={pendingId === r.id}
+          onCheckedChange={(next) => handleToggle(r, next)}
+          aria-label={`Activar promoción ${r.code}`}
+        />
       ),
     },
   ];
