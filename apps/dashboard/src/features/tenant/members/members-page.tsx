@@ -4,7 +4,7 @@ import { useState } from "react";
 import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
-import { ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
+import { ExportExcelButton, ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
 import type { MemberRow } from "./lib/members.types";
 import { useMembers } from "./lib/members.hooks";
 import { MembersTable } from "./components/members-table";
@@ -40,10 +40,20 @@ export function MembersPage() {
         title="Socios"
         description="Padrón de socios del gimnasio."
         action={
-          <Button onClick={() => setEditing("new")}>
-            <Plus className="size-4" />
-            Nuevo socio
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <ExportExcelButton
+              path="/members/export"
+              permission="members.export"
+              title="Exportar socios"
+              description="Todos los socios con sus datos, membresía actual, deuda y última visita. Los eliminados no se incluyen."
+              filters={{ search: debouncedSearch }}
+              fallbackName="socios.xlsx"
+            />
+            <Button onClick={() => setEditing("new")}>
+              <Plus className="size-4" />
+              Nuevo socio
+            </Button>
+          </div>
         }
       />
 

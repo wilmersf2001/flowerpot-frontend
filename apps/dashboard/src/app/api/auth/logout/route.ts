@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { clientOriginHeaders } from "@/lib/client-origin";
 import { resolvePanelFromHost } from "@/lib/domain";
 import {
   SESSION_COOKIES,
@@ -25,6 +26,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const apiHeaders: Record<string, string> = {
       Accept: "application/json",
       Authorization: `Bearer ${token}`,
+      ...clientOriginHeaders(request),
     };
     if (panel.kind === "tenant") apiHeaders["X-Tenant"] = panel.slug;
 

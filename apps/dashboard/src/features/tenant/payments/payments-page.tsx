@@ -7,7 +7,7 @@ import { useCurrentCashRegister } from "@/features/tenant/cash-register";
 import { Badge } from "@repo/ui/badge";
 import { Button } from "@repo/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@repo/ui/tabs";
-import { ResourceHeader, SearchInput, formatDate, useDebouncedValue } from "@/features/_shared";
+import { ExportExcelButton, ResourceHeader, SearchInput, formatDate, useDebouncedValue } from "@/features/_shared";
 import type { PaymentRow } from "./lib/payments.types";
 import { usePaymentBalancesSummary, usePayments } from "./lib/payments.hooks";
 import { PaymentsTable } from "./components/payments-table";
@@ -48,10 +48,21 @@ export function PaymentsPage() {
         title="Pagos"
         description="Cobros de membresías y otros conceptos."
         action={
-          <Button onClick={() => setCreating(true)}>
-            <Plus className="size-4" />
-            Registrar pago
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <ExportExcelButton
+              path="/payments/export"
+              permission="payments.export"
+              title="Exportar pagos"
+              description="Tres hojas: los pagos registrados en el periodo, cada abono con la sede donde se cobró y las devoluciones."
+              filters={{ search: debouncedSearch }}
+              withDates
+              fallbackName="pagos.xlsx"
+            />
+            <Button onClick={() => setCreating(true)}>
+              <Plus className="size-4" />
+              Registrar pago
+            </Button>
+          </div>
         }
       />
 
