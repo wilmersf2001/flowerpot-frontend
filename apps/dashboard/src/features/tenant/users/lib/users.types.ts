@@ -12,6 +12,8 @@ export interface UserRow {
   role: string;
   /** Dueño del gimnasio: sin eliminar ni quitarle el rol desde la UI. */
   is_owner: boolean;
+  /** Sedes asignadas. El dueño accede a todas, estén o no aquí. */
+  branches?: { id: number; name: string }[];
 }
 
 export type UserListParams = BaseListParams;
@@ -25,6 +27,7 @@ export interface CreateUserInput {
   email: string;
   password: string;
   password_confirmation: string;
+  branch_ids: number[];
 }
 
 /**
@@ -36,4 +39,5 @@ export interface UpdateUserInput {
   email?: string;
   password?: string;
   password_confirmation?: string;
+  branch_ids?: number[];
 }

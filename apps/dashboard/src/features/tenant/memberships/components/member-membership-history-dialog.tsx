@@ -8,6 +8,7 @@ import {
   Phone,
   RefreshCw,
   Repeat,
+  Snowflake,
   UserCheck,
 } from "lucide-react";
 import { Button } from "@repo/ui/button";
@@ -29,7 +30,10 @@ import {
   paymentStatusLabel,
 } from "@/features/tenant/payments/lib/payments.constants";
 import { useMemberMembershipHistory } from "../lib/memberships.hooks";
-import { MEMBERSHIP_CANCELLATION_REASON_LABELS } from "../lib/memberships.constants";
+import {
+  MEMBERSHIP_CANCELLATION_REASON_LABELS,
+  MEMBERSHIP_FREEZE_REASON_LABELS,
+} from "../lib/memberships.constants";
 import type {
   MembershipHistoryItem,
   MembershipRow,
@@ -42,6 +46,7 @@ const MEMBERSHIP_STATUS_MAP: StatusMap = {
   pending: { label: "Pendiente", tone: "info" },
   cancelled: { label: "Cancelada", tone: "danger" },
   expired: { label: "Expirada", tone: "warning" },
+  frozen: { label: "Congelada", tone: "neutral" },
 };
 
 const PAYMENT_STATUS_MAP: StatusMap = {
@@ -58,6 +63,7 @@ const DOT_CLASS: Record<string, string> = {
   pending: "bg-sky-500 ring-sky-500/20",
   expired: "bg-amber-500 ring-amber-500/20",
   cancelled: "bg-red-500 ring-red-500/20",
+  frozen: "bg-slate-400 ring-slate-400/20",
 };
 
 /** Ítem del historial -> fila que espera el diálogo de renovación. */
@@ -217,10 +223,17 @@ export function MemberMembershipHistoryDialog({
                       {current.plan_name} · vigente hasta {formatDate(current.ends_at)}
                     </span>
                     <span className="text-muted-foreground">
+                      {current.status === "frozen"
+                        ? "Congelada: al regresar le quedarán "
+                        : current.days_remaining === 1
+                          ? "Queda "
+                          : "Quedan "}
                       {current.days_remaining === 1
-                        ? "Queda 1 día"
-                        : `Quedan ${current.days_remaining} días`}
-                      {current.can_renew ? "" : " · ya tiene la siguiente en cola"}
+                        ? "1 día"
+                        : `${current.days_remaining} días`}
+                      {current.can_renew || current.status === "frozen"
+                        ? ""
+                        : " · ya tiene la siguiente en cola"}
                     </span>
                   </>
                 ) : (
@@ -358,6 +371,30 @@ function TimelineItem({
             </span>
           ) : null}
         </div>
+
+        {/* Congelamientos */}
+        {item.freezes.map((freeze) => (
+          <div
+            key={freeze.id}
+            className="flex items-start gap-2 rounded-lg bg-muted/50 px-2.5 py-1.5 text-sm"
+          >
+            <Snowflake className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+            <div className="flex flex-col">
+              <span className="tabular-nums">
+                {freeze.ended_on ? "Congelada" : "Congelada ahora"}{" "}
+                {freeze.days} día{freeze.days === 1 ? "" : "s"}: del{" "}
+                {formatDate(freeze.starts_on)}, regreso el{" "}
+                {formatDate(freeze.ended_on ?? freeze.resumes_on)} ·{" "}
+                {MEMBERSHIP_FREEZE_REASON_LABELS[freeze.reason] ?? freeze.reason}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {freeze.frozen_by_name ? `Congeló ${freeze.frozen_by_name}` : ""}
+                {freeze.ended_by_name ? ` · Terminó ${freeze.ended_by_name}` : ""}
+                {freeze.notes ? ` · “${freeze.notes}”` : ""}
+              </span>
+            </div>
+          </div>
+        ))}
 
         {/* Pagos */}
         {item.payments.length > 0 ? (

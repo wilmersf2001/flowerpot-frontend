@@ -20,7 +20,7 @@ import {
 } from "@/features/_shared";
 import { localDateOffset } from "@/features/_shared/format";
 import { useHasPermission } from "@/features/tenant/auth";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useBranchCatalogOptions } from "@/features/tenant/branches";
 import { useMemberBalances } from "@/features/tenant/payments/lib/payments.hooks";
 import { dueDateLabel } from "@/features/tenant/payments/lib/payment-balance";
 import { CHARGE_PERMISSION } from "../lib/membership-charge";
@@ -89,7 +89,7 @@ export function MembershipRenewDialog({
   const renewMembership = useRenewMembership();
   const canCharge = useHasPermission()(CHARGE_PERMISSION);
   const planOptions = useMembershipPlanOptions(open, { is_active: "1" });
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useBranchCatalogOptions(open);
   // Aún debe de la membresía anterior: se avisa, pero no impide renovar.
   const debts = useMemberBalances(membership?.member_id ?? null).data?.data ?? [];
 

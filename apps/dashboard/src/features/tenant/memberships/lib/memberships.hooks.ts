@@ -3,6 +3,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from "@tanstack/react-query";
 import type { ComboboxOption } from "@repo/ui/combobox";
 import { fromCents } from "@/features/_shared/format";
@@ -14,6 +15,7 @@ import {
   CreateFollowUpInput,
   CreateMembershipInput,
   ExpiringListParams,
+  FreezeMembershipInput,
   MembershipFilters,
   MembershipListParams,
   MembershipRow,
@@ -144,6 +146,46 @@ export function useCancelMembership() {
         queryClient.invalidateQueries({ queryKey: ["cash-register"] }),
         queryClient.invalidateQueries({ queryKey: ["biometricScans"] }),
       ]),
+  });
+}
+
+/** Efecto de congelar. Siempre se pide de nuevo: depende del día y de las reservas. */
+export function useFreezePreview(membershipId: number | null, resumesOn = "") {
+  return useQuery({
+    queryKey: membershipKeys.freezePreview(membershipId ?? 0, resumesOn),
+    queryFn: () =>
+      membershipsApi.freezePreview(membershipId!, resumesOn || undefined),
+    enabled: membershipId !== null,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+}
+
+/** Congelar cambia la vigencia, el estado del socio y sus reservas de clases. */
+function invalidateAfterFreeze(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: membershipKeys.all }),
+    queryClient.invalidateQueries({ queryKey: ["members"] }),
+    queryClient.invalidateQueries({ queryKey: ["class-enrollments"] }),
+    queryClient.invalidateQueries({ queryKey: ["class-sessions"] }),
+  ]);
+}
+
+export function useFreezeMembership() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: FreezeMembershipInput }) =>
+      membershipsApi.freeze(id, input),
+    onSuccess: () => invalidateAfterFreeze(queryClient),
+  });
+}
+
+export function useUnfreezeMembership() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => membershipsApi.unfreeze(id),
+    onSuccess: () => invalidateAfterFreeze(queryClient),
   });
 }
 

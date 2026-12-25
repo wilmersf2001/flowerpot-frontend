@@ -10,6 +10,8 @@ export interface MembershipPlanRow {
   currency: string;
   duration_days: number;
   duration_label: string;
+  /** Total de días que se puede congelar cada membresía; 0 = no se permite. */
+  max_freeze_days?: number;
   is_active: boolean;
   sort_order: number;
   branch_access?: BranchAccess;
@@ -40,6 +42,7 @@ export interface CreateMembershipPlanInput {
   price_cents: number;
   currency: string;
   duration_days: number;
+  max_freeze_days: number;
   sort_order?: number | null;
   branch_access: BranchAccess;
   /** Obligatorio con `limited`. */
@@ -58,6 +61,7 @@ export interface UpdateMembershipPlanInput {
   description?: string | null;
   price_cents?: number;
   duration_days?: number;
+  max_freeze_days?: number;
   is_active?: boolean;
   sort_order?: number | null;
   branch_access?: BranchAccess;

@@ -5,12 +5,15 @@ import type {
 import {
   MEMBERSHIP_CANCELLATION_REASONS,
   MEMBERSHIP_CREATE_STATUSES,
+  MEMBERSHIP_FREEZE_REASONS,
   MEMBERSHIP_STATUSES,
 } from "./memberships.constants";
 
 export type MembershipStatus = (typeof MEMBERSHIP_STATUSES)[number];
 export type MembershipCancellationReason =
   (typeof MEMBERSHIP_CANCELLATION_REASONS)[number];
+export type MembershipFreezeReason =
+  (typeof MEMBERSHIP_FREEZE_REASONS)[number];
 export type MembershipCreateStatus =
   (typeof MEMBERSHIP_CREATE_STATUSES)[number];
 
@@ -66,6 +69,55 @@ export interface CancelMembershipInput {
   /** Nº de operación de la devolución (Yape, transferencia…). */
   reference_code?: string | null;
   notes?: string | null;
+}
+
+/** Cuerpo de `POST /memberships/{id}/freeze` (`FreezeMembershipRequest`). */
+export interface FreezeMembershipInput {
+  /** Día de regreso (ya puede entrar), `YYYY-MM-DD`. */
+  resumes_on: string;
+  reason: MembershipFreezeReason;
+  notes?: string | null;
+}
+
+/** Efecto de congelar, sin guardar (`GET /memberships/{id}/freeze-preview`). */
+export interface MembershipFreezePreview {
+  /** Primer día congelado: hoy, o mañana si ya entró hoy. */
+  starts_on: string;
+  max_days: number;
+  used_days: number;
+  available_days: number;
+  max_resumes_on: string;
+  current_ends_at: string;
+  /** `null` mientras no se envía fecha de regreso. */
+  days: number | null;
+  new_ends_at: string | null;
+  /** Reservas de clases que se cancelarían. */
+  reservations: {
+    id: number;
+    class_name: string | null;
+    date: string;
+    start_time: string;
+  }[];
+  /** Membresías en cola que se correrían los mismos días. */
+  queued: {
+    id: number;
+    plan_name: string;
+    starts_at: string;
+    new_starts_at: string;
+  }[];
+}
+
+/** Cupo de congelamiento y pausa en curso (`Membership::freezeSummary`). */
+export interface MembershipFreezeSummary {
+  max_days: number;
+  used_days: number;
+  available_days: number;
+  current: {
+    starts_on: string;
+    resumes_on: string;
+    days: number;
+    reason: MembershipFreezeReason;
+  } | null;
 }
 
 /** Último pago de la membresía, tal como lo resume `GET /memberships`. */
@@ -130,6 +182,9 @@ export interface MembershipRow {
   renewed_from_id?: number | null;
   /** Activa o expirada y sin otra membresía posterior: muestra "Renovar". */
   can_renew?: boolean;
+  freeze?: MembershipFreezeSummary;
+  /** Activa, ya empezada y con días de congelamiento disponibles. */
+  can_freeze?: boolean;
   /** Último pago (sin los fallidos), o `null` si no tiene. */
   payment?: MembershipPaymentSummary | null;
   /** Aún no los expone `MembershipResource`; el formulario de edición los lee. */
@@ -185,6 +240,19 @@ export interface MembershipHistoryItem {
   attendances_count: number;
   created_by_name: string | null;
   created_at: string | null;
+  freezes: {
+    id: number;
+    starts_on: string;
+    resumes_on: string;
+    /** `null` = sigue congelada. */
+    ended_on: string | null;
+    days: number;
+    reason: MembershipFreezeReason;
+    notes: string | null;
+    frozen_by_name: string | null;
+    /** `null` en una pausa terminada = se reactivó sola. */
+    ended_by_name: string | null;
+  }[];
   payments: MembershipHistoryPayment[];
 }
 

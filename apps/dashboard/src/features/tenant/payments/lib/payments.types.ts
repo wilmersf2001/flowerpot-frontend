@@ -123,6 +123,8 @@ export interface UpdatePaymentInput {
 /** Cuerpo de `POST /payments/{id}/installments` (`StoreInstallmentRequest`). */
 export interface CreateInstallmentInput {
   amount: number;
+  /** Sede que recibe el dinero. */
+  branch_id?: number | null;
   /** Si aún queda saldo. */
   balance_due_date?: string;
   payment_method: PaymentMethod;

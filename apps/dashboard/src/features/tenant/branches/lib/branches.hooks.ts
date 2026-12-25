@@ -99,11 +99,25 @@ const toBranchOption = (branch: BranchRow): ComboboxOption => ({
   label: branch.name,
 });
 
-/** Opciones asíncronas de sede (buscador por nombre) para combobox. */
+/** Opciones de sede para combobox: las sedes a las que accede el usuario. */
 export function useBranchOptions(enabled = true) {
   return useAsyncOptions<BranchRow>({
     queryKey: branchKeys.options,
     fetchPage: ({ search, page }) => branchesApi.list({ search, page, perPage: 20 }),
+    toOption: toBranchOption,
+    enabled,
+  });
+}
+
+/**
+ * Todas las sedes del gimnasio, para elegir a cuáles da entrada un plan o una
+ * membresía. Para registrar algo en una sede usa `useBranchOptions`.
+ */
+export function useBranchCatalogOptions(enabled = true) {
+  return useAsyncOptions<BranchRow>({
+    queryKey: branchKeys.catalog,
+    fetchPage: ({ search, page }) =>
+      branchesApi.list({ search, page, perPage: 20, catalog: 1 }),
     toOption: toBranchOption,
     enabled,
   });

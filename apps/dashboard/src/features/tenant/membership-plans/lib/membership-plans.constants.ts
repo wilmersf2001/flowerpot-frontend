@@ -25,3 +25,17 @@ export const MEMBERSHIP_PLAN_CURRENCIES: readonly string[] = ["PEN"];
 /** Topes del plan (mismos que `StoreMembershipPlanRequest` en la API). */
 export const MEMBERSHIP_PLAN_MAX_PRICE = 99999.99;
 export const MEMBERSHIP_PLAN_MAX_DURATION_DAYS = 730;
+
+/** Tope de `max_freeze_days` (igual que el backend). */
+export const MEMBERSHIP_PLAN_MAX_FREEZE_DAYS = 365;
+
+/**
+ * Días de congelamiento que se sugieren según la duración del plan. Es solo
+ * una ayuda: cada gimnasio define los suyos. `null` = muy corto para sugerir.
+ */
+export function suggestedFreezeDays(durationDays: number): number | null {
+  if (!Number.isFinite(durationDays) || durationDays < 28) return null;
+  if (durationDays <= 31) return 7;
+  if (durationDays <= 93) return 15;
+  return 30;
+}

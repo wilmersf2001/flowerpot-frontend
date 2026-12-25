@@ -1,10 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
-import { AppDialog, TextField, useFieldBinder, useResourceFormSubmit } from "@/features/_shared";
+import { useSelectedBranch } from "@/components/branch";
+import {
+  AppDialog,
+  Field,
+  MultiCombobox,
+  TextField,
+  useFieldBinder,
+  useResourceFormSubmit,
+} from "@/features/_shared";
 import { useCreateUser, useUpdateUser } from "../lib/users.hooks";
 import {
   USER_FORM_FIELDS,
@@ -34,24 +42,41 @@ export function UserFormDialog({
   onOpenChangeAction: (open: boolean) => void;
 }) {
   const isEdit = user !== null;
+  const isOwner = user?.is_owner ?? false;
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
 
+  // Nadie puede dar una sede que no tiene: se ofrecen las de quien edita.
+  const { branches } = useSelectedBranch();
+  const branchOptions = useMemo(
+    () => branches.map((branch) => ({ value: branch.id, label: branch.name })),
+    [branches],
+  );
+
   const form = useForm<UserForm>({
-    resolver: zodResolver(userFormSchema(isEdit)),
+    resolver: zodResolver(userFormSchema(isEdit, isOwner)),
     defaultValues: userFormDefaults,
   });
   const {
+    control,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { errors, isSubmitting },
   } = form;
   const bind = useFieldBinder(form, "user");
 
   // Cada vez que se abre, sincroniza con el usuario (edición) o limpia (alta).
   useEffect(() => {
-    if (open) reset(user ? userToForm(user) : userFormDefaults);
-  }, [open, user, reset]);
+    if (open) reset(
+      user
+        ? userToForm(user)
+        : {
+            ...userFormDefaults,
+            // Con una sola sede no hay nada que elegir.
+            branch_ids: branchOptions.length === 1 ? [branchOptions[0]!.value] : [],
+          },
+    );
+  }, [open, user, reset, branchOptions]);
 
   const onSubmit = handleSubmit(
     useResourceFormSubmit<UserForm, UserRow>({
@@ -59,7 +84,7 @@ export function UserFormDialog({
       fields: USER_FORM_FIELDS,
       submit: (values) =>
         user
-          ? updateUser.mutateAsync({ id: user.id, input: toUpdateUserInput(values) })
+          ? updateUser.mutateAsync({ id: user.id, input: toUpdateUserInput(values, isOwner) })
           : createUser.mutateAsync(toCreateUserInput(values)),
       successMessage: (values) =>
         `Usuario "${values.name}" ${isEdit ? "actualizado" : "creado"}.`,
@@ -123,6 +148,36 @@ export function UserFormDialog({
             placeholder="••••••••"
           />
         </div>
+
+        {isOwner ? (
+          <p className="text-sm text-muted-foreground">
+            El dueño tiene acceso a todas las sedes.
+          </p>
+        ) : (
+          <Field
+            label="Sedes a las que accede"
+            htmlFor="user-branches"
+            hint="Solo verá y registrará datos de estas sedes."
+            error={errors.branch_ids?.message}
+          >
+            <Controller
+              control={control}
+              name="branch_ids"
+              render={({ field }) => (
+                <MultiCombobox
+                  id="user-branches"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  options={branchOptions}
+                  placeholder="Selecciona sedes"
+                  searchPlaceholder="Buscar sede…"
+                  emptyText="Sin sedes."
+                  aria-invalid={errors.branch_ids ? true : undefined}
+                />
+              )}
+            />
+          </Field>
+        )}
       </form>
     </AppDialog>
   );

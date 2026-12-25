@@ -24,6 +24,12 @@ export const membershipKeys = {
     [...membershipKeys.all, "expiring", params] as const,
   expiringSummary: (params: Pick<ExpiringListParams, "days" | "expired_days">) =>
     [...membershipKeys.all, "expiring-summary", params] as const,
+  /**
+   * Vista previa de congelar. NO cuelga de `all`: al congelar se invalidaría
+   * con el diálogo aún abierto y mostraría "ya está congelada".
+   */
+  freezePreview: (membershipId: number, resumesOn: string) =>
+    ["membership-freeze-preview", membershipId, resumesOn] as const,
   followUps: (membershipId: number) =>
     [...membershipKeys.all, "follow-ups", membershipId] as const,
 };

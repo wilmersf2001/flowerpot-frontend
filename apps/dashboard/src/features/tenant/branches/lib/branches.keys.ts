@@ -6,4 +6,5 @@ export const branchKeys = {
   lists: () => [...branchKeys.all, "list"] as const,
   list: (params: BranchListParams) => [...branchKeys.lists(), params] as const,
   options: (search: string) => [...branchKeys.all, "options", search] as const,
+  catalog: (search: string) => [...branchKeys.all, "catalog", search] as const,
 };

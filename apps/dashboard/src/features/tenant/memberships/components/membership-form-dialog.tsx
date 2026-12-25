@@ -20,7 +20,7 @@ import {
   useResourceFormSubmit,
 } from "@/features/_shared";
 import { useHasPermission } from "@/features/tenant/auth";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useBranchCatalogOptions } from "@/features/tenant/branches";
 import { CHARGE_PERMISSION } from "../lib/membership-charge";
 import {
   useCreateMembership,
@@ -118,7 +118,7 @@ export function MembershipFormDialog({
       }
     : null;
 
-  const branchOptions = useBranchOptions(open && !isEdit);
+  const branchOptions = useBranchCatalogOptions(open && !isEdit);
 
   const form = useForm<MembershipForm>({
     // La ventana de fechas de inicio solo aplica al crear.
@@ -357,7 +357,9 @@ export function MembershipFormDialog({
             error={errors.status?.message}
             hint={
               isEdit
-                ? membership?.status === "active" || membership?.status === "pending"
+                ? membership?.status === "active" ||
+                  membership?.status === "frozen" ||
+                  membership?.status === "pending"
                   ? "Para cancelarla usa la acción \"Cancelar\" de la lista (ahí puedes devolver el dinero)."
                   : "Una membresía expirada o cancelada no se reactiva: crea una nueva."
                 : "Se activa sola con el primer pago, aunque sea parcial (los planes gratis nacen activos)."

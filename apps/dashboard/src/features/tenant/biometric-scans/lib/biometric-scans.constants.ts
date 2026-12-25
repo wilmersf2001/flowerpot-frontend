@@ -16,6 +16,7 @@ export const BIOMETRIC_STATUS_MAP: StatusMap = {
   success: { label: "Entró", tone: "success" },
   already_checked_in: { label: "Ya entró hoy", tone: "warning" },
   no_membership: { label: "Sin membresía", tone: "danger" },
+  frozen: { label: "Membresía congelada", tone: "danger" },
   inactive: { label: "Socio inactivo", tone: "danger" },
   unknown_pin: { label: "PIN desconocido", tone: "danger" },
 };

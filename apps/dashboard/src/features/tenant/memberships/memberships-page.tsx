@@ -17,6 +17,10 @@ import { MembershipsTable } from "./components/memberships-table";
 import { MembershipBranchesDialog } from "./components/membership-branches-dialog";
 import { MembershipFormDialog } from "./components/membership-form-dialog";
 import { MembershipRenewDialog } from "./components/membership-renew-dialog";
+import {
+  MembershipFreezeDialog,
+  MembershipUnfreezeDialog,
+} from "./components/membership-freeze-dialog";
 import { MembershipCancelDialog } from "./components/membership-cancel-dialog";
 import { ExpiringMembershipsSection } from "./components/expiring-memberships-section";
 import {
@@ -34,11 +38,12 @@ import {
  * Filtro de estado. Por defecto solo las vigentes: las canceladas y expiradas
  * no se borran (son el historial del socio y tienen pagos), solo se ocultan.
  */
-const ACTIVE_STATUSES = "active,pending";
+const ACTIVE_STATUSES = "active,pending,frozen";
 const STATUS_OPTIONS: ComboboxOption[] = [
   { value: ACTIVE_STATUSES, label: "Vigentes" },
   { value: "active", label: "Activas" },
   { value: "pending", label: "Pendientes de pago" },
+  { value: "frozen", label: "Congeladas" },
   { value: "cancelled", label: "Canceladas" },
   { value: "expired", label: "Expiradas" },
   { value: "", label: "Todas" },
@@ -68,6 +73,8 @@ export function MembershipsPage({
     useState<MembershipRow | null>(null);
   const [renewing, setRenewing] = useState<MembershipRow | null>(null);
   const [cancelling, setCancelling] = useState<MembershipRow | null>(null);
+  const [freezing, setFreezing] = useState<MembershipRow | null>(null);
+  const [unfreezing, setUnfreezing] = useState<MembershipRow | null>(null);
   // "Crear y cobrar" / "Renovar y cobrar": la recién creada, lista para cobrar.
   const [charging, setCharging] = useState<PaymentPreselectedMembership | null>(
     null,
@@ -154,6 +161,8 @@ export function MembershipsPage({
               onEditAction={setEditing}
               onChangeBranchesAction={setChangingBranches}
               onRenewAction={setRenewing}
+              onFreezeAction={setFreezing}
+              onUnfreezeAction={setUnfreezing}
               onCancelAction={setCancelling}
               onChargeAction={handleCharge}
               emptyMessage={
@@ -191,6 +200,18 @@ export function MembershipsPage({
         membership={cancelling}
         onOpenChangeAction={(open) => {
           if (!open) setCancelling(null);
+        }}
+      />
+      <MembershipFreezeDialog
+        membership={freezing}
+        onOpenChangeAction={(open) => {
+          if (!open) setFreezing(null);
+        }}
+      />
+      <MembershipUnfreezeDialog
+        membership={unfreezing}
+        onOpenChangeAction={(open) => {
+          if (!open) setUnfreezing(null);
         }}
       />
       <MembershipRenewDialog

@@ -32,6 +32,25 @@ const columns: Column<UserRow>[] = [
     ),
   },
   {
+    key: "branches",
+    header: "Sedes",
+    cell: (row) => {
+      if (row.is_owner) return <span className="text-muted-foreground">Todas</span>;
+      if (!row.branches?.length) {
+        return (
+          <Badge tone="warning" variant="soft" size="sm">
+            Sin sede
+          </Badge>
+        );
+      }
+      return (
+        <span className="text-muted-foreground">
+          {row.branches.map((branch) => branch.name).join(", ")}
+        </span>
+      );
+    },
+  },
+  {
     key: "is_owner",
     header: "Dueño",
     cell: (row) =>

@@ -1,6 +1,14 @@
 "use client";
 
-import { Ban, CircleDollarSign, MapPin, Pencil, RefreshCw } from "lucide-react";
+import {
+  Ban,
+  CircleDollarSign,
+  MapPin,
+  Pencil,
+  Play,
+  RefreshCw,
+  Snowflake,
+} from "lucide-react";
 import {
   DataTable,
   RowActions,
@@ -15,6 +23,7 @@ import {
 import { useRecordDocuments } from "@/features/tenant/documents";
 import { useHasPermission } from "@/features/tenant/auth";
 import { CHARGE_PERMISSION, toMembershipBalance } from "../lib/membership-charge";
+import { FREEZE_PERMISSION } from "../lib/memberships.constants";
 import { MembershipRow } from "../lib/memberships.types";
 import { isOverdue } from "@/features/tenant/payments/lib/payment-balance";
 
@@ -54,6 +63,7 @@ const MEMBERSHIP_STATUS_MAP: StatusMap = {
   pending: { label: "Pendiente", tone: "info" },
   cancelled: { label: "Cancelada", tone: "danger" },
   expired: { label: "Expirada", tone: "warning" },
+  frozen: { label: "Congelada", tone: "neutral" },
 };
 
 const columns: Column<MembershipRow>[] = [
@@ -108,6 +118,11 @@ const columns: Column<MembershipRow>[] = [
     cell: (row) => (
       <span className="flex flex-col items-start gap-1">
         <StatusBadge value={row.status} map={MEMBERSHIP_STATUS_MAP} />
+        {row.freeze?.current ? (
+          <span className="text-xs text-muted-foreground">
+            Regresa el {formatDate(row.freeze.current.resumes_on)}
+          </span>
+        ) : null}
         <BalanceHint row={row} />
         {row.can_renew && expiresSoon(row) ? (
           <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
@@ -128,6 +143,8 @@ export function MembershipsTable({
   onEditAction,
   onChangeBranchesAction,
   onRenewAction,
+  onFreezeAction,
+  onUnfreezeAction,
   onCancelAction,
   onChargeAction,
   pagination,
@@ -138,6 +155,8 @@ export function MembershipsTable({
   onEditAction: (membership: MembershipRow) => void;
   onChangeBranchesAction: (membership: MembershipRow) => void;
   onRenewAction: (membership: MembershipRow) => void;
+  onFreezeAction: (membership: MembershipRow) => void;
+  onUnfreezeAction: (membership: MembershipRow) => void;
   onCancelAction: (membership: MembershipRow) => void;
   /** Cobrar: pago nuevo si está pendiente, o abono si ya pagó una parte. */
   onChargeAction: (membership: MembershipRow) => void;
@@ -145,7 +164,9 @@ export function MembershipsTable({
   emptyMessage?: string;
 }) {
   const docs = useRecordDocuments("membership_contract");
-  const canCharge = useHasPermission()(CHARGE_PERMISSION);
+  const hasPermission = useHasPermission();
+  const canCharge = hasPermission(CHARGE_PERMISSION);
+  const canFreeze = hasPermission(FREEZE_PERMISSION);
   return (
     <>
       <DataTable
@@ -170,6 +191,18 @@ export function MembershipsTable({
                 icon: RefreshCw,
                 onSelect: () => onRenewAction(row),
               },
+              canFreeze &&
+                row.can_freeze && {
+                  label: "Congelar",
+                  icon: Snowflake,
+                  onSelect: () => onFreezeAction(row),
+                },
+              canFreeze &&
+                row.status === "frozen" && {
+                  label: "Reactivar",
+                  icon: Play,
+                  onSelect: () => onUnfreezeAction(row),
+                },
               {
                 label: "Editar",
                 icon: Pencil,
@@ -189,8 +222,10 @@ export function MembershipsTable({
                       onSelect: () => onChangeBranchesAction(row),
                     },
                   ]),
-              // Cancelar (con devolución opcional): solo vigentes o pendientes.
-              (row.status === "active" || row.status === "pending") && {
+              // Cancelar (con devolución opcional): vigentes, congeladas o pendientes.
+              (row.status === "active" ||
+                row.status === "frozen" ||
+                row.status === "pending") && {
                 label: "Cancelar",
                 icon: Ban,
                 variant: "destructive" as const,

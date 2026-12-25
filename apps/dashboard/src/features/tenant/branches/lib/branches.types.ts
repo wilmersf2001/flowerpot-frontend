@@ -18,7 +18,10 @@ export interface BranchRow {
   deleted_at: string | null;
 }
 
-export type BranchListParams = BaseListParams;
+export interface BranchListParams extends BaseListParams {
+  /** Todas las sedes del gimnasio, no solo las del usuario. */
+  catalog?: 1;
+}
 
 /** Filtros extra del list (todo salvo paginación/búsqueda), para los combobox. */
 export type BranchFilters = ListFilters<BranchListParams>;

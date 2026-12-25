@@ -11,7 +11,7 @@ import {
   MultiCombobox,
   useResourceFormSubmit,
 } from "@/features/_shared";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useBranchCatalogOptions } from "@/features/tenant/branches";
 import { useUpdateMembershipBranches } from "../lib/memberships.hooks";
 import type { MembershipRow } from "../lib/memberships.types";
 
@@ -45,7 +45,7 @@ export function MembershipBranchesDialog({
 }) {
   const open = membership !== null;
   const updateBranches = useUpdateMembershipBranches();
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useBranchCatalogOptions(open);
   const max = membership?.max_branches;
 
   const schema = useMemo(() => branchesSchema(max), [max]);

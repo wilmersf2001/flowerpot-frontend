@@ -16,7 +16,9 @@ import type {
   ExpiringListParams,
   ExpiringMembershipRow,
   ExpiringSummary,
+  FreezeMembershipInput,
   MembershipFollowUp,
+  MembershipFreezePreview,
   MemberMembershipHistory,
   MembershipListParams,
   MembershipRow,
@@ -86,6 +88,37 @@ async function renew(
   const { data } = await apiClient.post<unknown>(
     `${MEMBERSHIPS_ENDPOINT}/${encodeURIComponent(id)}/renew`,
     input,
+  );
+  return unwrapEnvelope<MembershipRow>(data);
+}
+
+/** Qué pasaría al congelar (sin fecha: solo los días disponibles). */
+async function freezePreview(
+  id: number,
+  resumesOn?: string,
+): Promise<MembershipFreezePreview> {
+  const { data } = await apiClient.get<unknown>(
+    `${MEMBERSHIPS_ENDPOINT}/${encodeURIComponent(id)}/freeze-preview`,
+    { params: resumesOn ? { resumes_on: resumesOn } : {} },
+  );
+  return unwrapEnvelope<MembershipFreezePreview>(data);
+}
+
+async function freeze(
+  id: number,
+  input: FreezeMembershipInput,
+): Promise<MembershipRow> {
+  const { data } = await apiClient.post<unknown>(
+    `${MEMBERSHIPS_ENDPOINT}/${encodeURIComponent(id)}/freeze`,
+    input,
+  );
+  return unwrapEnvelope<MembershipRow>(data);
+}
+
+/** Reactiva hoy una membresía congelada. */
+async function unfreeze(id: number): Promise<MembershipRow> {
+  const { data } = await apiClient.post<unknown>(
+    `${MEMBERSHIPS_ENDPOINT}/${encodeURIComponent(id)}/unfreeze`,
   );
   return unwrapEnvelope<MembershipRow>(data);
 }
@@ -162,4 +195,7 @@ export const membershipsApi = {
   renew,
   memberHistory,
   cancel,
+  freezePreview,
+  freeze,
+  unfreeze,
 };

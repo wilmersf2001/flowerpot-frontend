@@ -47,6 +47,7 @@ const MEMBERSHIP_STATUS_MAP: StatusMap = {
   pending: { label: "Pendiente", tone: "info" },
   cancelled: { label: "Cancelada", tone: "danger" },
   expired: { label: "Expirada", tone: "warning" },
+  frozen: { label: "Congelada", tone: "neutral" },
 };
 
 const baseColumns: Column<MemberRow>[] = [

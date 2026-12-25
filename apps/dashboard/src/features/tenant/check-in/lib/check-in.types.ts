@@ -7,6 +7,7 @@ export type CheckInStatus =
   | "not_found"
   | "inactive"
   | "no_membership"
+  | "frozen"
   | "branch_denied";
 
 /** Cuerpo de `POST /checkin`: el código del QR del socio. */

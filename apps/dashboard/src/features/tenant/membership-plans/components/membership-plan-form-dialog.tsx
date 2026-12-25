@@ -15,7 +15,7 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useBranchCatalogOptions } from "@/features/tenant/branches";
 import { useServiceOptions } from "@/features/tenant/services";
 import {
   useCreateMembershipPlan,
@@ -24,6 +24,7 @@ import {
 import {
   BRANCH_ACCESS_OPTIONS,
   MEMBERSHIP_PLAN_CURRENCIES,
+  suggestedFreezeDays,
 } from "../lib/membership-plans.constants";
 import {
   MEMBERSHIP_PLAN_FORM_FIELDS,
@@ -64,12 +65,13 @@ export function MembershipPlanFormDialog({
     control,
     reset,
     register,
+    setValue,
     formState: { errors, isSubmitting },
   } = form;
   const bind = useFieldBinder(form, "membership-plan");
 
   // Sedes y servicios activos, cargados solo mientras el diálogo está abierto.
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useBranchCatalogOptions(open);
   const serviceOptions = useServiceOptions(open, { is_active: "1" });
   const serviceNames = useMemo(
     () => new Map(serviceOptions.options.map((option) => [option.value, option.label])),
@@ -79,6 +81,11 @@ export function MembershipPlanFormDialog({
   // Un servicio elegido = una fila con su cupo (`quota`).
   const branchAccess = useWatch({ control, name: "branch_access" });
   const selectedServices = useWatch({ control, name: "services" });
+  const [durationDays, freezeDays] = useWatch({
+    control,
+    name: ["duration_days", "max_freeze_days"],
+  });
+  const suggestion = suggestedFreezeDays(Number(durationDays));
 
   // Cada vez que se abre, sincroniza con el plan (edición) o limpia (alta).
   useEffect(() => {
@@ -206,6 +213,37 @@ export function MembershipPlanFormDialog({
           placeholder="30"
           hint="P. ej. 30 (mensual), 90 (trimestral), 365 (anual)."
         />
+
+        <div className="flex flex-col gap-1.5">
+          <TextField
+            {...bind("max_freeze_days")}
+            label="Días máximos de congelamiento"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step="1"
+            placeholder="0"
+            hint={
+              isEdit
+                ? "Total por membresía; 0 = no se permite. El cambio aplica solo a las membresías nuevas."
+                : "Total por membresía, en una o varias pausas; 0 = no se permite."
+            }
+          />
+          {suggestion !== null && freezeDays !== String(suggestion) ? (
+            <button
+              type="button"
+              className="self-start text-xs font-medium text-primary underline-offset-2 hover:underline"
+              onClick={() =>
+                setValue("max_freeze_days", String(suggestion), {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
+            >
+              Usar el sugerido para esta duración: {suggestion} días
+            </button>
+          ) : null}
+        </div>
 
         <TextField
           {...bind("sort_order")}

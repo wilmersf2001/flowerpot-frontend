@@ -9,6 +9,7 @@ export type BiometricScanStatus =
   | "success"
   | "already_checked_in"
   | "no_membership"
+  | "frozen"
   | "inactive"
   | "unknown_pin";
 

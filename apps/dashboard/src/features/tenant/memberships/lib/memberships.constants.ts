@@ -10,6 +10,7 @@ export const MEMBERSHIP_STATUSES = [
   "expired",
   "cancelled",
   "pending",
+  "frozen",
 ] as const;
 
 /** Etiqueta legible de cada estado. */
@@ -21,6 +22,7 @@ export const MEMBERSHIP_STATUS_LABELS: Record<
   expired: "Expirada",
   cancelled: "Cancelada",
   pending: "Pendiente",
+  frozen: "Congelada",
 };
 
 /**
@@ -42,6 +44,7 @@ export const MEMBERSHIP_STATUS_TRANSITIONS: Record<
 > = {
   pending: ["cancelled"],
   active: ["cancelled"],
+  frozen: ["cancelled"],
   expired: [],
   cancelled: [],
 };
@@ -67,6 +70,29 @@ export const MEMBERSHIP_CANCELLATION_REASON_LABELS: Record<
   dissatisfaction: "Insatisfacción con el servicio",
   other: "Otro",
 };
+
+/** Motivos de congelamiento (`MembershipFreeze::REASONS`). */
+export const MEMBERSHIP_FREEZE_REASONS = [
+  "travel",
+  "health",
+  "work",
+  "personal",
+  "other",
+] as const;
+
+export const MEMBERSHIP_FREEZE_REASON_LABELS: Record<
+  (typeof MEMBERSHIP_FREEZE_REASONS)[number],
+  string
+> = {
+  travel: "Viaje",
+  health: "Salud o lesión",
+  work: "Trabajo",
+  personal: "Motivo personal",
+  other: "Otro",
+};
+
+/** Permiso para congelar y reactivar. */
+export const FREEZE_PERMISSION = "members.freeze";
 
 /** Ventana para la fecha de inicio (igual que `StoreMembershipRequest`). */
 export const MEMBERSHIP_START_MAX_DAYS_IN_PAST = 7;

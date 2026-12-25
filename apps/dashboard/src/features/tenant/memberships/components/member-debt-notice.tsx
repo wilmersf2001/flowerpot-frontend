@@ -45,7 +45,7 @@ export function MemberDebtNotice({
   const overdue = isOverdue(current.balance_due_date);
   const canCancel =
     hasPermission(CANCEL_PERMISSION) &&
-    (debt.membership_status === "active" || debt.membership_status === "pending");
+    ["active", "frozen", "pending"].includes(debt.membership_status ?? "");
 
   // La lista de devolución (pago, métodos) viene en el detalle de la membresía.
   async function openCancel() {

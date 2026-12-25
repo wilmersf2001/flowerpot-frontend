@@ -8,6 +8,7 @@ import { fromCents, toCents } from "@/features/_shared/format";
 import {
   BRANCH_ACCESS_MODES,
   MEMBERSHIP_PLAN_MAX_DURATION_DAYS,
+  MEMBERSHIP_PLAN_MAX_FREEZE_DAYS,
   MEMBERSHIP_PLAN_MAX_PRICE,
 } from "./membership-plans.constants";
 import type {
@@ -36,6 +37,10 @@ export const membershipPlanFormSchema = z
   duration_days: numericText("La duración", {
     min: 1,
     max: MEMBERSHIP_PLAN_MAX_DURATION_DAYS,
+    decimals: 0,
+  }),
+  max_freeze_days: numericText("Los días de congelamiento", {
+    max: MEMBERSHIP_PLAN_MAX_FREEZE_DAYS,
     decimals: 0,
   }),
   sort_order: numericText("El orden", { max: 9999, decimals: 0 }),
@@ -80,6 +85,7 @@ export const membershipPlanFormDefaults: MembershipPlanForm = {
   price: "",
   currency: "PEN",
   duration_days: "30",
+  max_freeze_days: "0",
   sort_order: "0",
   is_active: true,
   branch_ids: [],
@@ -95,6 +101,7 @@ export const MEMBERSHIP_PLAN_FORM_FIELDS = [
   "price",
   "currency",
   "duration_days",
+  "max_freeze_days",
   "sort_order",
   "is_active",
   "branch_ids",
@@ -113,6 +120,7 @@ export function membershipPlanToForm(
     price: fromCents(plan.price_cents).toString(),
     currency: plan.currency,
     duration_days: String(plan.duration_days),
+    max_freeze_days: String(plan.max_freeze_days ?? 0),
     sort_order: String(plan.sort_order),
     is_active: Boolean(plan.is_active),
     branch_access: plan.branch_access ?? "specific",
@@ -154,6 +162,7 @@ export function toCreateMembershipPlanInput(
     price_cents: toCents(form.price),
     currency: form.currency,
     duration_days: Number(form.duration_days),
+    max_freeze_days: Number(form.max_freeze_days),
     sort_order: Number(form.sort_order),
     ...toBranchAccessInput(form),
     services: toServicesInput(form),
@@ -172,6 +181,7 @@ export function toUpdateMembershipPlanInput(
     description: form.description,
     price_cents: toCents(form.price),
     duration_days: Number(form.duration_days),
+    max_freeze_days: Number(form.max_freeze_days),
     sort_order: Number(form.sort_order),
     is_active: form.is_active,
     ...toBranchAccessInput(form),

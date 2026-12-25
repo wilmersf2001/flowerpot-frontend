@@ -126,9 +126,13 @@ export function useDeletePayment() {
   });
 }
 
-/** Registra un abono adicional (`POST /payments/{id}/installments`). */
+/**
+ * Registra un abono adicional (`POST /payments/{id}/installments`). El dinero
+ * entra a la sede activa, aunque el pago sea de otra: es donde se recibe.
+ */
 export function useAddInstallment() {
   const queryClient = useQueryClient();
+  const { selectedBranchId } = useSelectedBranch();
   return useMutation({
     mutationFn: ({
       id,
@@ -136,7 +140,11 @@ export function useAddInstallment() {
     }: {
       id: number;
       input: CreateInstallmentInput;
-    }) => paymentsApi.storeInstallment(id, input),
+    }) =>
+      paymentsApi.storeInstallment(id, {
+        ...input,
+        branch_id: selectedBranchId ? Number(selectedBranchId) : null,
+      }),
     onSuccess: () =>
       invalidateAfterMoneyChange(queryClient),
   });
