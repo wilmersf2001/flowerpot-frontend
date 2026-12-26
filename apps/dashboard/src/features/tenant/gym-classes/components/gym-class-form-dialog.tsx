@@ -30,6 +30,9 @@ const FORM_ID = "gym-class-form";
 
 const NO_SPECIALTY_OPTION: ComboboxOption = { value: "", label: "Sin especialidad" };
 
+/** Solo se eligen especialidades en actividad. */
+const ACTIVE_ONLY = { is_active: true };
+
 /**
  * Diálogo de clase (catálogo). Sin `gymClass` es "Nueva clase" (POST); con
  * `gymClass` es "Editar clase" (PATCH). Controlado por el padre.
@@ -47,7 +50,7 @@ export function GymClassFormDialog({
   const isEdit = gymClass !== null;
   const createGymClass = useCreateGymClass();
   const updateGymClass = useUpdateGymClass();
-  const specialtyOptions = useSpecialtyOptions(open);
+  const specialtyOptions = useSpecialtyOptions(open, ACTIVE_ONLY);
 
   const form = useForm<GymClassForm>({
     resolver: zodResolver(gymClassFormSchema),
@@ -66,10 +69,18 @@ export function GymClassFormDialog({
     if (open) reset(gymClass ? gymClassToForm(gymClass) : gymClassFormDefaults);
   }, [open, gymClass, reset]);
 
-  const specialtySelectOptions: ComboboxOption[] = useMemo(
-    () => [NO_SPECIALTY_OPTION, ...specialtyOptions.options],
-    [specialtyOptions.options],
-  );
+  // Al editar, la especialidad actual se conserva aunque ya esté desactivada.
+  const currentSpecialty = gymClass?.specialty ?? null;
+  const specialtySelectOptions: ComboboxOption[] = useMemo(() => {
+    const listed = specialtyOptions.options;
+    const keepCurrent =
+      currentSpecialty && !listed.some((option) => option.value === String(currentSpecialty.id));
+    return [
+      NO_SPECIALTY_OPTION,
+      ...listed,
+      ...(keepCurrent ? [{ value: String(currentSpecialty.id), label: currentSpecialty.name }] : []),
+    ];
+  }, [specialtyOptions.options, currentSpecialty]);
 
   const onSubmit = handleSubmit(
     useResourceFormSubmit<GymClassForm, GymClassRow>({

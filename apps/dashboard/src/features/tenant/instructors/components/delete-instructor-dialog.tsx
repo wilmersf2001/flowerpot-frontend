@@ -34,7 +34,7 @@ export function DeleteInstructorDialog({
       open={instructor !== null}
       onOpenChange={onOpenChangeAction}
       title={`Eliminar "${name}"`}
-      description="El instructor se eliminará del gimnasio. Esta acción no se puede deshacer."
+      description="El instructor se eliminará del gimnasio. Solo se puede si no tiene horarios de clase ni clases próximas asignadas."
       confirmLabel="Eliminar"
       destructive
       loading={deleteInstructor.isPending}

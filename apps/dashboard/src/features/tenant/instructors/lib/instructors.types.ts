@@ -39,7 +39,10 @@ export interface InstructorRow {
   deleted_at: string | null;
 }
 
-export type InstructorListParams = BaseListParams;
+export interface InstructorListParams extends BaseListParams {
+  /** `true` = solo activos y no eliminados (los combobox). */
+  is_active?: boolean;
+}
 
 /** Filtros extra del list (todo salvo paginación/búsqueda), para los combobox. */
 export type InstructorFilters = ListFilters<InstructorListParams>;

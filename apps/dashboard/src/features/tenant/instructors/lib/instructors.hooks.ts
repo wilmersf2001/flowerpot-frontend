@@ -4,7 +4,7 @@ import type { ComboboxOption } from "@repo/ui/combobox";
 import { useAsyncOptions } from "@/features/_shared/use-async-options";
 import { instructorsApi } from "./instructors.api";
 import { instructorKeys } from "./instructors.keys";
-import { CreateInstructorInput, InstructorListParams, InstructorRow, UpdateInstructorInput } from "./instructors.types";
+import { CreateInstructorInput, InstructorFilters, InstructorListParams, InstructorRow, UpdateInstructorInput } from "./instructors.types";
 
 export { useStaffOptions } from "@/features/tenant/staff";
 export { useSpecialtyOptions } from "@/features/tenant/specialties";
@@ -102,10 +102,10 @@ const toInstructorOption = (instructor: InstructorRow): ComboboxOption => ({
 });
 
 /** Opciones asíncronas de instructor (buscador por nombre o DNI) para combobox. */
-export function useInstructorOptions(enabled = true) {
+export function useInstructorOptions(enabled = true, filters: InstructorFilters = {}) {
   return useAsyncOptions<InstructorRow>({
-    queryKey: instructorKeys.options,
-    fetchPage: ({ search, page }) => instructorsApi.list({ search, page, perPage: 20 }),
+    queryKey: (search) => instructorKeys.options(search, filters),
+    fetchPage: ({ search, page }) => instructorsApi.list({ search, page, perPage: 20, ...filters }),
     toOption: toInstructorOption,
     enabled,
   });

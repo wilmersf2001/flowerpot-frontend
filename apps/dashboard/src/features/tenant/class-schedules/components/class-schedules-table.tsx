@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Switch } from "@repo/ui/switch";
 import { toast } from "@repo/ui/toast";
@@ -10,6 +11,7 @@ import {
   RowActions,
   StatusBadge,
   ACTIVE_MAP,
+  ConfirmDialog,
   type Column,
   type DataTablePagination,
   type StatusMap,
@@ -92,13 +94,26 @@ export function ClassSchedulesTable({
   const restoreSchedule = useRestoreClassSchedule();
   const pendingId = toggleActive.isPending ? toggleActive.variables.id : undefined;
 
-  function handleToggle(schedule: ClassScheduleRow) {
+  // Desactivar quita sus próximas clases: se confirma antes. Activar no.
+  const [toDeactivate, setToDeactivate] = useState<ClassScheduleRow | null>(null);
+
+  function toggle(schedule: ClassScheduleRow) {
     toggleActive.mutate(schedule, {
-      onSuccess: (updated) =>
-        toast.success(updated.is_active ? "Horario activado." : "Horario desactivado."),
+      onSuccess: (updated) => {
+        toast.success(updated.is_active ? "Horario activado." : "Horario desactivado.");
+        setToDeactivate(null);
+      },
       onError: (err) =>
         toast.error(err instanceof ApiError ? err.message : "No se pudo cambiar el estado del horario."),
     });
+  }
+
+  function handleToggle(schedule: ClassScheduleRow) {
+    if (schedule.is_active) {
+      setToDeactivate(schedule);
+    } else {
+      toggle(schedule);
+    }
   }
 
   function handleRestore(schedule: ClassScheduleRow) {
@@ -136,41 +151,53 @@ export function ClassSchedulesTable({
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      rows={rows}
-      isLoading={isLoading}
-      emptyMessage={emptyMessage}
-      pagination={pagination}
-      rowActions={(row) => {
-        const isDeleted = Boolean(row.deleted_at);
-        return (
-          <RowActions
-            label="Acciones del horario"
-            actions={[
-              isDeleted
-                ? {
-                    label: "Restaurar",
-                    icon: RotateCcw,
-                    disabled: restoreSchedule.isPending && restoreSchedule.variables === row.id,
-                    onSelect: () => handleRestore(row),
-                  }
-                : {
-                    label: "Editar",
-                    icon: Pencil,
-                    onSelect: () => onEditAction(row),
-                  },
-              !isDeleted && {
-                label: "Eliminar",
-                icon: Trash2,
-                variant: "destructive",
-                separatorBefore: true,
-                onSelect: () => onDeleteAction(row),
-              },
-            ]}
-          />
-        );
-      }}
-    />
+    <>
+      <DataTable
+        columns={columns}
+        rows={rows}
+        isLoading={isLoading}
+        emptyMessage={emptyMessage}
+        pagination={pagination}
+        rowActions={(row) => {
+          const isDeleted = Boolean(row.deleted_at);
+          return (
+            <RowActions
+              label="Acciones del horario"
+              actions={[
+                isDeleted
+                  ? {
+                      label: "Restaurar",
+                      icon: RotateCcw,
+                      disabled: restoreSchedule.isPending && restoreSchedule.variables === row.id,
+                      onSelect: () => handleRestore(row),
+                    }
+                  : {
+                      label: "Editar",
+                      icon: Pencil,
+                      onSelect: () => onEditAction(row),
+                    },
+                !isDeleted && {
+                  label: "Eliminar",
+                  icon: Trash2,
+                  variant: "destructive",
+                  separatorBefore: true,
+                  onSelect: () => onDeleteAction(row),
+                },
+              ]}
+            />
+          );
+        }}
+      />
+      <ConfirmDialog
+        open={toDeactivate !== null}
+        onOpenChange={(open) => !open && setToDeactivate(null)}
+        title="Desactivar horario"
+        description="Se quitarán sus próximas clases. Si alguna tiene inscritos, sus inscripciones se cancelan y las clases sueltas pagadas se devuelven. Las clases pasadas no cambian."
+        confirmLabel="Desactivar"
+        destructive
+        loading={toggleActive.isPending}
+        onConfirm={() => toDeactivate && toggle(toDeactivate)}
+      />
+    </>
   );
 }

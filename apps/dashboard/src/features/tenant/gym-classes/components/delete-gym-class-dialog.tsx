@@ -33,7 +33,7 @@ export function DeleteGymClassDialog({
       open={gymClass !== null}
       onOpenChange={onOpenChangeAction}
       title={`Eliminar "${gymClass?.name ?? ""}"`}
-      description="La clase se eliminará del catálogo. Esta acción no se puede deshacer."
+      description="La clase se eliminará del catálogo. Solo se puede si no tiene horarios; si solo dejó de dictarse, desactívala."
       confirmLabel="Eliminar"
       destructive
       loading={deleteGymClass.isPending}

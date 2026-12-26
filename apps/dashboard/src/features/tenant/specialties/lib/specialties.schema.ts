@@ -3,8 +3,8 @@ import { boundedText, optionalText } from "@/features/_shared/form-schema";
 import type { CreateSpecialtyInput, SpecialtyRow, UpdateSpecialtyInput } from "./specialties.types";
 
 export const specialtyFormSchema = z.object({
-  name: boundedText("El nombre", { max: 120 }),
-  description: optionalText(500),
+  name: boundedText("El nombre", { min: 2, max: 100 }),
+  description: optionalText(255),
 });
 
 export type SpecialtyForm = z.infer<typeof specialtyFormSchema>;

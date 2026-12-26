@@ -28,6 +28,7 @@ async function list(params: SpecialtyListParams = {}): Promise<Paginated<Special
       page: params.page ?? 1,
       per_page: params.perPage ?? SPECIALTIES_PER_PAGE,
       search: search ? search : undefined,
+      is_active: params.is_active,
     },
   });
   const page = unwrapPaginated<Record<string, unknown>>(data);

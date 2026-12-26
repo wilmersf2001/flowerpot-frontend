@@ -13,7 +13,10 @@ export interface SpecialtyRow {
   deleted_at: string | null;
 }
 
-export type SpecialtyListParams = BaseListParams;
+export interface SpecialtyListParams extends BaseListParams {
+  /** `true` = solo activos y no eliminados (los combobox). */
+  is_active?: boolean;
+}
 
 /** Filtros extra del list (todo salvo paginación/búsqueda), para los combobox. */
 export type SpecialtyFilters = ListFilters<SpecialtyListParams>;

@@ -1,16 +1,28 @@
 import { z } from "zod";
 import { optionalText, requiredText } from "@/features/_shared/form-schema";
+import { localDateOffset } from "@/features/_shared/format";
 import type { CreateInstructorInput, InstructorRow, UpdateInstructorInput } from "./instructors.types";
+
+/** Como la fecha de ingreso del personal: hasta 30 días adelante. */
+const FECHA_INICIO_MAX_DAYS_AHEAD = 30;
 
 export const instructorFormSchema = z.object({
   staff_id: requiredText("El personal"),
   bio: optionalText(2000),
   tarifa_por_clase: optionalText(20).refine(
     (value) =>
-      value === "" || (Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 9999.99),
-    "La tarifa debe ser un número válido.",
+      value === "" ||
+      (/^\d+(\.\d{1,2})?$/.test(value) && Number(value) >= 0 && Number(value) <= 9999.99),
+    "La tarifa debe ser un monto de 0 a S/ 9,999.99 (máximo 2 decimales).",
   ),
-  fecha_inicio: z.string().trim(),
+  /** Igual que el backend: hasta 30 días adelante (y no antes de su ingreso, eso lo valida la API). */
+  fecha_inicio: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || value <= localDateOffset(FECHA_INICIO_MAX_DAYS_AHEAD),
+      "La fecha de inicio no puede ser de dentro de más de 30 días.",
+    ),
   specialty_ids: z.array(z.string()),
 });
 

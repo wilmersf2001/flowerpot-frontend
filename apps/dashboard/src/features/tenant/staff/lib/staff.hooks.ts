@@ -11,6 +11,7 @@ import { staffApi } from "./staff.api";
 import { staffKeys } from "./staff.keys";
 import {
   CreateStaffInput,
+  StaffFilters,
   StaffListParams,
   StaffRow,
   UpdateStaffInput,
@@ -112,11 +113,11 @@ const toStaffOption = (staff: StaffRow): ComboboxOption => ({
 });
 
 /** Opciones asíncronas de personal (buscador por nombre/DNI) para combobox. */
-export function useStaffOptions(enabled = true) {
+export function useStaffOptions(enabled = true, filters: StaffFilters = {}) {
   return useAsyncOptions<StaffRow>({
-    queryKey: staffKeys.options,
+    queryKey: (search) => staffKeys.options(search, filters),
     fetchPage: ({ search, page }) =>
-      staffApi.list({ search, page, perPage: 20 }),
+      staffApi.list({ search, page, perPage: 20, ...filters }),
     toOption: toStaffOption,
     enabled,
   });

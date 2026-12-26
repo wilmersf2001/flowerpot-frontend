@@ -22,7 +22,10 @@ export interface GymClassRow {
   deleted_at: string | null;
 }
 
-export type GymClassListParams = BaseListParams;
+export interface GymClassListParams extends BaseListParams {
+  /** `true` = solo activos y no eliminados (los combobox). */
+  is_active?: boolean;
+}
 
 /** Filtros extra del list (todo salvo paginación/búsqueda), para los combobox. */
 export type GymClassFilters = ListFilters<GymClassListParams>;

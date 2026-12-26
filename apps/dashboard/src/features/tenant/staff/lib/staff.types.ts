@@ -28,6 +28,8 @@ export interface StaffRow {
 }
 
 export interface StaffListParams extends BaseListParams {
+  /** `true` = solo activos y no eliminados (los combobox). */
+  is_active?: boolean;
   /** Sede activa (switcher global). `useMembers` la inyecta; no la pasa la página. */
   branch_id?: string | null;
   /** Filtro por cargo. */

@@ -17,14 +17,39 @@ import {
   toUpdateClassSessionInput,
   type ClassSessionForm,
 } from "../lib/class-sessions.schema";
-import type { ClassSessionRow } from "../lib/class-sessions.types";
+import type { ClassSessionRow, ClassSessionStatus } from "../lib/class-sessions.types";
 
 const FORM_ID = "class-session-form";
 
-const STATUS_OPTIONS: ComboboxOption[] = CLASS_SESSION_STATUSES.map((status) => ({
-  value: status,
-  label: CLASS_SESSION_STATUS_LABELS[status],
-}));
+/** Instante local de `YYYY-MM-DD` + `HH:MM[:SS]`. */
+function sessionMoment(date: string, time: string): Date {
+  return new Date(`${date}T${time.length === 5 ? `${time}:00` : time}`);
+}
+
+/**
+ * Estados que el backend acepta desde el actual: una programada se cancela
+ * antes de terminar y se marca completada una vez empezada; completada y
+ * cancelada son finales.
+ */
+function statusOptionsFor(session: ClassSessionRow | null): ComboboxOption[] {
+  let allowed: ClassSessionStatus[] = [...CLASS_SESSION_STATUSES];
+  if (session) {
+    if (session.status !== "scheduled") {
+      allowed = [session.status];
+    } else {
+      const now = new Date();
+      const started = sessionMoment(session.session_date, session.start_time) <= now;
+      const ended = sessionMoment(session.session_date, session.end_time) <= now;
+      allowed = ["scheduled"];
+      if (!ended) allowed.push("cancelled");
+      if (started) allowed.push("completed");
+    }
+  }
+  return allowed.map((status) => ({ value: status, label: CLASS_SESSION_STATUS_LABELS[status] }));
+}
+
+/** Solo se asignan instructores en actividad. */
+const ACTIVE_ONLY = { is_active: true };
 
 /** `HH:MM:SS` -> `HH:MM`. */
 function formatTime(value: string): string {
@@ -46,7 +71,8 @@ export function ClassSessionFormDialog({
   onOpenChangeAction: (open: boolean) => void;
 }) {
   const updateSession = useUpdateClassSession();
-  const instructorOptions = useInstructorOptions(open);
+  const instructorOptions = useInstructorOptions(open, ACTIVE_ONLY);
+  const statusOptions = useMemo(() => statusOptionsFor(session), [session]);
 
   const form = useForm<ClassSessionForm>({
     resolver: zodResolver(classSessionFormSchema),
@@ -95,7 +121,7 @@ export function ClassSessionFormDialog({
       onOpenChange={onOpenChangeAction}
       className="max-w-lg"
       title="Editar sesión"
-      description="Cancela la sesión o reasigna el instructor de este día puntual."
+      description="Reasigna el instructor de este día, cancela la clase o márcala como completada una vez empezada. Una clase cancelada ya no se modifica."
       footer={
         <>
           <Button
@@ -158,7 +184,7 @@ export function ClassSessionFormDialog({
                   id="class-session-status"
                   value={field.value}
                   onValueChange={field.onChange}
-                  options={STATUS_OPTIONS}
+                  options={statusOptions}
                   aria-invalid={errors.status ? true : undefined}
                 />
               )}

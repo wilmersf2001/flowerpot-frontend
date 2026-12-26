@@ -34,7 +34,7 @@ export function DeleteSpecialtyDialog({
       open={specialty !== null}
       onOpenChange={onOpenChangeAction}
       title={`Eliminar "${specialty?.name ?? ""}"`}
-      description="La especialidad se eliminará del gimnasio. Esta acción no se puede deshacer."
+      description="La especialidad se eliminará del gimnasio. Solo se puede si ninguna clase ni instructor la usa; si no, desactívala."
       confirmLabel="Eliminar"
       destructive
       loading={deleteSpecialty.isPending}

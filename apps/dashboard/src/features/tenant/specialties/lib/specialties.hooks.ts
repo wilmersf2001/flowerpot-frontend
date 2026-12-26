@@ -6,6 +6,7 @@ import { specialtiesApi } from "./specialties.api";
 import { specialtyKeys } from "./specialties.keys";
 import {
   CreateSpecialtyInput,
+  SpecialtyFilters,
   SpecialtyListParams,
   SpecialtyRow,
   UpdateSpecialtyInput,
@@ -95,10 +96,10 @@ const toSpecialtyOption = (specialty: SpecialtyRow): ComboboxOption => ({
 });
 
 /** Opciones asíncronas de especialidad (buscador por nombre) para combobox. */
-export function useSpecialtyOptions(enabled = true) {
+export function useSpecialtyOptions(enabled = true, filters: SpecialtyFilters = {}) {
   return useAsyncOptions<SpecialtyRow>({
-    queryKey: specialtyKeys.options,
-    fetchPage: ({ search, page }) => specialtiesApi.list({ search, page, perPage: 20 }),
+    queryKey: (search) => specialtyKeys.options(search, filters),
+    fetchPage: ({ search, page }) => specialtiesApi.list({ search, page, perPage: 20, ...filters }),
     toOption: toSpecialtyOption,
     enabled,
   });

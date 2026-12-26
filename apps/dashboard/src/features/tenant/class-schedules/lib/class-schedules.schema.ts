@@ -15,14 +15,32 @@ export const classScheduleFormSchema = z
     start_time: requiredText("La hora de inicio"),
     end_time: requiredText("La hora de fin"),
     max_capacity: optionalText(10).refine(
-      (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) >= 1),
-      "El cupo debe ser un número válido.",
+      (value) => value === "" || (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 500),
+      "El cupo debe ser un número entero entre 1 y 500.",
     ),
   })
   .refine((data) => !data.start_time || !data.end_time || data.end_time > data.start_time, {
     message: "La hora de fin debe ser posterior a la hora de inicio.",
     path: ["end_time"],
-  });
+  })
+  .refine(
+    (data) =>
+      !data.start_time ||
+      !data.end_time ||
+      data.end_time <= data.start_time ||
+      minutesBetween(data.start_time, data.end_time) <= MAX_SCHEDULE_MINUTES,
+    { message: "Un horario no puede durar más de 4 horas.", path: ["end_time"] },
+  );
+
+/** Igual que el backend: un horario dura como máximo 4 horas (y al menos lo que dura la clase). */
+const MAX_SCHEDULE_MINUTES = 240;
+
+/** Minutos entre dos horas `HH:MM` del mismo día. */
+function minutesBetween(start: string, end: string): number {
+  const [sh = 0, sm = 0] = start.split(":").map(Number);
+  const [eh = 0, em = 0] = end.split(":").map(Number);
+  return eh * 60 + em - (sh * 60 + sm);
+}
 
 export type ClassScheduleForm = z.infer<typeof classScheduleFormSchema>;
 

@@ -4,10 +4,10 @@ import type { CreateGymClassInput, GymClassRow, UpdateGymClassInput } from "./gy
 
 export const gymClassFormSchema = z.object({
   specialty_id: z.string(),
-  name: boundedText("El nombre", { max: 255 }),
+  name: boundedText("El nombre", { min: 2, max: 100 }),
   description: optionalText(2000),
-  duration_minutes: numericText("La duración", { min: 1 }),
-  max_capacity: numericText("El cupo", { min: 1 }),
+  duration_minutes: numericText("La duración", { min: 5, max: 240, decimals: 0 }),
+  max_capacity: numericText("El cupo", { min: 1, max: 500, decimals: 0 }),
   /** Vacío = la clase no admite clase suelta. */
   drop_in_price: z
     .string()
@@ -15,8 +15,8 @@ export const gymClassFormSchema = z.object({
     .refine((value) => {
       if (value === "") return true;
       const n = Number(value);
-      return Number.isFinite(n) && n > 0 && /^\d+(\.\d{1,2})?$/.test(value);
-    }, "El precio debe ser mayor a 0 (máximo 2 decimales)."),
+      return Number.isFinite(n) && n > 0 && n <= 9999.99 && /^\d+(\.\d{1,2})?$/.test(value);
+    }, "El precio debe ser mayor a 0 y hasta S/ 9,999.99 (máximo 2 decimales)."),
 });
 
 export type GymClassForm = z.infer<typeof gymClassFormSchema>;

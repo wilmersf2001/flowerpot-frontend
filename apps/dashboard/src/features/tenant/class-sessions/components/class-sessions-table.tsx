@@ -134,7 +134,8 @@ export function ClassSessionsTable({
               icon: Users,
               onSelect: () => onEnrollmentsAction(row),
             },
-            {
+            // Una clase cancelada ya no se modifica (sus inscritos se anularon).
+            row.status !== "cancelled" && {
               label: "Editar",
               icon: Pencil,
               onSelect: () => onEditAction(row),

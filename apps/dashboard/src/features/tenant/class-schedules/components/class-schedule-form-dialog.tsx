@@ -41,6 +41,10 @@ const DAY_OPTIONS: ComboboxOption[] = DAY_OF_WEEK_OPTIONS.map((day) => ({
   label: day.label,
 }));
 
+/** Solo se programan clases, instructores y sedes en actividad. */
+const ACTIVE_ONLY = { is_active: true };
+const ACTIVE_BRANCHES = { is_active: 1 } as const;
+
 /**
  * Diálogo de horario recurrente. Sin `schedule` es "Nuevo horario" (POST); con
  * `schedule` es "Editar horario" (PATCH). Controlado por el padre.
@@ -58,9 +62,9 @@ export function ClassScheduleFormDialog({
   const isEdit = schedule !== null;
   const createSchedule = useCreateClassSchedule();
   const updateSchedule = useUpdateClassSchedule();
-  const gymClassOptions = useGymClassOptions(open);
-  const instructorOptions = useInstructorOptions(open);
-  const branchOptions = useBranchOptions(open);
+  const gymClassOptions = useGymClassOptions(open, ACTIVE_ONLY);
+  const instructorOptions = useInstructorOptions(open, ACTIVE_ONLY);
+  const branchOptions = useBranchOptions(open, ACTIVE_BRANCHES);
 
   const form = useForm<ClassScheduleForm>({
     resolver: zodResolver(classScheduleFormSchema),

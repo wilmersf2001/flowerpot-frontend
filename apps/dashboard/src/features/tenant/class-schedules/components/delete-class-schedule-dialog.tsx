@@ -33,7 +33,7 @@ export function DeleteClassScheduleDialog({
       open={schedule !== null}
       onOpenChange={onOpenChangeAction}
       title="Eliminar horario"
-      description="El horario recurrente se eliminará. Las sesiones ya generadas no cambian. Esta acción no se puede deshacer."
+      description="El horario y sus próximas clases se eliminarán. Si alguna tiene inscritos, sus inscripciones se cancelan y las clases sueltas pagadas se devuelven. Las clases pasadas no cambian."
       confirmLabel="Eliminar"
       destructive
       loading={deleteSchedule.isPending}

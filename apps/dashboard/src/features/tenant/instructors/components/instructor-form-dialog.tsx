@@ -35,6 +35,9 @@ import type { InstructorRow } from "../lib/instructors.types";
 
 const FORM_ID = "instructor-form";
 
+/** Solo personal y especialidades en actividad. */
+const ACTIVE_ONLY = { is_active: true };
+
 /**
  * Diálogo de instructor. Sin `instructor` es "Nuevo instructor" (POST); con
  * `instructor` es "Editar instructor" (PATCH). El personal (`staff_id`) es
@@ -53,8 +56,8 @@ export function InstructorFormDialog({
   const isEdit = instructor !== null;
   const createInstructor = useCreateInstructor();
   const updateInstructor = useUpdateInstructor();
-  const staffOptions = useStaffOptions(open && !isEdit);
-  const specialtyOptions = useSpecialtyOptions(open);
+  const staffOptions = useStaffOptions(open && !isEdit, ACTIVE_ONLY);
+  const specialtyOptions = useSpecialtyOptions(open, ACTIVE_ONLY);
 
   const form = useForm<InstructorForm>({
     resolver: zodResolver(instructorFormSchema),
@@ -86,10 +89,21 @@ export function InstructorFormDialog({
     [instructor],
   );
 
-  const specialtyStaticOptions: ComboboxOption[] = useMemo(
-    () => specialtyOptions.options,
-    [specialtyOptions.options],
-  );
+  // Al editar, sus especialidades actuales se conservan aunque ya estén desactivadas.
+  const currentSpecialties = instructor?.specialties;
+  const specialtyStaticOptions: ComboboxOption[] = useMemo(() => {
+    const listed = specialtyOptions.options;
+    const missing = (currentSpecialties ?? [])
+      .filter(
+        (specialty) =>
+          !listed.some((option) => option.value === String(specialty.id)),
+      )
+      .map((specialty) => ({
+        value: String(specialty.id),
+        label: specialty.name,
+      }));
+    return [...listed, ...missing];
+  }, [specialtyOptions.options, currentSpecialties]);
 
   const onSubmit = handleSubmit(
     useResourceFormSubmit<InstructorForm, InstructorRow>({
