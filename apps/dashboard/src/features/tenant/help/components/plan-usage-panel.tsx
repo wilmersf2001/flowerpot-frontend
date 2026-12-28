@@ -30,19 +30,22 @@ export function PlanUsagePanel() {
   }
 
   const { subscription, usage: used, features, plans } = usage.data;
+  const expired = subscription?.status === "expired";
 
   return (
     <section className="flex flex-col gap-4">
       <div className="rounded-xl border p-5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-lg font-semibold">Plan {subscription?.plan ?? "sin suscripción"}</h2>
-          {subscription?.is_trial ? <Badge tone="info">Prueba gratis</Badge> : null}
-          {subscription && !subscription.is_trial ? <Badge tone="success">Activo</Badge> : null}
+          {subscription?.is_trial && !expired ? <Badge tone="info">Prueba gratis</Badge> : null}
+          {expired ? <Badge tone="danger">Vencido</Badge> : null}
+          {subscription && !expired && !subscription.is_trial ? <Badge tone="success">Activo</Badge> : null}
         </div>
         {subscription ? (
           <p className="mt-1 text-sm text-muted-foreground">
-            {subscription.is_trial ? "Tu prueba termina" : "Vigente hasta"} el {formatDate(subscription.ends_at)} ·{" "}
-            {subscription.days_remaining} día(s) restantes
+            {expired ? "Venció" : subscription.is_trial ? "Tu prueba termina" : "Vigente hasta"} el{" "}
+            {formatDate(subscription.ends_at)}
+            {!expired ? ` · ${subscription.days_remaining} día(s) restantes` : ""}
             {!subscription.is_trial ? ` · ${formatMoney(subscription.price, subscription.currency)} al mes` : ""}
           </p>
         ) : null}

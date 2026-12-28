@@ -7,6 +7,7 @@ import { NoBranchNotice } from "@/components/branch";
 import type { PanelTarget } from "@/lib/domain";
 import { NAV_BY_PANEL, TENANT_SETTINGS_NAV, type NavItem } from "./nav.config";
 import { Sidebar } from "./sidebar";
+import { SubscriptionNotice } from "./subscription-notice";
 import { Topbar } from "./topbar";
 
 /**
@@ -64,6 +65,7 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar panel={panel} items={items} footerItems={footerItems} />
         <main className="flex-1 p-4 md:p-6">
+          {panel.kind === "tenant" ? <SubscriptionNotice /> : null}
           {panel.kind === "tenant" ? <NoBranchNotice /> : null}
           {!forbidden ? (
             children

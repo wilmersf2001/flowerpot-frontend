@@ -22,7 +22,7 @@ export const faq: HelpArticle = {
             { q: "Un socio viaja un mes. ¿Pierde sus días?", a: "No. **Congela** su membresía y los días de pausa se suman al final. Mira [Membresías](/help/membresias)." },
             { q: "¿Puedo cobrar una parte hoy y el resto después?", a: "Sí. Registra lo que pagó y elige cuándo paga el resto. Luego agregas **abonos**." },
             { q: "No veo a un socio o un pago.", a: "Revisa la **sede elegida** arriba. Solo ves lo de la sede elegida y de tus sedes." },
-            { q: "¿Qué pasa con mis datos si dejo de pagar la suscripción?", a: "Se guardan. Nadie puede entrar hasta que se renueve; al renovar todo sigue igual." },
+            { q: "¿Qué pasa con mis datos si dejo de pagar la suscripción?", a: "Se guardan. Tienes unos días de gracia para seguir trabajando; después solo puedes consultar, sin registrar ni cobrar. Al renovar todo sigue igual." },
             { q: "¿Puedo saber quién hizo un cambio?", a: "Sí, en el [Registro de actividad](/help/registro-de-actividad), que guarda los últimos 3 meses." },
             { q: "Un trabajador renunció. ¿Qué hago?", a: "Desactiva su usuario en [Usuarios](/help/usuarios-y-roles). Su historial se conserva." },
           ],

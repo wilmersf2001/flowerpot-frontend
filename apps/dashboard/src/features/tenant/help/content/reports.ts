@@ -37,7 +37,6 @@ export const reports: HelpArticle = {
             "**Contrato de trabajo e instructor:** en el menú de la persona en Personal o Instructores.",
             "**Comprobante de venta** y **orden de compra:** en sus pantallas.",
             "**Reporte de cierre de caja:** en el **Historial de cajas**.",
-            "**Reportes del Dashboard** (**Exportar PDF**): ejecutivo mensual, auditoría interna y otros.",
           ],
         },
         {

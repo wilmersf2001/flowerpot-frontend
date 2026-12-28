@@ -52,7 +52,7 @@ export const membershipPlans: HelpArticle = {
             "Pon **Nombre**, **Precio** y **Duración (días)**: 30 mensual, 90 trimestral, 365 anual.",
             "En **Días máximos de congelamiento** pon cuántos días en total puede pausar el socio. 0 = no se puede congelar.",
             "Elige el **Acceso a sedes** (mira abajo).",
-            "Marca los **Servicios incluidos** y, si quieres, cuántos usos tiene cada uno.",
+            "Marca los **Servicios incluidos**.",
             "En **Orden** pon un número: los menores aparecen primero al vender.",
             "Guarda.",
           ],

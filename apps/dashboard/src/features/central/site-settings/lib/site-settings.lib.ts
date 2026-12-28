@@ -61,12 +61,13 @@ export const SETTING_GROUPS: SettingGroup[] = [
   {
     key: "feature_flags",
     title: "Flags de la web",
-    description: "Interruptores de secciones y de la prueba gratuita.",
+    description: "Interruptores de secciones y duración de la prueba y de la gracia.",
     fields: [
       { name: "show_testimonials", label: "Mostrar testimonios", type: "checkbox" },
       { name: "show_stats", label: "Mostrar estadísticas", type: "checkbox" },
       { name: "allow_trial", label: "Permitir prueba gratuita", type: "checkbox" },
-      { name: "trial_days", label: "Días de prueba", type: "number" },
+      { name: "trial_days", label: "Días de prueba", type: "number", hint: "Se aplica a las pruebas nuevas." },
+      { name: "grace_days", label: "Días de gracia", type: "number", hint: "Cuánto sigue trabajando un gimnasio después de vencer. Luego queda en solo lectura. Vacío = 5." },
     ],
   },
 ];

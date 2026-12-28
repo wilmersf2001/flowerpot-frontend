@@ -15,6 +15,12 @@ export interface CurrentUserSubscription {
   startsAt: string;
   endsAt: string;
   daysRemaining: number;
+  /** `active` = vigente · `grace` = venció, aún puede trabajar · `read_only` = solo consultar. */
+  access: "active" | "grace" | "read_only";
+  /** Último día pagado, contando la renovación ya registrada. */
+  coveredUntil: string;
+  /** Último día de gracia; solo si ya venció. */
+  graceEndsAt: string | null;
 }
 
 export interface CurrentUser {
