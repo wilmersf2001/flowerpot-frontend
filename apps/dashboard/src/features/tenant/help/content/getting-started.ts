@@ -26,7 +26,7 @@ export const gettingStarted: HelpArticle = {
             },
             {
               q: "¿Qué pasa si se venció la suscripción del gimnasio?",
-              a: "Nadie del gimnasio puede entrar hasta que se renueve. El dueño debe comunicarse con nosotros.",
+              a: "Hay unos días de gracia para seguir trabajando con normalidad. Después el panel queda en **solo lectura**: se consulta todo, pero no se registra ni se cobra. El dueño debe comunicarse con nosotros para renovar.",
             },
             {
               q: "¿Por qué no veo todos los módulos del menú?",

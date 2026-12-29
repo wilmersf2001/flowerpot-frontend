@@ -5,10 +5,12 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@repo/ui/button";
-import type { ComboboxOption } from "@repo/ui/combobox";
+import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import {
   AppDialog,
   AsyncCombobox,
+  CURRENCY_OPTIONS,
+  DEFAULT_CURRENCY,
   DateField,
   Field,
   TextField,
@@ -66,11 +68,15 @@ export function PurchaseOrderFormDialog({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = form;
   const bind = useFieldBinder(form, "purchase-order");
   const { fields, append, remove } = useFieldArray({ control, name: "items" });
   const watchedItems = useWatch({ control, name: "items" });
+  const currency = useWatch({ control, name: "currency" }) || DEFAULT_CURRENCY;
+  const rate = Number(useWatch({ control, name: "exchange_rate" }));
+  const isForeign = currency !== DEFAULT_CURRENCY;
 
   useEffect(() => {
     if (open) reset(order ? purchaseOrderToForm(order) : purchaseOrderFormDefaults);
@@ -193,7 +199,42 @@ export function PurchaseOrderFormDialog({
           </Field>
         </div>
 
-        <DateField form={form} name="order_date" idPrefix="purchase-order" label="Fecha de la orden" />
+        <div className="grid grid-cols-3 gap-4">
+          <DateField form={form} name="order_date" idPrefix="purchase-order" label="Fecha de la orden" />
+
+          <Field label="Moneda" htmlFor="purchase-order-currency" error={errors.currency?.message}>
+            <Controller
+              control={control}
+              name="currency"
+              render={({ field }) => (
+                <Combobox
+                  id="purchase-order-currency"
+                  value={field.value}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    // Al volver a soles el tipo de cambio ya no aplica.
+                    if (value === DEFAULT_CURRENCY) setValue("exchange_rate", "");
+                  }}
+                  options={CURRENCY_OPTIONS}
+                  aria-invalid={errors.currency ? true : undefined}
+                />
+              )}
+            />
+          </Field>
+
+          {isForeign ? (
+            <TextField
+              {...bind("exchange_rate")}
+              label="Tipo de cambio"
+              hint="Soles por 1 unidad."
+              type="number"
+              inputMode="decimal"
+              min={0}
+              step="0.0001"
+              placeholder="3.3500"
+            />
+          ) : null}
+        </div>
 
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
@@ -278,9 +319,17 @@ export function PurchaseOrderFormDialog({
             })}
           </div>
 
-          <div className="flex justify-end border-t pt-3 text-sm">
-            <span className="text-muted-foreground">Total estimado:&nbsp;</span>
-            <span className="font-semibold tabular-nums">{formatMoney(total)}</span>
+          <div className="flex flex-col items-end gap-1 border-t pt-3 text-sm">
+            <div className="flex">
+              <span className="text-muted-foreground">Total estimado:&nbsp;</span>
+              <span className="font-semibold tabular-nums">{formatMoney(total, currency)}</span>
+            </div>
+            {isForeign && rate > 0 ? (
+              <div className="flex text-xs">
+                <span className="text-muted-foreground">Equivalente en soles:&nbsp;</span>
+                <span className="font-medium tabular-nums">{formatMoney(total * rate)}</span>
+              </div>
+            ) : null}
           </div>
         </div>
       </form>

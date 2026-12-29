@@ -38,7 +38,7 @@ export const yourPlan: HelpArticle = {
             },
             {
               q: "¿Qué pasa cuando termina mi prueba gratis o mi mes?",
-              a: "Si no se renueva, nadie del equipo puede volver a iniciar sesión. Tus datos se guardan. Al renovar vuelven a entrar como siempre.",
+              a: "Verás un aviso unos días antes. Si no se renueva, tienes unos días de gracia para seguir trabajando con normalidad. Después el panel queda en **solo lectura**: puedes consultar tus datos, pero no registrar ni cobrar. Al renovar todo vuelve a funcionar.",
             },
           ],
         },

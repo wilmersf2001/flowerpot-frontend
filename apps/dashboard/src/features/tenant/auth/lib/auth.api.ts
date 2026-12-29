@@ -21,6 +21,12 @@ function toCurrentUserSubscription(raw: unknown): CurrentUserSubscription | null
     startsAt: String(subscription.starts_at ?? ""),
     endsAt: String(subscription.ends_at ?? ""),
     daysRemaining: Number(subscription.days_remaining ?? 0),
+    access:
+      subscription.access === "grace" || subscription.access === "read_only"
+        ? subscription.access
+        : "active",
+    coveredUntil: String(subscription.covered_until ?? subscription.ends_at ?? ""),
+    graceEndsAt: subscription.grace_ends_at ? String(subscription.grace_ends_at) : null,
   };
 }
 

@@ -33,7 +33,14 @@ export interface PurchaseOrderRow {
   /** Fecha pura `YYYY-MM-DD`. */
   order_date: string;
   status: PurchaseOrderStatus;
+  /** Moneda de la orden (`PEN`, `USD`, …). */
+  currency: string;
+  /** Soles por 1 unidad de la moneda de la orden; `null` si es en soles. */
+  exchange_rate: number | null;
+  /** Total (con IGV) en la moneda de la orden. */
   total: number;
+  /** Total convertido a soles con el tipo de cambio de la orden. */
+  total_pen: number;
   supplier_id: number;
   supplier: PurchaseOrderPartyRef | null;
   branch_id: number;
@@ -72,6 +79,9 @@ export interface CreatePurchaseOrderInput {
   supplier_id: number;
   branch_id: number;
   order_date: string;
+  currency: string;
+  /** Obligatorio si `currency` no es soles. */
+  exchange_rate?: number;
   items: PurchaseOrderItemInput[];
 }
 

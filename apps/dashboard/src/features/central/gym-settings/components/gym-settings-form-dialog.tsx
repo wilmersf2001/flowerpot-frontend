@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
+import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import {
   AppDialog,
+  Field,
   TextField,
   useFieldBinder,
   useResourceFormSubmit,
@@ -22,6 +24,9 @@ import {
 } from "../lib/gym-settings.schema";
 
 const FORM_ID = "gym-settings-form";
+
+// Monedas soportadas (el backend solo acepta PEN; agregar aquí al habilitar más).
+const CURRENCY_OPTIONS: ComboboxOption[] = [{ value: "PEN", label: "PEN — Sol peruano" }];
 
 /**
  * Diálogo "Editar configuración". El padre pasa la fila a editar (o `null`
@@ -45,7 +50,8 @@ export function GymSettingsFormDialog({
     handleSubmit,
     reset,
     register,
-    formState: { isSubmitting },
+    control,
+    formState: { isSubmitting, errors },
   } = form;
   const bind = useFieldBinder(form, "gym-settings");
 
@@ -132,19 +138,32 @@ export function GymSettingsFormDialog({
             placeholder="3.5"
           />
 
-          <TextField
-            {...bind("currency")}
+          <Field
             label="Moneda"
-            placeholder="PEN"
-            maxLength={3}
-            className="uppercase"
-          />
+            htmlFor="gym-settings-currency"
+            error={errors.currency?.message}
+          >
+            <Controller
+              control={control}
+              name="currency"
+              render={({ field }) => (
+                <Combobox
+                  id="gym-settings-currency"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  options={CURRENCY_OPTIONS}
+                  aria-invalid={errors.currency ? true : undefined}
+                />
+              )}
+            />
+          </Field>
         </div>
 
         <TextField
           {...bind("timezone")}
           label="Zona horaria"
-          placeholder="America/Lima"
+          hint="Por ahora solo Perú."
+          readOnly
         />
       </form>
     </AppDialog>

@@ -4,6 +4,7 @@ import { BranchSwitcher } from "@/components/branch";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { HelpButton } from "@/features/tenant/help";
+import { CommandPalette } from "./command-palette";
 import { MobileNav } from "./mobile-nav";
 import type { NavItem } from "./nav.config";
 import { PlanBadge } from "./plan-badge";
@@ -45,6 +46,7 @@ export function Topbar({
         ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        <CommandPalette items={items} footerItems={footerItems} />
         {panel.kind === "tenant" ? <HelpButton /> : null}
         <ThemeToggle />
         <div className="hidden w-32 md:block">

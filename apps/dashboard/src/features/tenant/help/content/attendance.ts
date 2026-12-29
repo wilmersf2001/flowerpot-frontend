@@ -5,7 +5,7 @@ export const attendance: HelpArticle = {
   title: "Asistencia y Check-in",
   summary: "Controla quién entra: con el QR del socio, a mano o con el lector de huella o rostro.",
   category: "daily",
-  permissions: ["checkin.view", "attendance.view"],
+  permissions: ["checkin.scan", "attendance.view"],
   routes: ["/check-in", "/attendance"],
   keywords: ["entrada", "ingreso", "qr", "escanear", "cámara", "celular", "huella", "rostro", "zkteco", "lector", "asistencia", "puerta", "acceso", "calendario", "hora pico"],
   related: ["socios", "membresias", "visitas", "pagos"],

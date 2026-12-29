@@ -246,7 +246,6 @@ todo funciona abriendo `http://admin.localhost:3001` y
 |---|---|---|---|---|
 | `POST /admin/login` | `adminAuth.login` | `{ email, password }` | `{ data: { user, token, token_type } }` | Login SaaS ✅ usado |
 | `POST /admin/logout` | `adminAuth.logout` | — | `{ message, data: null }` | Logout SaaS ✅ usado |
-| `POST /admin/register` | `adminAuth.register` | `UserRequest` | igual que login | Registro SaaS (no usado) |
 | `POST /auth/login` | `auth.login` | `{ email, password }` + `X-Tenant` | `{ data: { user, token, token_type } }` | Login tenant ✅ usado |
 | `POST /auth/logout` | `auth.logout` | `X-Tenant` | `{ message }` | Logout tenant ✅ usado |
 | `GET /auth/me` | `auth.me` | `X-Tenant` | `{ data: UserResource }` | Rehidratar sesión tenant ❌ pendiente |

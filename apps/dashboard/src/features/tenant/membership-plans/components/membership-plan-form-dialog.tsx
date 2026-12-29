@@ -5,7 +5,6 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/button";
 import { Combobox } from "@repo/ui/combobox";
-import { Input } from "@repo/ui/input";
 import {
   AppDialog,
   CURRENCY_OPTIONS,
@@ -78,7 +77,8 @@ export function MembershipPlanFormDialog({
     [serviceOptions.options],
   );
 
-  // Un servicio elegido = una fila con su cupo (`quota`).
+  // Un servicio elegido = una fila. Su cupo (`quota`) no se muestra: el sistema
+  // aún no descuenta usos. Si el plan ya tenía uno, se conserva al guardar.
   const branchAccess = useWatch({ control, name: "branch_access" });
   const selectedServices = useWatch({ control, name: "services" });
   const [durationDays, freezeDays] = useWatch({
@@ -319,7 +319,7 @@ export function MembershipPlanFormDialog({
               ? errors.services.message
               : undefined
           }
-          hint="Opcional. Define el cupo de usos de cada servicio."
+          hint="Opcional."
         >
           <MultiCombobox
             id="membership-plan-services"
@@ -343,35 +343,6 @@ export function MembershipPlanFormDialog({
             placeholder="Selecciona los servicios…"
           />
         </Field>
-
-        {selectedServices.length > 0 ? (
-          <div className="flex flex-col gap-2 rounded-md border p-3">
-            {selectedServices.map((row, index) => (
-              <div key={row.id} className="flex items-center gap-3">
-                <span className="flex-1 truncate text-sm">
-                  {serviceNames.get(row.id) ?? row.name}
-                </span>
-                <div className="w-40">
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    step="1"
-                    placeholder="Ilimitado"
-                    aria-label={`Cupo de ${row.name}`}
-                    aria-invalid={errors.services?.[index]?.quota ? true : undefined}
-                    {...register(`services.${index}.quota`)}
-                  />
-                </div>
-              </div>
-            ))}
-            {errors.services?.some?.((item) => item?.quota) ? (
-              <p className="text-xs text-destructive">
-                El cupo debe ser un entero mayor o igual a 0.
-              </p>
-            ) : null}
-          </div>
-        ) : null}
 
         {isEdit ? (
           <label className="flex items-center gap-2 text-sm">
