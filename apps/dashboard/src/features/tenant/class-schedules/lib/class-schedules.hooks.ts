@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSelectedBranch } from "@/components/branch";
 import type { Paginated } from "@repo/types";
 import { classSchedulesApi } from "./class-schedules.api";
 import { classScheduleKeys } from "./class-schedules.keys";
@@ -9,12 +10,19 @@ import {
   UpdateClassScheduleInput,
 } from "./class-schedules.types";
 
-/** Lista paginada de horarios recurrentes, con filtros opcionales. */
-export function useClassSchedules(params: ClassScheduleListParams = {}) {
+/**
+ * Lista paginada de horarios recurrentes, con filtros opcionales.
+ * Se filtra por la sede activa del switcher global; la página no la pasa.
+ * Deshabilitada hasta tener sede, para no listar registros de otras sedes.
+ */
+export function useClassSchedules(params: Omit<ClassScheduleListParams, "branch_id"> = {}) {
+  const { selectedBranchId } = useSelectedBranch();
+  const listParams: ClassScheduleListParams = { ...params, branch_id: selectedBranchId ?? undefined };
   return useQuery({
-    queryKey: classScheduleKeys.list(params),
-    queryFn: () => classSchedulesApi.list(params),
+    queryKey: classScheduleKeys.list(listParams),
+    queryFn: () => classSchedulesApi.list(listParams),
     placeholderData: keepPreviousData,
+    enabled: selectedBranchId != null,
   });
 }
 

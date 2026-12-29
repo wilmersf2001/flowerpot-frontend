@@ -6,13 +6,11 @@ import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import { DatePicker } from "@repo/ui/date-picker";
 import { AsyncCombobox, ResourceHeader, toLocalDate } from "@/features/_shared";
 import { useProductOptions } from "@/features/tenant/products";
-import { useBranchOptions } from "@/features/tenant/branches";
 import { STOCK_MOVEMENT_TYPES } from "./lib/stock-movements.constants";
 import { useStockMovements } from "./lib/stock-movements.hooks";
 import { StockMovementsTable } from "./components/stock-movements-table";
 
 const ALL_PRODUCTS_OPTION: ComboboxOption = { value: "", label: "Todos los productos" };
-const ALL_BRANCHES_OPTION: ComboboxOption = { value: "", label: "Todas las sedes" };
 
 const TYPE_OPTIONS: ComboboxOption[] = [
   { value: "", label: "Todos los tipos" },
@@ -27,19 +25,16 @@ type StockMovementTypeFilter = "" | (typeof STOCK_MOVEMENT_TYPES)[number];
 /** Pestaña "Movimientos": historial de auditoría del stock (Kardex), solo lectura. */
 export function StockMovementsPage() {
   const [productId, setProductId] = useState("");
-  const [branchId, setBranchId] = useState("");
   const [type, setType] = useState<StockMovementTypeFilter>("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const { page, setPage, perPage, setPerPage } = usePagination();
 
   const productOptions = useProductOptions(true);
-  const branchOptions = useBranchOptions(true);
 
   const movements = useStockMovements({
     page, perPage,
     product_id: productId || undefined,
-    branch_id: branchId || undefined,
     type: type || undefined,
     date_from: dateFrom || undefined,
     // El backend filtra `created_at <=` con hora; sin hora se pierde el día completo.
@@ -54,7 +49,7 @@ export function StockMovementsPage() {
     };
   }
 
-  const hasFilters = Boolean(productId || branchId || type || dateFrom || dateTo);
+  const hasFilters = Boolean(productId || type || dateFrom || dateTo);
 
   return (
     <div className="flex flex-col gap-6">
@@ -72,15 +67,6 @@ export function StockMovementsPage() {
           selectedOption={ALL_PRODUCTS_OPTION}
           placeholder="Producto"
           searchPlaceholder="Buscar producto…"
-        />
-        <AsyncCombobox
-          className="w-48"
-          value={branchId}
-          onValueChange={withPageReset(setBranchId)}
-          source={branchOptions}
-          selectedOption={ALL_BRANCHES_OPTION}
-          placeholder="Sede"
-          searchPlaceholder="Buscar sede…"
         />
         <Combobox
           className="w-48"

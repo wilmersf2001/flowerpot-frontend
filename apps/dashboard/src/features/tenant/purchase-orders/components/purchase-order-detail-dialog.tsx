@@ -2,6 +2,7 @@
 
 import { AppDialog, EM_DASH, formatDate, formatDateTime, formatMoney } from "@/features/_shared";
 import type { PurchaseOrderRow } from "../lib/purchase-orders.types";
+import { DOCUMENT_TYPE_LABEL } from "./receive-purchase-order-dialog";
 
 /** Detalle de solo lectura de una orden de compra: cabecera + líneas. */
 export function PurchaseOrderDetailDialog({
@@ -40,6 +41,14 @@ export function PurchaseOrderDetailDialog({
               <p className="text-xs text-muted-foreground">Registrada por</p>
               <p className="font-medium">{order.recorded_by?.name ?? EM_DASH}</p>
             </div>
+            {order.document_number ? (
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {order.document_type ? DOCUMENT_TYPE_LABEL[order.document_type] : "Comprobante"}
+                </p>
+                <p className="font-medium">{order.document_number}</p>
+              </div>
+            ) : null}
           </div>
 
           <div className="rounded-xl border">

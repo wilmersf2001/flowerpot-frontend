@@ -14,7 +14,7 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useActiveBranchOptions } from "@/features/tenant/branches";
 import { useUpdateDevice } from "../lib/devices.hooks";
 import {
   DEVICE_FORM_FIELDS,
@@ -38,7 +38,7 @@ export function DeviceFormDialog({
 }) {
   const open = device !== null;
   const updateDevice = useUpdateDevice();
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useActiveBranchOptions(open);
 
   // La sede actual puede no venir en la 1ª página de resultados.
   const selectedBranch: ComboboxOption | null =

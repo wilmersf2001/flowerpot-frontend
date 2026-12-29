@@ -59,11 +59,6 @@ const baseColumns: Column<ClassScheduleRow>[] = [
     ),
   },
   {
-    key: "branch",
-    header: "Sede",
-    cell: (row) => <span className="text-muted-foreground">{row.branch?.name ?? EM_DASH}</span>,
-  },
-  {
     key: "capacity",
     header: "Cupo",
     cell: (row) => {

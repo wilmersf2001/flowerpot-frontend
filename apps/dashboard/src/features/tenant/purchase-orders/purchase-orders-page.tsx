@@ -8,7 +8,6 @@ import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import { DatePicker } from "@repo/ui/date-picker";
 import { AsyncCombobox, ResourceHeader, toLocalDate } from "@/features/_shared";
 import { useSupplierOptions } from "@/features/tenant/suppliers";
-import { useBranchOptions } from "@/features/tenant/branches";
 import type { PurchaseOrderStatus } from "./lib/purchase-orders.types";
 import { usePurchaseOrders } from "./lib/purchase-orders.hooks";
 import { PurchaseOrdersTable } from "./components/purchase-orders-table";
@@ -22,10 +21,6 @@ const ALL_SUPPLIERS_OPTION: ComboboxOption = {
   value: "",
   label: "Todos los proveedores",
 };
-const ALL_BRANCHES_OPTION: ComboboxOption = {
-  value: "",
-  label: "Todas las sedes",
-};
 
 const STATUS_OPTIONS: ComboboxOption[] = [
   { value: "", label: "Todos los estados" },
@@ -38,19 +33,16 @@ type StatusFilter = "" | PurchaseOrderStatus;
 /** Pestaña "Órdenes de compra": filtros + tabla + alta + edición + recepción + borrado. */
 export function PurchaseOrdersPage() {
   const [supplierId, setSupplierId] = useState("");
-  const [branchId, setBranchId] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const { page, setPage, perPage, setPerPage } = usePagination();
 
   const supplierOptions = useSupplierOptions(true);
-  const branchOptions = useBranchOptions(true);
 
   const orders = usePurchaseOrders({
     page, perPage,
     supplier_id: supplierId || undefined,
-    branch_id: branchId || undefined,
     status: status || undefined,
     date_from: dateFrom || undefined,
     date_to: dateTo || undefined,
@@ -63,7 +55,7 @@ export function PurchaseOrdersPage() {
   const [deleting, setDeleting] = useState<PurchaseOrderRow | null>(null);
 
   const hasFilters = Boolean(
-    supplierId || branchId || status || dateFrom || dateTo,
+    supplierId || status || dateFrom || dateTo,
   );
 
   function withPageReset<T>(setter: (value: T) => void) {
@@ -95,15 +87,6 @@ export function PurchaseOrdersPage() {
           selectedOption={ALL_SUPPLIERS_OPTION}
           placeholder="Proveedor"
           searchPlaceholder="Buscar proveedor…"
-        />
-        <AsyncCombobox
-          className="w-48"
-          value={branchId}
-          onValueChange={withPageReset(setBranchId)}
-          source={branchOptions}
-          selectedOption={ALL_BRANCHES_OPTION}
-          placeholder="Sede"
-          searchPlaceholder="Buscar sede…"
         />
         <Combobox
           className="w-44"

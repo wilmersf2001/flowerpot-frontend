@@ -5,7 +5,6 @@ import { usePagination } from "@/features/_shared/use-pagination";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { ResourceHeader, AsyncCombobox } from "@/features/_shared";
-import { useBranchOptions } from "@/features/tenant/branches";
 import { useGymClassOptions } from "@/features/tenant/gym-classes";
 import { useInstructorOptions } from "@/features/tenant/instructors";
 import type { ClassScheduleRow } from "./lib/class-schedules.types";
@@ -15,25 +14,21 @@ import { ClassScheduleFormDialog } from "./components/class-schedule-form-dialog
 import { DeleteClassScheduleDialog } from "./components/delete-class-schedule-dialog";
 import { ClassScheduleDayFilter } from "./components/class-schedule-day-filter";
 
-const ALL_BRANCHES_OPTION = { value: "", label: "Todas las sedes" };
 const ALL_INSTRUCTORS_OPTION = { value: "", label: "Todos los instructores" };
 const ALL_GYM_CLASSES_OPTION = { value: "", label: "Todas las clases" };
 
 /** Pantalla de horarios recurrentes: filtros + tabla + alta + edición + borrado. */
 export function ClassSchedulesPage() {
-  const [branchId, setBranchId] = useState("");
   const [instructorId, setInstructorId] = useState("");
   const [gymClassId, setGymClassId] = useState("");
   const [dayOfWeek, setDayOfWeek] = useState("");
   const { page, setPage, perPage, setPerPage } = usePagination();
 
-  const branchOptions = useBranchOptions(true);
   const instructorOptions = useInstructorOptions(true);
   const gymClassOptions = useGymClassOptions(true);
 
   const schedules = useClassSchedules({
     page, perPage,
-    branch_id: branchId || undefined,
     instructor_id: instructorId || undefined,
     gym_class_id: gymClassId || undefined,
     day_of_week: dayOfWeek ? Number(dayOfWeek) : undefined,
@@ -44,7 +39,7 @@ export function ClassSchedulesPage() {
   const [editing, setEditing] = useState<ClassScheduleRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<ClassScheduleRow | null>(null);
 
-  const hasFilters = Boolean(branchId || instructorId || gymClassId || dayOfWeek);
+  const hasFilters = Boolean(instructorId || gymClassId || dayOfWeek);
 
   function withPageReset(setter: (value: string) => void) {
     return (value: string) => {
@@ -84,15 +79,6 @@ export function ClassSchedulesPage() {
           selectedOption={ALL_INSTRUCTORS_OPTION}
           placeholder="Instructor"
           searchPlaceholder="Buscar instructor…"
-        />
-        <AsyncCombobox
-          className="w-48"
-          value={branchId}
-          onValueChange={withPageReset(setBranchId)}
-          source={branchOptions}
-          selectedOption={ALL_BRANCHES_OPTION}
-          placeholder="Sede"
-          searchPlaceholder="Buscar sede…"
         />
         <ClassScheduleDayFilter value={dayOfWeek} onChangeAction={withPageReset(setDayOfWeek)} />
       </div>

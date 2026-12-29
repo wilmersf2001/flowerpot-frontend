@@ -37,11 +37,6 @@ const columns: Column<StockMovementRow>[] = [
     ),
   },
   {
-    key: "branch",
-    header: "Sede",
-    cell: (row) => <span className="text-muted-foreground">{row.branch?.name ?? EM_DASH}</span>,
-  },
-  {
     key: "type",
     header: "Tipo",
     cell: (row) => <StatusBadge value={row.type} map={TYPE_MAP} />,

@@ -14,7 +14,7 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useActiveBranchOptions } from "@/features/tenant/branches";
 import { useEquipmentCategoryOptions } from "@/features/tenant/equipment-categories";
 import { useCreateEquipment, useUpdateEquipment } from "../lib/equipment.hooks";
 import {
@@ -52,7 +52,7 @@ export function EquipmentFormDialog({
   const createEquipment = useCreateEquipment();
   const updateEquipment = useUpdateEquipment();
   const categoryOptions = useEquipmentCategoryOptions(open);
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useActiveBranchOptions(open);
 
   const form = useForm<EquipmentForm>({
     resolver: zodResolver(equipmentFormSchema),

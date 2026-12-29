@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSelectedBranch } from "@/components/branch";
 import { productKeys } from "@/features/tenant/products";
 import { stockMovementKeys } from "@/features/tenant/stock-movements";
 import { purchaseOrdersApi } from "./purchase-orders.api";
@@ -10,12 +11,19 @@ import {
   UpdatePurchaseOrderInput,
 } from "./purchase-orders.types";
 
-/** Lista paginada de órdenes de compra, con filtros opcionales. */
-export function usePurchaseOrders(params: PurchaseOrderListParams = {}) {
+/**
+ * Lista paginada de órdenes de compra, con filtros opcionales.
+ * Se filtra por la sede activa del switcher global; la página no la pasa.
+ * Deshabilitada hasta tener sede, para no listar registros de otras sedes.
+ */
+export function usePurchaseOrders(params: Omit<PurchaseOrderListParams, "branch_id"> = {}) {
+  const { selectedBranchId } = useSelectedBranch();
+  const listParams: PurchaseOrderListParams = { ...params, branch_id: selectedBranchId ?? undefined };
   return useQuery({
-    queryKey: purchaseOrderKeys.list(params),
-    queryFn: () => purchaseOrdersApi.list(params),
+    queryKey: purchaseOrderKeys.list(listParams),
+    queryFn: () => purchaseOrdersApi.list(listParams),
     placeholderData: keepPreviousData,
+    enabled: selectedBranchId != null,
   });
 }
 

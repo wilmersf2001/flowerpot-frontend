@@ -15,7 +15,8 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
-import { useBranchOptions, useCreateLead, useUpdateLead } from "../lib/leads.hooks";
+import { useCreateLead, useUpdateLead } from "../lib/leads.hooks";
+import { useActiveBranchOptions } from "@/features/tenant/branches";
 import { LEAD_INTERESTS, LEAD_INTEREST_LABELS } from "../lib/leads.constants";
 import {
   LEAD_FORM_FIELDS,
@@ -54,7 +55,7 @@ export function LeadFormDialog({
   const isEdit = lead !== null;
   const createLead = useCreateLead();
   const updateLead = useUpdateLead();
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useActiveBranchOptions(open);
 
   const form = useForm<LeadForm>({
     resolver: zodResolver(leadFormSchema),

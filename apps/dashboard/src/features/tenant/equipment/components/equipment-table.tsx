@@ -55,11 +55,6 @@ const baseColumns: Column<EquipmentRow>[] = [
     cell: (row) => <span className="text-muted-foreground">{row.category?.name ?? EM_DASH}</span>,
   },
   {
-    key: "branch",
-    header: "Sede",
-    cell: (row) => <span className="text-muted-foreground">{row.branch?.name ?? EM_DASH}</span>,
-  },
-  {
     key: "purchase_cost",
     header: "Costo",
     cell: (row) => <span className="text-muted-foreground">{formatMoney(row.purchase_cost)}</span>,

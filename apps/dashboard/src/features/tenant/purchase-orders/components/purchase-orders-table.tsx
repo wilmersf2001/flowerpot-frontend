@@ -40,9 +40,9 @@ const baseColumns: Column<PurchaseOrderRow>[] = [
     cell: (row) => <span className="text-muted-foreground">{row.supplier?.name ?? EM_DASH}</span>,
   },
   {
-    key: "branch",
-    header: "Sede",
-    cell: (row) => <span className="text-muted-foreground">{row.branch?.name ?? EM_DASH}</span>,
+    key: "document_number",
+    header: "Comprobante",
+    cell: (row) => <span className="tabular-nums">{row.document_number ?? EM_DASH}</span>,
   },
   {
     key: "items",

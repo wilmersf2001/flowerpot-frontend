@@ -12,7 +12,7 @@ import {
   TimeField,
   useResourceFormSubmit,
 } from "@/features/_shared";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useActiveBranchOptions } from "@/features/tenant/branches";
 import {
   useCreateInstructorSchedule,
   useUpdateInstructorSchedule,
@@ -56,7 +56,7 @@ export function InstructorScheduleFormDialog({
   const isEdit = schedule !== null;
   const createSchedule = useCreateInstructorSchedule();
   const updateSchedule = useUpdateInstructorSchedule();
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useActiveBranchOptions(open);
 
   const form = useForm<InstructorScheduleForm>({
     resolver: zodResolver(instructorScheduleFormSchema),

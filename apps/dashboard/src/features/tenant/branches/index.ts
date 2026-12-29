@@ -3,6 +3,8 @@ export { BranchesPage } from "./branches-page";
 export {
   useBranches,
   useBranchOptions,
+  useActiveBranchOptions,
+  useDefaultBranchOnCreate,
   useBranchCatalogOptions,
   useCreateBranch,
   useUpdateBranch,

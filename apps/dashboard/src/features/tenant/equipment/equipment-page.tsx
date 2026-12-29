@@ -6,7 +6,6 @@ import { Plus } from "lucide-react";
 import { Button } from "@repo/ui/button";
 import { Combobox, type ComboboxOption } from "@repo/ui/combobox";
 import { AsyncCombobox, ResourceHeader, SearchInput, useDebouncedValue } from "@/features/_shared";
-import { useBranchOptions } from "@/features/tenant/branches";
 import { useEquipmentCategoryOptions } from "@/features/tenant/equipment-categories";
 import type { EquipmentStatus } from "./lib/equipment.types";
 import { useEquipmentList } from "./lib/equipment.hooks";
@@ -18,7 +17,6 @@ import { DeleteEquipmentDialog } from "./components/delete-equipment-dialog";
 import type { EquipmentRow } from "./lib/equipment.types";
 
 const ALL_CATEGORIES_OPTION: ComboboxOption = { value: "", label: "Todas las categorías" };
-const ALL_BRANCHES_OPTION: ComboboxOption = { value: "", label: "Todas las sedes" };
 
 const STATUS_OPTIONS: ComboboxOption[] = [
   { value: "", label: "Todos los estados" },
@@ -34,19 +32,16 @@ type StatusFilter = "" | EquipmentStatus;
 export function EquipmentPage() {
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [branchId, setBranchId] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
   const { page, setPage, perPage, setPerPage } = usePagination();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const categoryOptions = useEquipmentCategoryOptions(true);
-  const branchOptions = useBranchOptions(true);
 
   const equipment = useEquipmentList({
     page, perPage,
     search: debouncedSearch,
     equipment_category_id: categoryId || undefined,
-    branch_id: branchId || undefined,
     status: status || undefined,
   });
   const meta = equipment.data;
@@ -56,7 +51,7 @@ export function EquipmentPage() {
   const [decommissioning, setDecommissioning] = useState<EquipmentRow | null>(null);
   const [deleting, setDeleting] = useState<EquipmentRow | null>(null);
 
-  const hasFilters = Boolean(debouncedSearch || categoryId || branchId || status);
+  const hasFilters = Boolean(debouncedSearch || categoryId || status);
 
   function withPageReset<T>(setter: (value: T) => void) {
     return (value: T) => {
@@ -92,15 +87,6 @@ export function EquipmentPage() {
           selectedOption={ALL_CATEGORIES_OPTION}
           placeholder="Categoría"
           searchPlaceholder="Buscar categoría…"
-        />
-        <AsyncCombobox
-          className="w-48"
-          value={branchId}
-          onValueChange={withPageReset(setBranchId)}
-          source={branchOptions}
-          selectedOption={ALL_BRANCHES_OPTION}
-          placeholder="Sede"
-          searchPlaceholder="Buscar sede…"
         />
         <Combobox
           className="w-52"

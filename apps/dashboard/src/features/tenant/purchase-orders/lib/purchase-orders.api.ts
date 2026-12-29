@@ -79,7 +79,7 @@ async function restore(id: number): Promise<void> {
  */
 async function receive(
   id: number,
-  input: ReceivePurchaseOrderInput = {},
+  input: ReceivePurchaseOrderInput,
 ): Promise<PurchaseOrderRow> {
   const { data } = await apiClient.patch<unknown>(
     `${PURCHASE_ORDERS_ENDPOINT}/${encodeURIComponent(id)}/receive`,

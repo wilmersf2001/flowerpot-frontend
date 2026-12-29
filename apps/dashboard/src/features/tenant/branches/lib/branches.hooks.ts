@@ -1,4 +1,9 @@
+"use client";
+
+import { useEffect } from "react";
+import type { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSelectedBranch } from "@/components/branch";
 import type { Paginated } from "@repo/types";
 import type { ComboboxOption } from "@repo/ui/combobox";
 import { useAsyncOptions } from "@/features/_shared/use-async-options";
@@ -107,6 +112,35 @@ export function useBranchOptions(enabled = true, filters: BranchFilters = {}) {
     toOption: toBranchOption,
     enabled,
   });
+}
+
+/**
+ * Sedes donde se puede REGISTRAR algo (compra, horario, equipo…): solo las
+ * activas y, además, solo las asignadas al usuario (el backend ya limita el
+ * listado a sus sedes; el gym_owner ve todas). Úsalo en los formularios; los
+ * filtros de listados siguen con `useBranchOptions` para poder ver el
+ * historial de sedes desactivadas.
+ */
+export function useActiveBranchOptions(enabled = true) {
+  return useBranchOptions(enabled, ACTIVE_ONLY);
+}
+
+const ACTIVE_ONLY: BranchFilters = { is_active: 1 };
+
+/**
+ * Preselecciona la sede activa del switcher global al crear un registro, para
+ * no obligar a elegirla cada vez. No pisa un valor ya elegido ni toca la edición.
+ */
+export function useDefaultBranchOnCreate<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  { open, isEdit, name = "branch_id" as Path<T> }: { open: boolean; isEdit: boolean; name?: Path<T> },
+): void {
+  const { selectedBranchId } = useSelectedBranch();
+  const { getValues, setValue } = form;
+  useEffect(() => {
+    if (!open || isEdit || !selectedBranchId) return;
+    if (!getValues(name)) setValue(name, selectedBranchId as PathValue<T, Path<T>>);
+  }, [open, isEdit, selectedBranchId, getValues, setValue, name]);
 }
 
 /**

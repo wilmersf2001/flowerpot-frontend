@@ -1,16 +1,24 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSelectedBranch } from "@/components/branch";
 import type { ComboboxOption } from "@repo/ui/combobox";
 import { useAsyncOptions } from "@/features/_shared/use-async-options";
 import { equipmentApi } from "./equipment.api";
 import { equipmentKeys } from "./equipment.keys";
 import { CreateEquipmentInput, EquipmentListParams, EquipmentRow, UpdateEquipmentInput } from "./equipment.types";
 
-/** Lista paginada de equipos, con búsqueda y filtros (categoría, sede, estado) opcionales. */
-export function useEquipmentList(params: EquipmentListParams = {}) {
+/**
+ * Lista paginada de equipos, con búsqueda y filtros (categoría, sede, estado) opcionales.
+ * Se filtra por la sede activa del switcher global; la página no la pasa.
+ * Deshabilitada hasta tener sede, para no listar registros de otras sedes.
+ */
+export function useEquipmentList(params: Omit<EquipmentListParams, "branch_id"> = {}) {
+  const { selectedBranchId } = useSelectedBranch();
+  const listParams: EquipmentListParams = { ...params, branch_id: selectedBranchId ?? undefined };
   return useQuery({
-    queryKey: equipmentKeys.list(params),
-    queryFn: () => equipmentApi.list(params),
+    queryKey: equipmentKeys.list(listParams),
+    queryFn: () => equipmentApi.list(listParams),
     placeholderData: keepPreviousData,
+    enabled: selectedBranchId != null,
   });
 }
 

@@ -19,7 +19,7 @@ import {
   useResourceFormSubmit,
 } from "@/features/_shared";
 import { useSupplierOptions } from "@/features/tenant/suppliers";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useActiveBranchOptions, useDefaultBranchOnCreate } from "@/features/tenant/branches";
 import { useProductOptions } from "@/features/tenant/products";
 import { useCreatePurchaseOrder, useUpdatePurchaseOrder } from "../lib/purchase-orders.hooks";
 import {
@@ -56,7 +56,7 @@ export function PurchaseOrderFormDialog({
   const createOrder = useCreatePurchaseOrder();
   const updateOrder = useUpdatePurchaseOrder();
   const supplierOptions = useSupplierOptions(open);
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useActiveBranchOptions(open);
   // Solo productos activos (la API rechaza comprar uno desactivado).
   const productOptions = useProductOptions(open, ACTIVE_ONLY);
 
@@ -81,6 +81,10 @@ export function PurchaseOrderFormDialog({
   useEffect(() => {
     if (open) reset(order ? purchaseOrderToForm(order) : purchaseOrderFormDefaults);
   }, [open, order, reset]);
+
+  // Va después del efecto de reset (que limpia el form): al crear, arranca en
+  // la sede activa del switcher global.
+  useDefaultBranchOnCreate(form, { open, isEdit });
 
   const total = useMemo(
     () =>

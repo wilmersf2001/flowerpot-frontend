@@ -14,7 +14,7 @@ import {
   useFieldBinder,
   useResourceFormSubmit,
 } from "@/features/_shared";
-import { useBranchOptions } from "@/features/tenant/branches";
+import { useActiveBranchOptions } from "@/features/tenant/branches";
 import { useGymClassOptions } from "@/features/tenant/gym-classes";
 import { useInstructorOptions } from "@/features/tenant/instructors";
 import {
@@ -60,7 +60,7 @@ export function ClassScheduleFormDialog({
   const updateSchedule = useUpdateClassSchedule();
   const gymClassOptions = useGymClassOptions(open);
   const instructorOptions = useInstructorOptions(open);
-  const branchOptions = useBranchOptions(open);
+  const branchOptions = useActiveBranchOptions(open);
 
   const form = useForm<ClassScheduleForm>({
     resolver: zodResolver(classScheduleFormSchema),

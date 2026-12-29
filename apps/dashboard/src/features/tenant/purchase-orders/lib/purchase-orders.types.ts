@@ -50,6 +50,9 @@ export interface PurchaseOrderRow {
   items: PurchaseOrderItemRow[];
   /** Fecha-hora ISO 8601, o `null` mientras esté `pending`. */
   received_at: string | null;
+  /** Comprobante del proveedor; `null` hasta que se recibe la orden. */
+  document_type: PurchaseOrderDocumentType | null;
+  document_number: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -96,7 +99,12 @@ export interface UpdatePurchaseOrderInput {
   items?: PurchaseOrderItemInput[];
 }
 
-/** Cuerpo de `PATCH /purchase-orders/{id}/receive`. Puede ir vacío. */
+export type PurchaseOrderDocumentType = "factura" | "boleta" | "guia" | "otro";
+
+/** Cuerpo de `PATCH /purchase-orders/{id}/receive`: el comprobante es obligatorio. */
 export interface ReceivePurchaseOrderInput {
   received_at?: string;
+  document_type: PurchaseOrderDocumentType;
+  /** Número del comprobante del proveedor, ej. `FV54-0002833`. */
+  document_number: string;
 }
