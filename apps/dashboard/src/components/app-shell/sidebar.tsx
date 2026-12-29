@@ -110,7 +110,7 @@ export function Sidebar({
     panelSections[0];
 
   return (
-    <aside className="hidden shrink-0 border-r bg-sidebar text-sidebar-foreground md:flex">
+    <aside className="sticky top-0 hidden h-svh shrink-0 self-start border-r bg-sidebar text-sidebar-foreground md:flex">
       <div className="flex w-[4.5rem] flex-col items-center border-r py-3">
         <div
           aria-hidden
