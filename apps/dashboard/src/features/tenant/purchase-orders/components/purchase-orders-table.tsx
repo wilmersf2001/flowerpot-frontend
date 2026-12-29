@@ -52,7 +52,16 @@ const baseColumns: Column<PurchaseOrderRow>[] = [
   {
     key: "total",
     header: "Total",
-    cell: (row) => <span className="font-medium tabular-nums">{formatMoney(row.total)}</span>,
+    cell: (row) => (
+      <div className="flex flex-col">
+        <span className="font-medium tabular-nums">{formatMoney(row.total, row.currency)}</span>
+        {row.currency !== "PEN" ? (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            ≈ {formatMoney(row.total_pen)} · TC {row.exchange_rate}
+          </span>
+        ) : null}
+      </div>
+    ),
   },
 ];
 

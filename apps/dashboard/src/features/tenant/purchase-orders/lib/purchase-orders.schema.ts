@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Path } from "react-hook-form";
-import { localDateOffset } from "@/features/_shared/format";
+import { DEFAULT_CURRENCY, localDateOffset } from "@/features/_shared/format";
 import { numericText, requiredText } from "@/features/_shared/form-schema";
 import type {
   CreatePurchaseOrderInput,
@@ -27,7 +27,33 @@ export const purchaseOrderFormSchema = z
     order_date: requiredText("La fecha de la orden", "f")
       .refine((value) => value >= PURCHASE_ORDER_MIN_DATE, "La fecha no puede ser anterior al 01/01/2020.")
       .refine((value) => value <= localDateOffset(0), "La fecha de la orden no puede ser futura."),
+    currency: z.string().trim().min(1, "La moneda es obligatoria."),
+    // Soles por 1 unidad de la moneda de la orden. Solo aplica si no es soles.
+    exchange_rate: z.string().trim(),
     items: z.array(purchaseOrderItemSchema).min(1, "Debes agregar al menos un producto."),
+  })
+  .superRefine((form, ctx) => {
+    if (form.currency === DEFAULT_CURRENCY) return;
+    const rate = Number(form.exchange_rate);
+    if (!form.exchange_rate) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["exchange_rate"],
+        message: "El tipo de cambio es obligatorio cuando la orden no es en soles.",
+      });
+    } else if (!Number.isFinite(rate) || rate <= 0 || rate > 999999) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["exchange_rate"],
+        message: "El tipo de cambio debe ser mayor a 0.",
+      });
+    } else if (form.exchange_rate.includes(".") && form.exchange_rate.split(".")[1]!.length > 4) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["exchange_rate"],
+        message: "El tipo de cambio admite como máximo 4 decimales.",
+      });
+    }
   })
   .refine(
     (form) => {
@@ -49,6 +75,8 @@ export const purchaseOrderFormDefaults: PurchaseOrderForm = {
   supplier_id: "",
   branch_id: "",
   order_date: "",
+  currency: DEFAULT_CURRENCY,
+  exchange_rate: "",
   items: [purchaseOrderItemFormDefault],
 };
 
@@ -63,7 +91,7 @@ export function purchaseOrderFormFields(itemCount: number): Path<PurchaseOrderFo
     `items.${i}.quantity` as const,
     `items.${i}.unit_cost` as const,
   ]).flat();
-  return ["supplier_id", "branch_id", "order_date", ...itemFields];
+  return ["supplier_id", "branch_id", "order_date", "currency", "exchange_rate", ...itemFields];
 }
 
 /** Prellena el formulario con los datos de una orden existente (modo edición). */
@@ -72,6 +100,8 @@ export function purchaseOrderToForm(order: PurchaseOrderRow): PurchaseOrderForm 
     supplier_id: String(order.supplier_id),
     branch_id: String(order.branch_id),
     order_date: order.order_date,
+    currency: order.currency || DEFAULT_CURRENCY,
+    exchange_rate: order.exchange_rate != null ? String(order.exchange_rate) : "",
     items: order.items.length
       ? order.items.map((item) => ({
           product_id: String(item.product_id),
@@ -88,6 +118,9 @@ export function toCreatePurchaseOrderInput(form: PurchaseOrderForm): CreatePurch
     supplier_id: Number(form.supplier_id),
     branch_id: Number(form.branch_id),
     order_date: form.order_date,
+    currency: form.currency,
+    // En soles no se envía tipo de cambio (el backend lo guarda como null).
+    ...(form.currency === DEFAULT_CURRENCY ? {} : { exchange_rate: Number(form.exchange_rate) }),
     items: form.items.map((item) => ({
       product_id: Number(item.product_id),
       quantity: Number(item.quantity),

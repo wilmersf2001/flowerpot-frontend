@@ -64,9 +64,9 @@ export function PurchaseOrderDetailDialog({
                       </div>
                     </td>
                     <td className="p-3 text-right tabular-nums">{item.quantity}</td>
-                    <td className="p-3 text-right tabular-nums">{formatMoney(item.unit_cost)}</td>
+                    <td className="p-3 text-right tabular-nums">{formatMoney(item.unit_cost, order.currency)}</td>
                     <td className="p-3 text-right font-medium tabular-nums">
-                      {formatMoney(item.subtotal)}
+                      {formatMoney(item.subtotal, order.currency)}
                     </td>
                   </tr>
                 ))}
@@ -74,9 +74,21 @@ export function PurchaseOrderDetailDialog({
             </table>
           </div>
 
-          <div className="flex justify-end text-sm">
-            <span className="text-muted-foreground">Total:&nbsp;</span>
-            <span className="font-semibold tabular-nums">{formatMoney(order.total)}</span>
+          <div className="flex flex-col items-end gap-1 text-sm">
+            <div className="flex">
+              <span className="text-muted-foreground">Total:&nbsp;</span>
+              <span className="font-semibold tabular-nums">
+                {formatMoney(order.total, order.currency)}
+              </span>
+            </div>
+            {order.currency !== "PEN" ? (
+              <div className="flex text-xs">
+                <span className="text-muted-foreground">
+                  En soles (TC {order.exchange_rate}):&nbsp;
+                </span>
+                <span className="font-medium tabular-nums">{formatMoney(order.total_pen)}</span>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
