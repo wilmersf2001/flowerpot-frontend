@@ -51,7 +51,10 @@ const MEMBERSHIP_STATUS_MAP: StatusMap = {
 
 const PAYMENT_STATUS_MAP: StatusMap = {
   completed: { label: paymentStatusLabel("completed"), tone: "success" },
-  partially_paid: { label: paymentStatusLabel("partially_paid"), tone: "warning" },
+  partially_paid: {
+    label: paymentStatusLabel("partially_paid"),
+    tone: "warning",
+  },
   pending: { label: paymentStatusLabel("pending"), tone: "info" },
   failed: { label: paymentStatusLabel("failed"), tone: "danger" },
   refunded: { label: paymentStatusLabel("refunded"), tone: "neutral" },
@@ -112,8 +115,9 @@ export function MemberMembershipHistoryDialog({
   const history = useMemberMembershipHistory(member?.id ?? null);
   const data = history.data;
   const [renewing, setRenewing] = useState<MembershipRow | null>(null);
-  const [charging, setCharging] =
-    useState<PaymentPreselectedMembership | null>(null);
+  const [charging, setCharging] = useState<PaymentPreselectedMembership | null>(
+    null,
+  );
 
   const memberName = data?.member.full_name ?? member?.full_name ?? "";
   const timeline = data?.timeline ?? [];
@@ -213,14 +217,17 @@ export function MemberMembershipHistoryDialog({
             <div
               className={cn(
                 "flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4",
-                current ? "border-emerald-500/30 bg-emerald-500/5" : "bg-muted/40",
+                current
+                  ? "border-emerald-500/30 bg-emerald-500/5"
+                  : "bg-muted/40",
               )}
             >
               <div className="flex flex-col gap-0.5 text-sm">
                 {current ? (
                   <>
                     <span className="font-medium">
-                      {current.plan_name} · vigente hasta {formatDate(current.ends_at)}
+                      {current.plan_name} · vigente hasta{" "}
+                      {formatDate(current.ends_at)}
                     </span>
                     <span className="text-muted-foreground">
                       {current.status === "frozen"
@@ -240,7 +247,8 @@ export function MemberMembershipHistoryDialog({
                   <>
                     <span className="font-medium">Sin membresía vigente</span>
                     <span className="text-muted-foreground">
-                      Última: {timeline[0]!.plan_name}, hasta {formatDate(timeline[0]!.ends_at)}.
+                      Última: {timeline[0]!.plan_name}, hasta{" "}
+                      {formatDate(timeline[0]!.ends_at)}.
                     </span>
                   </>
                 )}
@@ -248,7 +256,9 @@ export function MemberMembershipHistoryDialog({
               {renewable ? (
                 <Button
                   size="sm"
-                  onClick={() => setRenewing(toMembershipRow(renewable, memberName))}
+                  onClick={() =>
+                    setRenewing(toMembershipRow(renewable, memberName))
+                  }
                 >
                   <RefreshCw className="size-4" />
                   Renovar
@@ -263,7 +273,9 @@ export function MemberMembershipHistoryDialog({
                   key={item.id}
                   item={item}
                   isCurrent={item.id === current?.id}
-                  renewedFrom={timeline.find((t) => t.id === item.renewed_from_id)}
+                  renewedFrom={timeline.find(
+                    (t) => t.id === item.renewed_from_id,
+                  )}
                 />
               ))}
             </ol>
@@ -302,7 +314,9 @@ function SummaryTile({
     <div className="rounded-xl border p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 text-base font-semibold tabular-nums">{value}</div>
-      {hint ? <div className="text-xs text-muted-foreground">{hint}</div> : null}
+      {hint ? (
+        <div className="text-xs text-muted-foreground">{hint}</div>
+      ) : null}
     </div>
   );
 }
@@ -322,7 +336,7 @@ function TimelineItem({
     <li className="mb-6 ml-6 last:mb-0">
       <span
         className={cn(
-          "absolute -left-[7px] mt-1.5 size-3.5 rounded-full ring-4",
+          "absolute -left-1.75 mt-1.5 size-3.5 rounded-full ring-4",
           DOT_CLASS[item.status] ?? "bg-muted-foreground ring-muted",
         )}
         aria-hidden
@@ -361,13 +375,16 @@ function TimelineItem({
           </span>
           <span className="inline-flex items-center gap-1">
             <UserCheck className="size-3.5" />
-            {item.attendances_count} asistencia{item.attendances_count === 1 ? "" : "s"}
+            {item.attendances_count} asistencia
+            {item.attendances_count === 1 ? "" : "s"}
           </span>
           {item.renewed_from_id ? (
             <span className="inline-flex items-center gap-1">
               <Repeat className="size-3.5" />
               Renovación
-              {renewedFrom ? ` de la que vencía el ${formatDate(renewedFrom.ends_at)}` : ""}
+              {renewedFrom
+                ? ` de la que vencía el ${formatDate(renewedFrom.ends_at)}`
+                : ""}
             </span>
           ) : null}
         </div>
@@ -385,11 +402,16 @@ function TimelineItem({
                 {freeze.days} día{freeze.days === 1 ? "" : "s"}: del{" "}
                 {formatDate(freeze.starts_on)}, regreso el{" "}
                 {formatDate(freeze.ended_on ?? freeze.resumes_on)} ·{" "}
-                {MEMBERSHIP_FREEZE_REASON_LABELS[freeze.reason] ?? freeze.reason}
+                {MEMBERSHIP_FREEZE_REASON_LABELS[freeze.reason] ??
+                  freeze.reason}
               </span>
               <span className="text-xs text-muted-foreground">
-                {freeze.frozen_by_name ? `Congeló ${freeze.frozen_by_name}` : ""}
-                {freeze.ended_by_name ? ` · Terminó ${freeze.ended_by_name}` : ""}
+                {freeze.frozen_by_name
+                  ? `Congeló ${freeze.frozen_by_name}`
+                  : ""}
+                {freeze.ended_by_name
+                  ? ` · Terminó ${freeze.ended_by_name}`
+                  : ""}
                 {freeze.notes ? ` · “${freeze.notes}”` : ""}
               </span>
             </div>
@@ -430,19 +452,25 @@ function TimelineItem({
                     Devuelto {formatMoney(refund.amount)} por{" "}
                     {paymentMethodLabel(refund.method)}
                     {refund.reference ? ` (op. ${refund.reference})` : ""}
-                    {refund.refunded_at ? ` el ${formatDate(refund.refunded_at)}` : ""}
+                    {refund.refunded_at
+                      ? ` el ${formatDate(refund.refunded_at)}`
+                      : ""}
                   </span>
                 ))}
               </li>
             ))}
           </ul>
         ) : item.status === "pending" ? (
-          <p className="text-sm text-sky-700 dark:text-sky-400">Sin pago registrado.</p>
+          <p className="text-sm text-sky-700 dark:text-sky-400">
+            Sin pago registrado.
+          </p>
         ) : null}
 
         {item.status === "cancelled" && item.cancellation_reason ? (
           <p className="text-sm text-red-600 dark:text-red-400">
-            Motivo: {MEMBERSHIP_CANCELLATION_REASON_LABELS[item.cancellation_reason] ?? item.cancellation_reason}
+            Motivo:{" "}
+            {MEMBERSHIP_CANCELLATION_REASON_LABELS[item.cancellation_reason] ??
+              item.cancellation_reason}
           </p>
         ) : null}
         {item.notes ? (

@@ -22,7 +22,7 @@ export const gymSettingsFormDefaults: GymSettingsForm = {
   culqi_public_key: "",
   culqi_secret_key: "",
   culqi_fee_rate: "0",
-  timezone: "",
+  timezone: "America/Lima",
   currency: "PEN",
 };
 
@@ -43,7 +43,7 @@ export function gymSettingsToForm(row: GymSettingsRow): GymSettingsForm {
     culqi_public_key: row.culqi_public_key ?? "",
     culqi_secret_key: row.culqi_secret_key ?? "",
     culqi_fee_rate: String(row.culqi_fee_rate ?? 0),
-    timezone: row.timezone ?? "",
+    timezone: row.timezone || "America/Lima",
     currency: row.currency ?? "PEN",
   };
 }

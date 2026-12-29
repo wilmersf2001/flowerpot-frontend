@@ -20,6 +20,7 @@ import type { CashMovementRow } from "../lib/cash-register.types";
 
 const VOIDED_MAP: StatusMap = {
   true: { label: "Anulado", tone: "danger" },
+  false: { label: "Vigente", tone: "success" },
 };
 
 const columns: Column<CashMovementRow>[] = [
@@ -103,8 +104,7 @@ const columns: Column<CashMovementRow>[] = [
   {
     key: "is_voided",
     header: "Estado",
-    cell: (row) =>
-      row.is_voided ? <StatusBadge value={true} map={VOIDED_MAP} /> : EM_DASH,
+    cell: (row) => <StatusBadge value={Boolean(row.is_voided)} map={VOIDED_MAP} />,
   },
 ];
 
