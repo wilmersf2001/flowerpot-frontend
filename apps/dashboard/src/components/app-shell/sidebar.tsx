@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@repo/ui/lib/utils";
 import type { PanelKind } from "@/lib/session";
 import { NAV_ICONS } from "./nav-icons";
-import { buildSections, type NavItem } from "./nav.config";
+import { buildSections, type NavItem, type NavSection } from "./nav.config";
 import { SidebarNav } from "./sidebar-nav";
 
 const PANEL_LABEL: Record<PanelKind, string> = {
@@ -73,10 +74,39 @@ function RailButton({
   );
 }
 
+const COLLAPSE_KEY = "flowerpot.sidebar.collapsed";
+
+/** Contenido del panel de una sección: marca, título y sus items. */
+function SectionPanel({
+  section,
+  subtitle,
+}: {
+  section: NavSection;
+  subtitle: string;
+}) {
+  return (
+    <div className="flex h-full w-52 flex-col p-4">
+      <div className="mb-5 px-2">
+        <span className="display-heading text-lg text-primary">Flowerpot</span>
+        <p className="display-label mt-1 text-[10px] text-muted-foreground">
+          {subtitle}
+        </p>
+      </div>
+      <p className="display-label mb-2 px-2 text-[10px] text-muted-foreground">
+        {section.label}
+      </p>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <SidebarNav items={section.items} showGroupTitles={false} />
+      </div>
+    </div>
+  );
+}
+
 /**
  * Sidebar de dos niveles: un riel angosto con una entrada por sección y, a su
- * lado, el panel con los items de la sección elegida. Al navegar, el panel
- * vuelve a la sección de la página actual.
+ * lado, el panel con los items de la sección elegida. El panel se puede
+ * minimizar (queda solo el riel); minimizado, elegir una sección abre el panel
+ * como flotante hasta navegar o hacer clic fuera.
  */
 export function Sidebar({
   panel,
@@ -92,10 +122,52 @@ export function Sidebar({
   subtitle?: string;
 }) {
   const pathname = usePathname();
+  const asideRef = useRef<HTMLElement>(null);
   const sections = useMemo(() => buildSections(items), [items]);
   const [picked, setPicked] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  // Evita animar el ancho en la primera carga, cuando se lee la preferencia guardada.
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
+    } catch {
+      /* sin almacenamiento: queda expandido */
+    }
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  function toggleCollapsed() {
+    const next = !collapsed;
+    setCollapsed(next);
+    setPicked(null);
+    try {
+      localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+    } catch {
+      /* la preferencia solo vale para esta sesión */
+    }
+  }
 
   useEffect(() => setPicked(null), [pathname]);
+
+  // Minimizado, el flotante se cierra con clic fuera o Escape.
+  useEffect(() => {
+    if (!collapsed || picked === null) return;
+    function onPointerDown(event: MouseEvent) {
+      if (!asideRef.current?.contains(event.target as Node)) setPicked(null);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setPicked(null);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [collapsed, picked]);
 
   // Solo las secciones con más de un item abren panel; las de uno son enlace directo.
   const panelSections = sections.filter((s) => s.items.length > 1);
@@ -108,9 +180,17 @@ export function Sidebar({
       ? activeSection
       : undefined) ??
     panelSections[0];
+  const flyout = collapsed ? panelSections.find((s) => s.id === picked) : undefined;
+  // Minimizado no hay panel fijo: se resalta la sección abierta o, si no, la actual.
+  const highlightedId = collapsed ? (picked ?? activeSection?.id) : shown?.id;
+  const panelSubtitle = subtitle ?? PANEL_LABEL[panel];
+  const hasPanel = panelSections.length > 0;
 
   return (
-    <aside className="sticky top-0 hidden h-svh shrink-0 self-start border-r bg-sidebar text-sidebar-foreground md:flex">
+    <aside
+      ref={asideRef}
+      className="sticky top-0 z-30 hidden h-svh shrink-0 self-start border-r bg-sidebar text-sidebar-foreground md:flex"
+    >
       <div className="flex w-[4.5rem] flex-col items-center border-r py-3">
         <div
           aria-hidden
@@ -128,8 +208,10 @@ export function Sidebar({
                 key={section.id}
                 label={section.label}
                 icon={section.icon}
-                active={shown?.id === section.id}
-                onClick={() => setPicked(section.id)}
+                active={highlightedId === section.id}
+                onClick={() =>
+                  setPicked(collapsed && picked === section.id ? null : section.id)
+                }
               />
             ) : (
               <RailButton
@@ -157,23 +239,41 @@ export function Sidebar({
         ) : null}
       </div>
 
-      {shown ? (
-        <div className="flex w-52 flex-col p-4">
-          <div className="mb-5 px-2">
-            <span className="display-heading text-lg text-primary">
-              Flowerpot
-            </span>
-            <p className="display-label mt-1 text-[10px] text-muted-foreground">
-              {subtitle ?? PANEL_LABEL[panel]}
-            </p>
-          </div>
-          <p className="display-label mb-2 px-2 text-[10px] text-muted-foreground">
-            {shown.label}
-          </p>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <SidebarNav items={shown.items} showGroupTitles={false} />
-          </div>
+      {hasPanel && shown ? (
+        <div
+          className={cn(
+            "overflow-hidden",
+            ready && "transition-[width] duration-300 ease-in-out",
+            collapsed ? "w-0" : "w-52",
+          )}
+          aria-hidden={collapsed}
+          inert={collapsed}
+        >
+          <SectionPanel section={shown} subtitle={panelSubtitle} />
         </div>
+      ) : null}
+
+      {flyout ? (
+        <div className="absolute left-[4.5rem] top-0 h-full border-r bg-sidebar shadow-xl animate-in fade-in-0 slide-in-from-left-2">
+          <SectionPanel section={flyout} subtitle={panelSubtitle} />
+        </div>
+      ) : null}
+
+      {hasPanel ? (
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          aria-label={collapsed ? "Expandir menú" : "Minimizar menú"}
+          title={collapsed ? "Expandir menú" : "Minimizar menú"}
+          className="absolute -right-3 top-5 z-10 flex size-6 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ChevronLeft
+            className={cn(
+              "size-3.5 transition-transform duration-300",
+              collapsed && "rotate-180",
+            )}
+          />
+        </button>
       ) : null}
     </aside>
   );
